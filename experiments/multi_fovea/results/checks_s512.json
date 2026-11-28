@@ -1,0 +1,30 @@
+{
+ "scene": 512,
+ "objects": 5507,
+ "stt": {
+  "iou_unmodified_path_here": 0.6049148863925599,
+  "iou_new_path_single": 0.6049150097416148,
+  "iou_com_glance_stt512": 0.6049148863925599,
+  "unmodified_here_vs_com_glance_max_abs_diou": 0.0,
+  "objects_with_identical_mask": 3265,
+  "objects_with_any_pixel_different": 2242,
+  "differing_pixels_max": 85,
+  "differing_pixels_mean": 1.4871981114944617,
+  "differing_pixels_total_share": 6.454852914472489e-06,
+  "max_abs_dlogit_max": 0.011028289794921875,
+  "max_abs_dlogit_median": 0.005169868469238281,
+  "new_vs_unmodified_max_abs_diou": 0.002360346184106965,
+  "new_vs_unmodified_mean_abs_diou": 6.655371428878349e-05
+ },
+ "ours512": {
+  "iou_single_slot_path": 0.6112556197432439,
+  "iou_single_token_path": 0.6112556197432439,
+  "token_vs_slot_path_max_abs_dfeat": 0.0,
+  "token_vs_slot_path_max_abs_diou": 0.0,
+  "iou_com_glance_path_here": 0.6112556197432439,
+  "com_glance_path_vs_slot_path_max_abs_dfeat": 0.0,
+  "iou_com_glance_stored_ours512": 0.6112556197432439,
+  "single_vs_com_glance_stored_max_abs_diou": 0.0,
+  "single_vs_com_glance_stored_mean_abs_diou": 0.0
+ }
+}

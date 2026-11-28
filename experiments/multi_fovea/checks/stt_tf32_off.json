@@ -1,0 +1,13 @@
+{
+ "note": "STT-B single fovea, new path against the unmodified path, 512 px, GPU with TF32 off in cuDNN and matmul; the first images in order; stopped by hand partway, so not all 5,507 objects",
+ "objects": 2726,
+ "images": 325,
+ "max_abs_dlogit_max": 0.002201080322265625,
+ "max_abs_dlogit_median": 1.271069049835205e-05,
+ "objects_with_any_pixel_different": 3,
+ "differing_pixels_max": 1,
+ "differing_pixels_total": 3,
+ "iou_new_path": 0.6007509525405981,
+ "iou_unmodified_path": 0.6007509855835903,
+ "max_abs_diou": 0.00011250484497404845
+}

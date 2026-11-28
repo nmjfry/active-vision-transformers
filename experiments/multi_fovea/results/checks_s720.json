@@ -1,0 +1,40 @@
+{
+ "scene": 720,
+ "objects": 5507,
+ "stt": {
+  "iou_unmodified_path_here": 0.5996874528907962,
+  "iou_new_path_single": 0.5996842977441872,
+  "iou_com_glance_stt720": 0.5996874528907962,
+  "unmodified_here_vs_com_glance_max_abs_diou": 0.0,
+  "objects_with_identical_mask": 3652,
+  "objects_with_any_pixel_different": 1855,
+  "differing_pixels_max": 42,
+  "differing_pixels_mean": 1.177047394225531,
+  "differing_pixels_total_share": 5.108712648548312e-06,
+  "max_abs_dlogit_max": 0.010599136352539062,
+  "max_abs_dlogit_median": 0.005322456359863281,
+  "new_vs_unmodified_max_abs_diou": 0.002048340843916474,
+  "new_vs_unmodified_mean_abs_diou": 6.484691657132276e-05
+ },
+ "src720": {
+  "iou_single_slot_path": 0.6481493591803653,
+  "iou_single_token_path": 0.6481493591803653,
+  "token_vs_slot_path_max_abs_dfeat": 0.0,
+  "token_vs_slot_path_max_abs_diou": 0.0,
+  "iou_com_glance_stored_ours720": 0.6481493591803653,
+  "single_vs_com_glance_stored_max_abs_diou": 0.0,
+  "single_vs_com_glance_stored_mean_abs_diou": 0.0
+ },
+ "tile720": {
+  "iou_single_slot_path": 0.6498460635325911,
+  "iou_single_token_path": 0.6498460635325911,
+  "token_vs_slot_path_max_abs_dfeat": 0.0,
+  "token_vs_slot_path_max_abs_diou": 0.0
+ },
+ "tilelv720": {
+  "iou_single_slot_path": 0.649630559161941,
+  "iou_single_token_path": 0.649630559161941,
+  "token_vs_slot_path_max_abs_dfeat": 0.0,
+  "token_vs_slot_path_max_abs_diou": 0.0
+ }
+}

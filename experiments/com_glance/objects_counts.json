@@ -1,0 +1,58 @@
+{
+ "images": 654,
+ "instances": 15624,
+ "after_class": 13131,
+ "after_cut": 9244,
+ "after_area": 5703,
+ "after_eigen": 5507,
+ "objects": 5507,
+ "images_with_objects": 654,
+ "com_outside_mask": 387,
+ "size_bins": {
+  "small 0.5-2%": 2824,
+  "medium 2-8%": 1832,
+  "large 8-40%": 851
+ },
+ "top_classes": {
+  "chair": 536,
+  "picture": 427,
+  "cabinet": 352,
+  "pillow": 315,
+  "books": 167,
+  "table": 154,
+  "window": 154,
+  "sofa": 133,
+  "door": 125,
+  "paper": 114,
+  "clothes": 108,
+  "desk": 94,
+  "box": 92,
+  "lamp": 92,
+  "counter": 89,
+  "towel": 86,
+  "blinds": 82,
+  "bookshelf": 81,
+  "bottle": 78,
+  "curtain": 75,
+  "book": 74,
+  "bed": 67,
+  "shelves": 66,
+  "monitor": 64,
+  "bag": 64
+ },
+ "classes": 375,
+ "rules": {
+  "exclude_classes": {
+   "4": "ceiling",
+   "11": "floor",
+   "21": "wall"
+  },
+  "min_share_in_square": 0.8,
+  "area_frac": [
+   0.005,
+   0.4
+  ],
+  "min_share_in_eigen_rows": 0.5,
+  "square": "centre 480 x 480, columns 80..559"
+ }
+}
