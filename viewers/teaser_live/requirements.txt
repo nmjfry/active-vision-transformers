@@ -1,0 +1,7 @@
+# extract.py and dump_features.py (reading a Rerun recording) and the server; tested with Python 3.11
+rerun-sdk==0.43.2
+numpy
+pillow
+pyarrow
+# only for the masks and the decoding scripts (decode_fit.py, decode_session.py, the server's /api/mask):
+# torch

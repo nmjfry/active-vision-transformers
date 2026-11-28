@@ -1,0 +1,1692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aViT live session</title>
+<style>
+  :root {
+    --bg: #0e1013; --panel: #15181d; --panel2: #1b1f26; --line: #2a2f38; --fg: #d7dbe0; --muted: #8b929c;
+    --accent: #e3b341; --cam: #50c8ff;
+  }
+  * { box-sizing: border-box; scrollbar-color: #343a45 var(--panel); scrollbar-width: thin; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-bottom: 1px solid var(--line);
+    background: var(--panel); flex-wrap: wrap; flex: none; }
+  header h1 { font-size: 14px; font-weight: 600; margin: 0 6px 0 0; letter-spacing: .2px; }
+  .grp { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  label { color: var(--muted); }
+  label.chk { color: var(--fg); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  select, button, input[type=number], input[type=text] { background: var(--panel2); color: var(--fg); border: 1px solid var(--line);
+    border-radius: 5px; padding: 3px 8px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: #4a5260; }
+  button.on { border-color: var(--accent); color: var(--accent); }
+  input[type=range] { accent-color: var(--accent); }
+  input[type=color] { flex: none; width: 26px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: var(--panel2); }
+  #status { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+  .err { color: #ff7b72 !important; }
+  main { display: grid; grid-template-columns: minmax(340px, 40%) 1fr; flex: 1; min-height: 0; }
+  .panel { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); overflow-y: auto; }
+  .panel > * { flex-shrink: 0; }
+  .ph { display: flex; align-items: center; gap: 6px 12px; padding: 5px 10px; background: var(--panel); border-bottom: 1px solid var(--line);
+    flex-wrap: wrap; }
+  .ph .title { font-weight: 600; margin-right: 2px; }
+  .ph input[type=range] { width: 80px; }
+  .val { min-width: 26px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; border-right: 1px solid var(--line); }
+  .seg button:last-child { border-right: 0; }
+  .seg button.on { background: #2b2a20; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 10px 4px; }
+  .pair.big { grid-template-columns: 1fr; }
+  .pair figure { margin: 0; min-width: 0; }
+  .pair figcaption { color: var(--muted); font-size: 11px; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+  .pair figcaption span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pair figcaption button { padding: 0 6px; font-size: 11px; line-height: 16px; }
+  .pair figure[hidden] { display: none; }
+  .pair canvas { width: 100%; aspect-ratio: 1; display: block; background: #000; border: 1px solid var(--line); border-radius: 3px; cursor: crosshair; }
+  #note { padding: 0 10px 6px; color: var(--muted); font-size: 12px; min-height: 18px; }
+  #note b { color: var(--accent); font-weight: 600; }
+  #stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line); }
+  .stat { background: var(--panel); padding: 6px 10px; }
+  .stat .lab { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; display: block; }
+  .stat .num { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat .sub { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .stat .sub.own { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sparkwrap { padding: 8px 10px 4px; }
+  #sparkwrap .cap { color: var(--muted); font-size: 11px; margin-bottom: 3px; display: flex; gap: 12px; }
+  #sparkwrap .key { display: inline-flex; align-items: center; gap: 4px; }
+  #sparkwrap .key i { width: 14px; height: 3px; display: inline-block; border-radius: 2px; }
+  #spark { width: 100%; height: 90px; display: block; background: #0a0b0d; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; }
+  details { padding: 4px 10px 10px; }
+  details > summary { cursor: pointer; font-weight: 600; padding: 4px 0; user-select: none; }
+  #facts { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; font-size: 12px; }
+  #facts .k { color: var(--muted); }
+  #facts .v { overflow-wrap: anywhere; }
+  #view3d { flex: 1 1 0; min-height: 320px; position: relative; overflow: hidden; }
+  #view3d canvas { display: block; position: absolute; left: 0; top: 0; }
+  #overlay3d { position: absolute; left: 10px; top: 8px; color: var(--muted); font-size: 12px; pointer-events: none;
+    text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; }
+  #view3d.white #overlay3d { text-shadow: none; color: #555; }
+  .ph[hidden] { display: none; }
+  #view3d.selecting canvas { cursor: crosshair; }
+  #lasso3d { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+  #selBar button:disabled { opacity: .45; cursor: default; }
+  details.more { background: var(--panel); border-top: 1px solid var(--line); padding: 0 10px; }
+  details.more > summary .hint { color: var(--muted); font-size: 12px; font-weight: 400; margin-left: 8px; }
+  details.more .ctl { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 2px 20px; padding: 2px 0 8px; }
+  details.more .row { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+  details.more .row > label:first-child { min-width: 104px; }
+  #style3d .ctl { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  details.more .row input[type=range] { flex: 1; min-width: 40px; }
+  details.more .row .val { min-width: 34px; text-align: right; }
+  #style3d { border-bottom: 1px solid var(--line); }
+  select.scheme { max-width: 96px; padding: 3px 4px; }
+  details.more .row input[type=text] { flex: 1; min-width: 60px; }
+  details.more .row input[type=number] { width: 76px; }
+  #rtWrap { position: relative; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+  #rtSvg { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  #rtTip { position: absolute; top: 8px; pointer-events: none; background: rgba(21, 24, 29, .95); color: var(--fg); border: 1px solid var(--line); border-radius: 5px;
+    padding: 5px 9px; font-size: 12px; white-space: nowrap; }
+  #rtTip .t { color: var(--muted); margin-bottom: 3px; }
+  #rtTip .r { display: flex; align-items: center; gap: 7px; }
+  #rtTip .r i { width: 12px; height: 2px; display: inline-block; border-radius: 1px; }
+  #rtTip .r b { font-variant-numeric: tabular-nums; min-width: 54px; text-align: right; font-weight: 600; }
+  #rtTip .r span { color: var(--muted); }
+  #camTable { display: grid; gap: 2px 10px; align-items: center; padding: 2px 0 8px; justify-items: center; }
+  #camTable .n { justify-self: start; }
+  #camTable .n.f { color: var(--accent); font-weight: 600; }
+  #camTable .h { color: var(--muted); font-size: 12px; }
+  #focusInfo b { color: var(--accent); font-weight: 600; }
+  #camTable button.h { border: 0; background: none; color: var(--muted); padding: 0 2px; font-size: 12px; }
+  #camTable button.h:hover { color: var(--fg); }
+  .pair canvas.clear { background: repeating-conic-gradient(#1a1d22 0% 25%, #121418 0% 50%) 50% / 16px 16px; }
+  footer { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-top: 1px solid var(--line); background: var(--panel); flex: none; }
+  #tlwrap { flex: 1; position: relative; min-width: 120px; }
+  #tl { width: 100%; display: block; margin: 0; }
+  #ticks { width: 100%; height: 12px; display: block; }
+  #flabel { min-width: 250px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 900px) {
+    body { display: block; }
+    main { grid-template-columns: 1fr; }
+    .panel { overflow-y: visible; }
+    #view3d { height: 70vh; flex: none; }
+    #stats { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+<script>
+  window.__errs = [];
+  function __fail(m) { window.__errs.push(String(m)); const s = document.getElementById("status"); if (s) { s.textContent = "error: " + m; s.className = "err"; } }
+  window.addEventListener("error", (e) => __fail(e.message || e));
+  window.addEventListener("unhandledrejection", (e) => __fail(e.reason && e.reason.message || e.reason));
+</script>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/",
+               "three/addons/controls/OrbitControls.js": "./vendor/three/examples/jsm/controls/OrbitControls.zoomfix.js" } }
+</script>
+</head>
+<body>
+<header>
+  <h1>aViT live session</h1>
+  <div class="grp"><label for="session">Session</label><select id="session"></select></div>
+  <div class="grp"><label>View</label><span class="seg"><button data-set="follow:free" title="Orbit freely (drag, wheel, right-drag to pan)">Free</button><button data-set="follow:camera" title="Look through the phone's camera, with its pose and field of view (C)">Through the camera</button></span>
+    <button id="overview" title="Reset the free view to an overview of the scene (O)">Overview</button></div>
+  <div class="grp"><label>Point colour</label><span class="seg"><button data-set="colour:image" title="The colours of the frame each point came from">Image</button><button data-set="colour:features" title="The colour of the feature map (PCA) at the point's pixel">Features</button></span></div>
+  <div class="grp"><button id="save3d" title="Save the 3D view as a PNG at the chosen scale">Save 3D</button><select data-k="scale" title="Scale of the saved 3D picture"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select>
+    <button id="saveFrame" title="Save the frame with its glimpse marks as a PNG">Save frame</button><button id="saveFeat" title="Save the feature map as a PNG">Save features</button>
+    <button id="record" title="Record the 3D view as a WebM video while the session plays from the current frame; click again to stop">Record</button>
+    <button id="link" title="Put the frame, the view and the settings in the address and copy the link">Copy link</button>
+    <button id="saveDefault" title="Keep the settings as they are now, with the frame shown and the 3D view, as what the viewer starts with (for every browser) and what the Reset buttons go back to">Save as default</button></div>
+  <div id="status">loading…</div>
+</header>
+<main>
+  <section class="panel">
+    <div class="ph">
+      <span class="title">Phone</span>
+      <span class="grp"><label title="The boxes of the tokens the frame's glimpses are read with: as outlines over the picture, or the picture cut into the boxes on a plain backdrop, each box holding its piece (at the screen's resolution, or as the model reads it: 16 x 16 px a box)">Token boxes</label>
+        <select data-k="tok"><option value="outline">outlines</option><option value="chop">picture cut into the boxes</option><option value="tokens">cut, 16 × 16 px a box</option><option value="none">none</option></select></span>
+      <span class="grp"><label title="How the tokens of a frame's glimpses are laid out. The recording does not say; the layouts are the avit package's. tiling: every pixel gets the smallest box any glimpse gives it, in squares that do not overlap. coarser tiling: 128 px boxes from 192 px outwards. patterns: each glimpse's own pattern, overlapping">Layout</label>
+        <select data-k="tokLayout"><option value="tile64">tiling</option><option value="tile128">tiling, coarser far out</option><option value="separate">overlapping patterns</option></select></span>
+      <label class="chk"><input type="checkbox" data-k="marks">Glimpse marks</label>
+      <span class="grp"><label title="What is shown for a frame whose picture in the recording is plain grey. moved: the keyframes' pictures moved to this frame's viewpoint with the frame's own depth points (approximate). keyframe: the picture of the keyframe that sees most of this frame's points, from its own viewpoint. grey: as recorded">No picture</label>
+        <select data-k="standin"><option value="warp">keyframes moved to this view</option><option value="keyframe">a keyframe as it is</option><option value="none">grey, as recorded</option></select></span>
+      <label class="chk" title="The two pictures one above the other, each as wide as the panel"><input type="checkbox" data-k="big">Large</label>
+      <span class="grp" id="focusInfo" hidden><span>Pictures of</span><b id="focusName"></b><button id="focusGo" title="Move the timeline to this keyframe's frame">go to its frame</button><button id="focusClear" title="Show the pictures of the frame the timeline is at again (Esc)">back to the frame shown</button></span>
+      <span class="grp"><label title="The depth picture. decoded: the frame's features read by the first viewer's depth decoder, through a linear map fitted on this session. tracker's: the depth of the frame's own points in the recording (VGGT-Omega's), with gaps where points were dropped. none: no depth picture">Depth</label>
+        <select data-k="depthSrc"><option value="decoded">decoded</option><option value="tracker">tracker's</option><option value="none">none</option></select></span>
+      <span class="grp"><label title="A mask decoded from the frame's features with the first viewer's mask decoder (through the same linear map), shown in its own picture: of the object at each glimpse centre, or at a point of your own. Click any of the pictures to place your point; it stays as the frames change">Mask</label>
+        <select data-k="maskMode"><option value="none">none</option><option value="glimpses">at the glimpses</option><option value="point">at my point (click a picture)</option></select>
+        <button id="promptClear" title="Remove your point and the mask">clear point</button></span>
+    </div>
+    <div class="pair" id="pair">
+      <figure><figcaption><span id="capFrame" title="A mark shows where a glimpse is centred. The boxes are the tokens of the layout chosen, laid out for this frame's glimpse centres. Click the picture to place the point of the mask">Frame and its glimpses</span><button data-save="frame" title="Save this picture as a PNG">save</button></figcaption><canvas id="img2d" width="512" height="512" title="Click: place the point for the mask"></canvas></figure>
+      <figure><figcaption><span id="capFeat">Feature map sent by the phone</span><button data-save="features" title="Save this picture as a PNG">save</button></figcaption><canvas id="pca" width="512" height="512" title="Click: place the point for the mask"></canvas></figure>
+      <figure id="figDepth"><figcaption><span id="capDepth">Depth</span><button data-save="depth" title="Save this picture as a PNG">save</button></figcaption><canvas id="dep2d" width="512" height="512" title="Click: place the point for the mask"></canvas></figure>
+      <figure id="figMask" hidden><figcaption><span id="capMask">Mask</span><button data-save="mask" title="Save this picture as a PNG">save</button></figcaption><canvas id="mask2d" width="512" height="512" title="Click: place the point for the mask"></canvas></figure>
+    </div>
+    <div id="note"></div>
+    <div id="stats">
+      <div class="stat"><span class="lab">Frame</span><span class="num" id="sFrame">–</span> <span class="sub" id="sFrameOf"></span><span class="sub own" id="sFrameSub"></span></div>
+      <div class="stat"><span class="lab">Time</span><span class="num" id="sTime">–</span> <span class="sub">s</span></div>
+      <div class="stat"><span class="lab">Rate</span><span class="num" id="sFps">–</span> <span class="sub">fps</span></div>
+      <div class="stat"><span class="lab">Glimpses</span><span class="num" id="sGl">–</span><span class="sub own" id="sGlSub" title="The number of boxes in the layout chosen for this frame's glimpses"></span></div>
+      <div class="stat"><span class="lab">Tokens</span><span class="num" id="sTok">–</span> <span class="sub">ms</span></div>
+      <div class="stat"><span class="lab">Aggregator</span><span class="num" id="sAgg">–</span> <span class="sub">ms</span></div>
+      <div class="stat"><span class="lab">Keyframes</span><span class="num" id="sKf">–</span><span class="sub own" id="sKfSub"></span></div>
+      <div class="stat"><span class="lab">Map points</span><span class="num" id="sMap">–</span></div>
+    </div>
+    <details id="style2d" class="more" open><summary>Token box and mark style<span class="hint">box colours, lines, gaps and backdrop; the glimpse marks</span></summary>
+      <div class="ctl">
+        <div class="row"><label title="Colour of the boxes by their size (16, 32, 64, 96, 128 px): a palette, any colour map, or one colour">Box colours</label><select data-k="tokScheme"><option value="palette">palette by size</option><option value="pastel">pastel palette by size</option><option value="one">one colour</option><option value="rocket">rocket</option><option value="mako">mako</option><option value="flare">flare</option><option value="crest">crest</option><option value="viridis">viridis</option><option value="magma">magma</option><option value="inferno">inferno</option><option value="plasma">plasma</option><option value="cividis">cividis</option><option value="turbo">turbo</option><option value="YlOrRd">YlOrRd</option><option value="Reds">Reds</option><option value="hot">hot</option></select></div>
+        <div class="row"><label title="The boxes' colour with &quot;one colour&quot;">Box colour</label><input type="color" data-k="tokCol"><label class="chk" title="Reverse the palette or colour map over the sizes"><input type="checkbox" data-k="tokRev">reversed</label></div>
+        <div class="row"><label title="Width of the box lines, px of the 512 px frame">Box line</label><input type="range" min="0" max="8" step="0.25" data-k="tokW"><span class="val" data-v="tokW"></span></div>
+        <div class="row"><label title="Opacity of the box lines">Box strength</label><input type="range" min="0" max="1" step="0.05" data-k="tokA"><span class="val" data-v="tokA"></span></div>
+        <div class="row"><label title="Space between neighbouring boxes, px of the 512 px frame: each box is drawn smaller by half of it on every side (at most a quarter of its side). 0: boxes share their edges">Box gap</label><input type="range" min="0" max="16" step="0.5" data-k="tokGap"><span class="val" data-v="tokGap"></span></div>
+        <div class="row"><label title="Opacity of a fill of each box in its colour">Box fill</label><input type="range" min="0" max="0.8" step="0.05" data-k="tokFill"><span class="val" data-v="tokFill"></span></div>
+        <div class="row"><label title="Colour between and around the boxes when the picture is cut into them">Backdrop</label><input type="color" data-k="tokBack"><button id="tokBackWhite" title="White backdrop">white</button><label class="chk" title="No backdrop: the space between and around the boxes is transparent, also in the saved PNG"><input type="checkbox" data-k="tokBackClear">transparent</label></div>
+        <div class="row"><label title="How a glimpse centre is drawn, and its colour. box: the 64 px box of the recording">Mark</label><select data-k="markStyle"><option value="dot">dot</option><option value="cross">cross</option><option value="ring">ring</option><option value="box">box</option></select></div>
+        <div class="row"><label title="The marks' colour: one colour, or a colour map over the depth of the point each glimpse meets">Mark colour</label><select class="scheme" data-k="markScheme" title="The marks in one colour, or each in the colour of the depth of the point its glimpse meets (as the end of its glimpse line in 3D)"></select><input type="color" data-k="markCol"></div>
+        <div class="row"><label title="Radius of the dot or ring, half-length of the cross, px of the 512 px frame">Mark size</label><input type="range" min="1" max="40" step="0.5" data-k="markR"><span class="val" data-v="markR"></span></div>
+        <div class="row"><label title="Width of the mark's line (for a dot: its edge, in the colour beside it)">Mark line</label><input type="color" data-k="markEdge" title="Colour of a dot's edge"><input type="range" min="0" max="10" step="0.25" data-k="markW"><span class="val" data-v="markW"></span></div>
+        <div class="row"><label title="The colour map of the depth pictures (nearer is the map's upper end)">Depth colours</label><select class="maps" data-k="depthMap"></select></div>
+        <div class="row"><label title="The masks' colours (first and second glimpse; a point of your own takes the first) and how strongly they cover the picture">Mask</label><input type="color" data-k="maskCol"><input type="color" data-k="maskCol2"><input type="range" min="0.1" max="1" step="0.05" data-k="maskA"><span class="val" data-v="maskA"></span></div>
+        <div class="row"><label title="How the mask's own picture is drawn: the masks in their colours on a dark ground, or the frame darkened outside the masks">Mask picture</label><select data-k="maskPanel"><option value="map">masks in their colours</option><option value="cutout">frame, darkened outside</option></select></div>
+        <div class="row"><label class="chk" title="Also draw the masks over the frame's picture"><input type="checkbox" data-k="maskOver">Mask over the frame</label><label class="chk" title="Colour the frame's points that fall inside a mask, in the 3D view"><input type="checkbox" data-k="mask3d">and on the 3D points</label></div>
+        <div class="row"><label title="Pixels of the frame picture and the feature map on the page and in their saved PNGs, as a multiple of the 512 px frame: lines and boxes are finer at 2x or 3x">Picture resolution</label><select data-k="res2d"><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option></select></div>
+        <div class="row"><label title="The 3D points that the glimpses of earlier frames met, drawn where they fall in this frame">Earlier glimpses</label><select data-k="trail"><option value="0">none</option><option value="15">15 frames</option><option value="60">60 frames</option><option value="100000">all</option></select></div>
+        <div class="row"><label title="The feature colours drawn over the picture">Features over picture</label><input type="range" min="0" max="1" step="0.05" data-k="mix"><span class="val" data-v="mix"></span></div>
+        <div class="row"><label class="chk" title="Interpolate between the feature map's cells instead of showing them as squares"><input type="checkbox" data-k="smooth">Smooth features</label><button data-reset="2d" title="Put this panel's settings back to their defaults">Reset style</button></div>
+      </div>
+    </details>
+    <details id="cams3d" class="more" open><summary>Cameras<span class="hint">whose pictures the phone panel shows; which frustums, pictures and glimpse lines are drawn in 3D</span></summary>
+      <div id="camTable"></div>
+    </details>
+    <details id="style3d" class="more" open><summary>3D style<span class="hint">sizes, widths and colours of what is drawn in the 3D view</span></summary>
+      <div class="ctl">
+        <div class="row"><label title="Size of the points: thousandths of a scene unit, or (without &quot;size in scene units&quot;) a size on the screen">Point size</label><input type="range" min="1" max="80" step="0.5" data-k="psize"><span class="val" data-v="psize"></span></div>
+        <div class="row"><label title="Drop the points on depth edges: those whose depth steps by more than this share of itself to a neighbouring point of the same picture (every 4th pixel). They are mostly stray points between an object and what is behind it. 0: off. This is geometry, not the tracker's confidence, which the recording does not hold">Edge cut</label><input type="range" min="0" max="0.5" step="0.01" data-k="edgeCut"><span class="val" data-v="edgeCut"></span></div>
+        <div class="row"><label title="Drop the points further than this from the camera that saw them (the frame's camera, or the point's keyframe in the map), in scene units. The slider's right end: off">Far cut</label><input type="range" min="0.1" max="3" step="0.01" data-k="farCut" id="farCut"><span class="val" data-v="farCut"></span></div>
+        <div class="row"><label title="Depth of every frustum, the camera's and the keyframes', in scene units">Frustum size</label><input type="range" min="0.02" max="0.6" step="0.01" data-k="fdepth"><span class="val" data-v="fdepth"></span></div>
+        <div class="row"><label title="Colour and line width of the camera's frustum">Camera</label><select class="scheme" data-k="camScheme" title="The camera's frustum in one colour, or coloured by time: the colour map runs over the session, and the frustum takes the colour of the frame shown"></select><input type="color" data-k="camCol"><input type="range" min="0.5" max="10" step="0.25" data-k="camW"><span class="val" data-v="camW"></span></div>
+        <div class="row"><label title="Colour and line width of the keyframes' frustums">Keyframes</label><select class="scheme" data-k="kfScheme" title="The keyframes' frustums in one colour, or each coloured by the time of its frame, on the colour map over the session"></select><input type="color" data-k="kfCol"><input type="range" min="0.5" max="10" step="0.25" data-k="kfW"><span class="val" data-v="kfW"></span></div>
+        <div class="row"><label title="Colour and width of the camera's path">Path</label><select class="scheme" data-k="pathScheme" title="The path in one colour, or coloured by time along it, on the colour map over the session"></select><input type="color" data-k="pathCol"><input type="range" min="0.5" max="10" step="0.25" data-k="pathW"><span class="val" data-v="pathW"></span></div>
+        <div class="row"><label title="Also draw the part of the path after the frame shown, at this opacity">Path ahead</label><input type="checkbox" data-k="showAhead"><input type="range" min="0.05" max="1" step="0.05" data-k="aheadOp"><span class="val" data-v="aheadOp"></span></div>
+        <div class="row"><label title="Colour and width of the lines from the camera to the points its glimpses meet">Glimpse lines</label><select class="scheme" data-k="rayScheme" title="The glimpse lines in one colour, or coloured by depth into the scene along each line: the colour map runs from the camera to the depth set under Colour maps"></select><input type="color" data-k="rayCol"><input type="range" min="0.5" max="14" step="0.25" data-k="rayW"><span class="val" data-v="rayW"></span></div>
+        <div class="row"><label title="Colour of the glimpsed points and the size of their markers (and of the markers at the ends of the glimpse lines)">Glimpsed points</label><select class="scheme" data-k="hitScheme" title="The glimpsed points in one colour, or each by its depth from the camera that glimpsed it"></select><input type="color" data-k="hitCol"><input type="range" min="1" max="20" step="0.5" data-k="hitSize"><span class="val" data-v="hitSize"></span></div>
+        <div class="row"><label title="How a glimpsed point and the end of a glimpse line are drawn: a shape with an edge, facing the viewer, so that it is not taken for one of the depth points. The colour beside it is the edge's">Glimpse marker</label><select data-k="hitShape"><option value="target">ring and dot</option><option value="ring">ring</option><option value="cross">cross</option><option value="diamond">diamond</option><option value="square">square</option><option value="dot">dot with an edge</option></select><input type="color" data-k="hitEdge"></div>
+        <div class="row"><label class="chk" title="The markers keep one size on the screen however far away they are; off: their size is in scene units, as the points'"><input type="checkbox" data-k="hitScreen">Markers of one size on screen</label><label class="chk" title="A marker where each glimpse line meets the scene"><input type="checkbox" data-k="rayEnds">at line ends</label></div>
+        <div class="row"><label title="Opacity of the pictures in the frustums">Picture opacity</label><input type="range" min="0.1" max="1" step="0.05" data-k="planeOp"><span class="val" data-v="planeOp"></span></div>
+        <div class="row"><label title="Mix the frame's points towards this colour, to tell them from the map">Tint frame's points</label><select class="scheme" data-k="tintScheme" title="Mix the frame's points towards one colour, or towards the colour of their depth on a colour map (amount 1: the points coloured by depth)"></select><input type="color" data-k="tintCol"><input type="range" min="0" max="1" step="0.05" data-k="tint"><span class="val" data-v="tint"></span></div>
+        <div class="row"><label title="The keyframe whose pictures the phone panel shows (chosen in the Cameras panel or by a click on its picture in 3D): its frustum's colour and line width">Highlighted keyframe</label><input type="color" data-k="focusCol"><input type="range" min="0.5" max="12" step="0.25" data-k="focusW"><span class="val" data-v="focusW"></span></div>
+        <div class="row"><label title="For every colour set to a colour map: reversed or not, and the depth (scene units) at which a colour map over depth ends">Colour maps</label><label class="chk"><input type="checkbox" data-k="mapRev">reversed</label><input type="range" min="0.2" max="3" step="0.05" data-k="depthMax" title="Depth at which a colour map over depth ends"><span class="val" data-v="depthMax"></span></div>
+        <div class="row"><label title="The background's colour (choosing one sets Background to &quot;own colour&quot;) and the grid's">Background, grid</label><input type="color" data-k="bgCol"><input type="color" data-k="gridCol"></div>
+        <div class="row"><label title="Through the camera: step back along the viewing direction, in scene units">Step back</label><input type="range" min="0" max="1.5" step="0.05" data-k="pull"><span class="val" data-v="pull"></span></div>
+        <div class="row"><label title="Which way is up in the free view. The recording has no gravity direction">Up</label><select data-k="up"><option value="mean">mean of the cameras' up</option><option value="first">first camera's up</option></select></div>
+        <div class="row"><label class="chk" title="Move the path so that it passes through the keyframes as the map now places them. The tracker's poses of earlier frames were made against an earlier map; without this the path is as recorded and misses the keyframes' frustums"><input type="checkbox" data-k="pathAnchor">Path through the keyframes</label></div>
+        <div class="row"><label class="chk" title="Points keep their size in the scene (smaller when further away); off: a fixed size on the screen"><input type="checkbox" data-k="atten">Point size in scene units</label></div>
+        <div class="row"><label class="chk" title="Draw each point as a disc lying in the surface, turned by a normal worked out from the depth of its neighbours, not as a disc facing you. Its size is then always in scene units"><input type="checkbox" data-k="surfels">Surfels lying in the surface</label><button data-reset="3d" title="Put this panel's settings back to their defaults">Reset style</button></div>
+      </div>
+    </details>
+    <details id="runtime" class="more" open><summary>Runtime chart<span class="hint">time a frame over the session; hover for a frame's values, click to go to it</span></summary>
+      <div id="rtWrap"><svg id="rtSvg" role="img" aria-label="Time a frame over the session"></svg><div id="rtTip" hidden></div></div>
+      <div class="ctl">
+        <div class="row"><label title="The chart's title; empty: none">Title</label><input type="text" data-k="rtTitle"></div>
+        <div class="row"><label title="The first time the recording gives for each frame (/timing/tokens_ms). Name it as the paper does; its colour">Series 1</label><input type="text" data-k="rtNameTok"><input type="color" data-k="rtColTok"></div>
+        <div class="row"><label title="The second time the recording gives for each frame (/timing/aggregator_ms). Its name and colour">Series 2</label><input type="text" data-k="rtNameAgg"><input type="color" data-k="rtColAgg"></div>
+        <div class="row"><label title="A third line: the time from one frame's log entry to the next, which is the session's frame period. Its name and colour">Frame interval</label><input type="checkbox" data-k="rtInterval"><input type="text" data-k="rtNameInt"><input type="color" data-k="rtColInt"></div>
+        <div class="row"><label title="Each line is the median over this many frames on each side (0: the values as recorded)">Smoothing</label><input type="range" min="0" max="60" step="1" data-k="rtWin"><span class="val" data-v="rtWin"></span></div>
+        <div class="row"><label title="A band around each line, over the same frames as the line: the middle half of the values (25th to 75th percentile), or the 10th to 90th percentile. raw: every frame's value as a faint line. keyframes: a mark where a keyframe was added">Spread</label><select data-k="rtSpread"><option value="none">none</option><option value="half">middle half</option><option value="p80">10th to 90th</option></select><label class="chk"><input type="checkbox" data-k="rtRaw">raw</label><label class="chk"><input type="checkbox" data-k="rtKf">keyframes</label></div>
+        <div class="row"><label title="legend: the series' names. end values: each series' median over the session, at the end of its line. note: a line saying how the lines were made">Text</label><label class="chk"><input type="checkbox" data-k="rtLegend">legend</label><label class="chk"><input type="checkbox" data-k="rtEnd">end values</label><label class="chk"><input type="checkbox" data-k="rtNote">note</label></div>
+        <div class="row"><label>Along the bottom</label><select data-k="rtX"><option value="time">session time (s)</option><option value="frame">frame</option></select></div>
+        <div class="row"><label title="The chart's background, on the page and in the saved files">Background</label><select data-k="rtTheme"><option value="dark">dark</option><option value="white">white</option><option value="clear-dark">transparent, dark text</option><option value="clear-light">transparent, light text</option></select></div>
+        <div class="row"><label title="The typeface, and the text size in px of the chart">Font</label><select data-k="rtFont"><option value="sans">sans serif</option><option value="serif">Times-like serif</option></select><input type="range" min="8" max="28" step="0.5" data-k="rtFs"><span class="val" data-v="rtFs"></span></div>
+        <div class="row"><label title="The chart's width and height in px. The SVG scales without loss; the PNG is this size times the scale beside Save 3D (at least 2)">Size</label><input type="number" min="200" max="4000" step="10" data-k="rtW"><span class="val" style="min-width:0">×</span><input type="number" min="120" max="3000" step="10" data-k="rtH"></div>
+        <div class="row"><label>Line width</label><input type="range" min="1" max="6" step="0.25" data-k="rtLine"><span class="val" data-v="rtLine"></span></div>
+        <div class="row"><label class="chk" title="Keep the mark of the frame shown in the saved chart"><input type="checkbox" data-k="rtCursorSave">Frame shown, in the saved chart</label></div>
+        <div class="row"><button id="rtSaveSvg" title="The chart as an SVG file (vector)">Save chart (SVG)</button><button id="rtSavePng" title="The chart as a PNG">PNG</button><button id="rtSaveCsv" title="Every frame's times as a table">Data (CSV)</button><button data-reset="rt" title="Put the chart's settings back to their defaults">Reset</button></div>
+      </div>
+    </details>
+    <details open><summary>Session</summary><div id="facts"></div></details>
+  </section>
+  <section class="panel" style="border-right:0">
+    <div class="ph">
+      <span class="title">3D</span>
+      <label class="chk" title="The map's points, from the keyframes"><input type="checkbox" data-k="showMap">Map</label>
+      <label class="chk" title="The points of the frame shown"><input type="checkbox" data-k="showLive">Frame's points</label>
+      <label class="chk" title="The phone's camera at the frame shown"><input type="checkbox" data-k="showCam">Camera</label>
+      <label class="chk" title="The camera's path up to the frame shown"><input type="checkbox" data-k="showPath">Path</label>
+      <label class="chk" title="The map's keyframes with their pictures"><input type="checkbox" data-k="showKf">Keyframes</label>
+      <label class="chk" title="A line from the camera through each glimpse centre to the point it meets"><input type="checkbox" data-k="showRays">Glimpse lines</label>
+      <label class="chk" title="The points that the glimpses of all frames so far met"><input type="checkbox" data-k="showHits">Glimpsed points</label>
+      <label class="chk"><input type="checkbox" data-k="showGrid">Grid</label>
+      <button id="selTool" title="Select points in the 3D view with the mouse and remove only those (S)">Select points</button>
+      <span class="grp"><label title="What is drawn on the camera's image plane">On camera</label><select data-k="plane"><option value="frame">frame</option><option value="features">features</option><option value="depth">depth</option><option value="mask">mask</option><option value="none">nothing</option></select></span>
+      <span class="grp"><label title="Smooth the camera's path and the camera's own motion: each pose is a weighted mean over this many frames on each side (0: as recorded). The points stay as recorded">Smooth path</label><input type="range" min="0" max="40" step="1" data-k="pathSmooth"><span class="val" data-v="pathSmooth"></span></span>
+      <span class="grp"><label>Background</label><select data-k="bg"><option value="dark">dark</option><option value="white">white</option><option value="transparent">transparent</option><option value="custom">own colour</option></select></span>
+    </div>
+    <div class="ph" id="selBar" hidden>
+      <span class="title" title="Drag: select (the points inside the outline) · shift-drag: add · ctrl-drag: take away · a click: clear · right-drag: pan · wheel: zoom · Delete: remove the selected points · Ctrl+Z: undo a removal · Esc: clear, then leave">Select points</span>
+      <span class="seg"><button data-set="selShape:lasso" title="Drag an outline round the points">Lasso</button><button data-set="selShape:box" title="Drag a rectangle">Box</button></span>
+      <span class="grp"><label title="What is in front: only the points seen at each place inside the outline, not those behind them (up to the depth margin behind the nearest). Everything inside: every point inside the outline, at any depth">Selects</label><select data-k="selDepth"><option value="front">in front</option><option value="all">all depths</option></select></span>
+      <span class="grp"><label title="With &quot;what is in front&quot;: how far behind the nearest point at its place a point can be and still be selected, in scene units">Margin</label><input type="range" min="0.002" max="0.2" step="0.002" data-k="selMargin"><span class="val" data-v="selMargin"></span></span>
+      <span class="grp"><label title="The map: its selected points are removed at every map update (by the keyframe pixel each comes from). The frames' points: in every frame, the points that fall in the grid cells the selected points occupy are removed">Remove from</label><select data-k="eraseTo"><option value="both">map and frames</option><option value="map">map</option><option value="live">frames</option></select></span>
+      <span class="grp"><label title="Side of the grid cells, in scene units, by which a removal from the frames' points holds in every frame. Changing it clears the selection">Grain</label><input type="range" min="0.002" max="0.05" step="0.001" data-k="eraseGrain"><span class="val" data-v="eraseGrain"></span></span>
+      <input type="color" data-k="selCol" title="Colour of the selected points">
+      <span id="selInfo"></span>
+      <button id="selRemove" title="Remove the selected points (Delete)">Remove selected</button>
+      <button id="selClear" title="Clear the selection (Esc)">Clear</button>
+      <button id="eraseUndo" title="Put back the points of the last removal (Ctrl+Z)">Undo removal</button>
+      <button id="eraseAll" title="Put back every point removed in this session (click twice)">Restore all</button>
+    </div>
+    <div id="view3d"><svg id="lasso3d"><polygon id="lassoPoly" fill="#ff40ff" fill-opacity="0.12" stroke="#ff40ff" stroke-width="1.5" stroke-dasharray="5 4" points=""/></svg><div id="overlay3d"></div></div>
+  </section>
+</main>
+<footer>
+  <button id="play" title="Play or pause (space)">Play</button>
+  <button id="prev" title="Previous frame (left arrow; shift: 10 frames)">&lsaquo;</button><button id="next" title="Next frame (right arrow; shift: 10 frames)">&rsaquo;</button>
+  <div id="tlwrap"><canvas id="ticks" title="Ticks: a keyframe is added and the map updated. Grey bar: frames for which the recording has no picture"></canvas><input type="range" id="tl" min="0" max="0" value="0"></div>
+  <span id="flabel"></span>
+  <span class="grp"><label>Speed</label><select data-k="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option></select></span>
+  <label class="chk"><input type="checkbox" data-k="loop">Loop</label>
+</footer>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { Line2 } from "three/addons/lines/Line2.js";
+import { LineGeometry } from "three/addons/lines/LineGeometry.js";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
+import { layout } from "./layout.js";
+
+const $ = (id) => document.getElementById(id);
+const status = (t, err) => { $("status").textContent = t; $("status").className = err ? "err" : ""; };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const pad4 = (n) => String(n).padStart(4, "0");
+const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255);
+// colour maps, as in the first teaser viewer (copied from ../teaser3d/viewer.html)
+function turbo(t) {
+  t = Math.min(1, Math.max(0, t));
+  const r = 0.13572138 + t * (4.6153926 + t * (-42.66032258 + t * (132.13108234 + t * (-152.94239396 + t * 59.28637943))));
+  const g = 0.09140261 + t * (2.19418839 + t * (4.84296658 + t * (-14.18503333 + t * (4.27729857 + t * 2.82956604))));
+  const b = 0.1066733 + t * (12.64194608 + t * (-60.58204836 + t * (110.36276771 + t * (-89.90310912 + t * 27.34824973))));
+  return [Math.min(1, Math.max(0, r)), Math.min(1, Math.max(0, g)), Math.min(1, Math.max(0, b))];
+}
+// colour maps: 256-entry tables (theme: the paper's navy, periwinkle, mauve, salmon and cream, lightness rising evenly, the
+// depth map "theme" of ../teaser3d; rocket, mako, flare, crest: seaborn's; the others sampled from matplotlib), linearly
+// interpolated; turbo: the polynomial above
+const LUT_HEX = {
+"theme": "0b10260c11270c12280c132a0d132b0d142c0d152e0e152f0e16300e17310f17330f1834101935101937101a38111b39111b3b121c3c121c3d131d3f131e40131e41141f4314204415204515214716224816224a16234b17244c17244e18254f1826511926521927531928551a28561a29581b2a591b2a5a1c2b5c1c2c5d1c2c5f1d2d601d2e621e2f631e2f651f30661f316820316920326a20336c21336d21346f223570223572233673233775233876243878243979253a7b253a7c263b7e263c7f273d81273d82273e84283f862940872a40872b41882c42892d438a2e438b2f448c30458d31468e32478e33478f354890364991374a92384b93394b943a4c953b4d953c4e963d4f973e4f983f509940519a41529b42539c43539d44549d44559e45569f4657a04757a14858a24959a34a5aa44b5ba54c5ca64d5ca64e5da74f5ea8505fa95160aa5261ab5361ac5462ad5563ae5664af5765af5866b05966b15a67b25b68b35b69b45c6ab55d6bb65e6bb75f6cb8606db9616eb9626fba6370bb6471bc6571bd6672be6773bf6874c06975c16a76c26d76c17176c17577c07977bf7d77be8178bd8478bd8878bc8b78bb8f79ba9279b99579b9997ab89c7ab79f7ab6a27ab5a57bb5a87bb4ab7bb3ae7bb2b17cb1b47cb1b77cafb97daebb7dacbe7eaac07fa8c27fa6c480a4c781a2c981a0cb829ecd839ccf839ad18498d38597d58595d78693d98791db888fdd888ddf898be18a89e38a87e48b85e68c83e88d81ea8d7fec8e7ded8f7bee907bef917cef927eef947ff09580f09682f09783f19984f19a86f19b87f29c88f29e8af29f8bf3a08df3a18ef3a38ff4a491f4a592f4a693f4a895f5a996f5aa98f5ab99f6ad9af6ae9cf6af9df6b09ef7b2a0f7b3a1f7b4a3f7b5a4f8b7a5f8b8a7f8b9a8f8baaaf8bcabf9bdacf9beaef9bfaff9c1b1f9c2b2fac3b4fac4b5fac6b6fac7b8fac8b9fbc9bbfbcbbcfbccbefbcdbffbcec0fbd0c2fbd1c3fcd2c5fcd3c6fcd5c8fcd6c9fcd7cafcd8ccfcdacdfcdbcffcdcd0fdddd2fddfd3fde0d5fde1d6fde2d8fde4d9fde5dbfde6dc", "rocket": "03051a04051a05061b06071c07071d08081e0a091f0b09200d0a210e0b22100b23110c24130d25140e26160e27170f28180f291a102a1b112b1d112c1e122d20122e2113302213312414322514332715342815352a16362b16372d17382e173930173a31183b33183c34193d35193e37193f381a403a1a413c1a423d1a423f1b43401b44421b45431c46451c47461c48481c48491d494b1d4a4c1d4b4e1d4b501d4c511e4d531e4d541e4e561e4f581e4f591e505b1e515c1e515e1f52601f52611f53631f53641f54661f54681f55691f556b1f566d1f566e1f57701f57711f57731f58751f58761f58781f597a1f597b1f597d1f5a7f1e5a811e5a821e5a841e5a861e5b871e5b891e5b8b1d5b8c1d5b8e1d5b901d5b921c5b931c5b951c5b971c5b981b5b9a1b5b9c1b5b9e1a5b9f1a5ba11a5ba3195ba4195ba6195aa8185aaa185aab185aad1759af1759b01759b21758b41658b51657b71657b91657ba1656bc1656bd1655bf1654c11754c21753c41753c51852c71951c81951ca1a50cb1b4fcd1c4ece1d4ecf1e4dd11f4cd2204cd3214bd5224ad62449d72549d82748d92847db2946dc2b46dd2c45de2e44df2f44e03143e13342e23442e33641e43841e53940e63b40e73d3fe83f3fe8403ee9423eea443eeb463eeb483eec4a3eec4c3eed4e3eed503eee523fee543fef5640ef5840ef5a41f05c42f05e42f06043f16244f16445f16646f26747f26948f26b49f26d4bf26f4cf3714df3734ef37450f37651f37852f47a54f47c55f47d57f47f58f4815af4835bf4845df4865ef58860f58a61f58b63f58d64f58f66f59067f59269f5946bf5966cf5976ef59970f69b71f69c73f69e75f6a077f6a178f6a37af6a47cf6a67ef6a880f6a981f6ab83f6ad85f6ae87f6b089f6b18bf6b38df6b48ff6b691f6b893f6b995f6bb97f6bc99f6be9bf6bf9df6c19ff7c2a2f7c4a4f7c6a6f7c7a8f7c9aaf7caacf7ccaff7cdb1f7cfb3f7d0b5f8d1b8f8d3baf8d4bcf8d6bef8d7c0f8d9c3f8dac5f8dcc7f9ddc9f9dfcbf9e0cdf9e2d0f9e3d2f9e5d4fae6d6fae8d8fae9dafaebdd", "mako": "0b04050d04060e05080f060910060a11070c12080d13090f140910150a12160b13170c15180d16190e181a0e191b0f1a1c101c1d111d1e111f1f122020132221142322142523152624162825172926172b27182d28192e291930291a312a1b332b1c352c1c362d1d382e1e392e1e3b2f1f3d30203e31214031214232224333234534244734254835254a35264c36274d37284f372851382953382a54392b563a2c583a2c593b2d5b3b2e5d3b2f5f3c30603c31623d31643d32663e33673e34693e356b3f366d3f366f3f3770403872403974403a76403b78403c79413d7b413e7d413e7f413f8041408241418441428541438741448840468a40478b40488d40498e3f4a8f3f4b903f4c923e4d933e4f943e50953d51953d52963c53973c55983b56983b57993b589a3a599a3a5b9b3a5c9b395d9c395e9c385f9c38619d38629d38639d37649e37659e37669e37689f36699f366a9f366b9f366ca0366da0366fa03670a03671a03572a13573a13574a13575a13576a23578a23579a2357aa2357ba3357ca3357da3357ea4347fa43480a43482a43483a53484a53485a53486a53487a63488a63489a6348ba6348ca7348da7348ea7348fa73490a83491a83492a83493a83495a93496a93497a93498a93499aa349aaa359baa359caa359eaa359fab35a0ab35a1ab36a2ab36a3ab36a4ab37a5ac37a6ac37a8ac38a9ac38aaac39abac39acac3aadac3aaead3bafad3cb1ad3cb2ad3db3ad3eb4ad3fb5ad3fb6ad40b7ad41b8ad42b9ad43baad44bcad45bdad46bead47bfad48c0ad49c1ad4bc2ad4cc3ad4dc4ad4fc5ad50c6ad52c7ad53c9ad55caad57cbad59ccad5bcdad5ecdad60ceac62cfac65d0ad68d1ad6ad2ad6dd3ad70d4ad73d4ad76d5ae79d6ae7cd6af7fd7af82d8b085d9b188d9b18bdab28edbb391dbb494dcb596ddb599ddb69cdeb79edfb8a1dfb9a4e0bba6e1bca9e1bdabe2beaee3c0b0e4c1b2e4c2b5e5c4b7e6c5b9e6c7bbe7c8bee8cac0e9ccc2e9cdc4eacfc6ebd1c8ecd2caedd4ccedd6ceeed7d0efd9d2f0dbd4f1dcd6f1ded8f2e0daf3e1dcf4e3def5e5", "flare": "edb081edaf80edae7fedad7fedac7eedab7eecaa7deca97ceca87ceca77beca67beca57aeca479eca379eca278eca178eca077ec9f76eb9e76eb9d75eb9c75eb9b74eb9a73eb9973eb9972eb9872eb9771ea9671ea9570ea946fea936fea926eea916eea906dea8f6cea8e6ce98d6be98c6be98b6ae98a6ae98969e98868e98768e98667e88567e88466e88366e88265e88165e88064e87f64e77e63e77d63e77c63e77b62e77a62e67961e67861e67760e67660e67560e5745fe5735fe5725fe5715ee5705ee46f5ee46e5ee46d5de46c5de36b5de36a5de3695de3685ce2675ce2665ce2655ce1645ce1635ce1625ce0615ce0605ce05f5cdf5f5cdf5e5cde5d5cde5c5cde5b5cdd5a5cdd595cdc585cdc575cdb565ddb565dda555dda545dd9535dd9525ed8525ed7515ed7505ed64f5fd64f5fd54e5fd44d60d44c60d34c60d24b60d24a61d14a61d04962d04962cf4862ce4763cd4763cc4663cc4664cb4564ca4564c94465c84465c84365c74366c64366c54266c44267c34167c24167c14168c14068c04068bf4069be3f69bd3f69bc3f69bb3f6aba3e6ab93e6ab83e6bb73d6bb63d6bb53d6bb43d6bb33c6cb23c6cb13c6cb13c6cb03b6daf3b6dae3b6dad3b6dac3a6dab3a6daa3a6ea93a6ea8396ea7396ea6396ea5396ea4386fa3386fa2386fa1386fa1376fa0376f9f376f9e37709d36709c36709b36709a36709935709835709735709635709534709434709434719334719233719133719033718f33718e32718d32718c32718b32718a3171893171883171873171873171863071853071843071833070822f70812f70802f707f2f707e2f707d2e707c2e707b2e707a2e70792e6f782e6f772d6f762d6f752d6f752d6f742d6e732c6e722c6e712c6e702c6e6f2c6d6e2c6d6d2b6d6c2b6d6b2b6c6a2b6c692b6c682a6c672a6b662a6b652a6b642a6a642a6a63296a62296a6129696029695f29695e28685d28685c28685b28675a27675927675827665827665727665626665526655426655326655225645125645025644f24634f24634e24634d24634c23624b2362", "crest": "a5cd90a4cc90a3cc91a2cb91a0cb919fca919eca919dc9919cc8919bc8919ac79199c79198c69196c69195c59194c59193c49192c49191c39190c3918fc2918ec2918dc1918bc1918ac09189bf9188bf9187be9186be9185bd9184bd9182bc9181bc9180bb917fbb917eba917dba917cb9917bb99179b89178b89177b79176b79175b69074b69073b59072b49071b49070b3906fb3906eb2906db2906cb1906bb1906ab09069b09068af9067ae9066ae9065ad9064ad9063ac9062ac9062ab9061aa9060aa905fa9905ea9905da8905ca8905ba7905ba6905aa69059a59058a59057a49057a49056a39055a29054a29053a19053a19052a090519f90509f90509e904f9e904e9d904e9d904d9c904c9b904b9b904b9a8f4a9a8f49998f49988f48988f47978f47978f46968f45958f45958f44948f43948f43938f42928f41928f41918f40918f40908e3f8f8e3e8f8e3e8e8e3d8e8e3c8d8e3c8c8e3b8c8e3a8b8e3a8b8e398a8e388a8e38898e37888e37888d36878d35878d35868d34858d33858d33848d32848d31838d31828d30828d2f818d2f818d2e808d2d808c2d7f8c2c7e8c2c7e8c2b7d8c2a7d8c2a7c8c297b8c287b8c287a8c277a8c27798c26788c25788c25778c24778b24768b23758b23758b22748b22748b21738b21728b20728b20718b20718b1f708b1f6f8a1e6f8a1e6e8a1e6d8a1e6d8a1d6c8a1d6c8a1d6b8a1d6a8a1d6a8a1c69891c68891c68891c67891c66891c66891c65891c64881c64881c63881d63881d62881d61881d61871d60871d5f871d5f871e5e871e5d861e5d861e5c861e5b861f5b861f5a851f59851f5985205885205784205784205684215584215583215483225383225283225282225182235082235081234f81244e81244e80244d80254c80254c7f254b7f254a7f26497e26497e26487e27477d27477d27467c27457c28457c28447b28437b28427a29427a29417a2940792940792a3f782a3e782a3d782a3d772a3c772a3b762b3b762b3a762b39752b38752b38752b37742b36742c35742c35732c34732c33732c32722c31722c3172", "viridis": "44015444025645045745055946075a46085c460a5d460b5e470d60470e6147106347116447136548146748166848176948186a481a6c481b6d481c6e481d6f481f70482071482173482374482475482576482677482878482979472a7a472c7a472d7b472e7c472f7d46307e46327e46337f463480453581453781453882443983443a83443b84433d84433e85423f854240864241864142874144874045884046883f47883f48893e49893e4a893e4c8a3d4d8a3d4e8a3c4f8a3c508b3b518b3b528b3a538b3a548c39558c39568c38588c38598c375a8c375b8d365c8d365d8d355e8d355f8d34608d34618d33628d33638d32648e32658e31668e31678e31688e30698e306a8e2f6b8e2f6c8e2e6d8e2e6e8e2e6f8e2d708e2d718e2c718e2c728e2c738e2b748e2b758e2a768e2a778e2a788e29798e297a8e297b8e287c8e287d8e277e8e277f8e27808e26818e26828e26828e25838e25848e25858e24868e24878e23888e23898e238a8d228b8d228c8d228d8d218e8d218f8d21908d21918c20928c20928c20938c1f948c1f958b1f968b1f978b1f988b1f998a1f9a8a1e9b8a1e9c891e9d891f9e891f9f881fa0881fa1881fa1871fa28720a38620a48621a58521a68522a78522a88423a98324aa8325ab8225ac8226ad8127ad8128ae8029af7f2ab07f2cb17e2db27d2eb37c2fb47c31b57b32b67a34b67935b77937b87838b9773aba763bbb753dbc743fbc7340bd7242be7144bf7046c06f48c16e4ac16d4cc26c4ec36b50c46a52c56954c56856c66758c7655ac8645cc8635ec96260ca6063cb5f65cb5e67cc5c69cd5b6ccd5a6ece5870cf5773d05675d05477d1537ad1517cd2507fd34e81d34d84d44b86d54989d5488bd6468ed64590d74393d74195d84098d83e9bd93c9dd93ba0da39a2da37a5db36a8db34aadc32addc30b0dd2fb2dd2db5de2bb8de29bade28bddf26c0df25c2df23c5e021c8e020cae11fcde11dd0e11cd2e21bd5e21ad8e219dae319dde318dfe318e2e418e5e419e7e419eae51aece51befe51cf1e51df4e61ef6e620f8e621fbe723fde725", "magma": "00000401000501010601010802010902020b02020d03030f03031204041405041606051806051a07061c08071e0907200a08220b09240c09260d0a290e0b2b100b2d110c2f120d31130d34140e36150e38160f3b180f3d19103f1a10421c10441d11471e114920114b21114e22115024125325125527125829115a2a115c2c115f2d11612f116331116533106734106936106b38106c390f6e3b0f703d0f713f0f72400f74420f75440f764510774710784910784a10794c117a4e117b4f127b51127c52137c54137d56147d57157e59157e5a167e5c167f5d177f5f187f601880621980641a80651a80671b80681c816a1c816b1d816d1d816e1e81701f81721f817320817521817621817822817922827b23827c23827e24828025828125818326818426818627818827818928818b29818c29818e2a81902a81912b81932b80942c80962c80982d80992d809b2e7f9c2e7f9e2f7fa02f7fa1307ea3307ea5317ea6317da8327daa337dab337cad347cae347bb0357bb2357bb3367ab5367ab73779b83779ba3878bc3978bd3977bf3a77c03a76c23b75c43c75c53c74c73d73c83e73ca3e72cc3f71cd4071cf4070d0416fd2426fd3436ed5446dd6456cd8456cd9466bdb476adc4869de4968df4a68e04c67e24d66e34e65e44f64e55064e75263e85362e95462ea5661eb5760ec5860ed5a5fee5b5eef5d5ef05f5ef1605df2625df2645cf3655cf4675cf4695cf56b5cf66c5cf66e5cf7705cf7725cf8745cf8765cf9785df9795df97b5dfa7d5efa7f5efa815ffb835ffb8560fb8761fc8961fc8a62fc8c63fc8e64fc9065fd9266fd9467fd9668fd9869fd9a6afd9b6bfe9d6cfe9f6dfea16efea36ffea571fea772fea973feaa74feac76feae77feb078feb27afeb47bfeb67cfeb77efeb97ffebb81febd82febf84fec185fec287fec488fec68afec88cfeca8dfecc8ffecd90fecf92fed194fed395fed597fed799fed89afdda9cfddc9efddea0fde0a1fde2a3fde3a5fde5a7fde7a9fde9aafdebacfcecaefceeb0fcf0b2fcf2b4fcf4b6fcf6b8fcf7b9fcf9bbfcfbbdfcfdbf", "inferno": "00000401000501010601010802010a02020c02020e03021004031204031405041706041907051b08051d09061f0a07220b07240c08260d08290e092b10092d110a30120a32140b34150b37160b39180c3c190c3e1b0c411c0c431e0c451f0c48210c4a230c4c240c4f260c51280b53290b552b0b572d0b592f0a5b310a5c320a5e340a5f3609613809623909633b09643d09653e0966400a67420a68440a68450a69470b6a490b6a4a0c6b4c0c6b4d0d6c4f0d6c510e6c520e6d540f6d550f6d57106e59106e5a116e5c126e5d126e5f136e61136e62146e64156e65156e67166e69166e6a176e6c186e6d186e6f196e71196e721a6e741a6e751b6e771c6d781c6d7a1d6d7c1d6d7d1e6d7f1e6c801f6c82206c84206b85216b87216b88226a8a226a8c23698d23698f24699025689225689326679526679727669827669a28659b29649d29649f2a63a02a63a22b62a32c61a52c60a62d60a82e5fa92e5eab2f5ead305dae305cb0315bb1325ab3325ab43359b63458b73557b93556ba3655bc3754bd3853bf3952c03a51c13a50c33b4fc43c4ec63d4dc73e4cc83f4bca404acb4149cc4248ce4347cf4446d04545d24644d34743d44842d54a41d74b3fd84c3ed94d3dda4e3cdb503bdd513ade5238df5337e05536e15635e25734e35933e45a31e55c30e65d2fe75e2ee8602de9612bea632aeb6429eb6628ec6726ed6925ee6a24ef6c23ef6e21f06f20f1711ff1731df2741cf3761bf37819f47918f57b17f57d15f67e14f68013f78212f78410f8850ff8870ef8890cf98b0bf98c0af98e09fa9008fa9207fa9407fb9606fb9706fb9906fb9b06fb9d07fc9f07fca108fca309fca50afca60cfca80dfcaa0ffcac11fcae12fcb014fcb216fcb418fbb61afbb81dfbba1ffbbc21fbbe23fac026fac228fac42afac62df9c72ff9c932f9cb35f8cd37f8cf3af7d13df7d340f6d543f6d746f5d949f5db4cf4dd4ff4df53f4e156f3e35af3e55df2e661f2e865f2ea69f1ec6df1ed71f1ef75f1f179f2f27df2f482f3f586f3f68af4f88ef5f992f6fa96f8fb9af9fc9dfafda1fcffa4", "plasma": "0d088710078813078916078a19068c1b068d1d068e20068f2206902406912605912805922a05932c05942e05952f059631059733059735049837049938049a3a049a3c049b3e049c3f049c41049d43039e44039e46039f48039f4903a04b03a14c02a14e02a25002a25102a35302a35502a45601a45801a45901a55b01a55c01a65e01a66001a66100a76300a76400a76600a76700a86900a86a00a86c00a86e00a86f00a87100a87201a87401a87501a87701a87801a87a02a87b02a87d03a87e03a88004a88104a78305a78405a78606a68707a68808a68a09a58b0aa58d0ba58e0ca48f0da4910ea3920fa39410a29511a19613a19814a099159f9a169f9c179e9d189d9e199da01a9ca11b9ba21d9aa31e9aa51f99a62098a72197a82296aa2395ab2494ac2694ad2793ae2892b02991b12a90b22b8fb32c8eb42e8db52f8cb6308bb7318ab83289ba3388bb3488bc3587bd3786be3885bf3984c03a83c13b82c23c81c33d80c43e7fc5407ec6417dc7427cc8437bc9447aca457acb4679cc4778cc4977cd4a76ce4b75cf4c74d04d73d14e72d24f71d35171d45270d5536fd5546ed6556dd7566cd8576bd9586ada5a6ada5b69db5c68dc5d67dd5e66de5f65de6164df6263e06363e16462e26561e26660e3685fe4695ee56a5de56b5de66c5ce76e5be76f5ae87059e97158e97257ea7457eb7556eb7655ec7754ed7953ed7a52ee7b51ef7c51ef7e50f07f4ff0804ef1814df1834cf2844bf3854bf3874af48849f48948f58b47f58c46f68d45f68f44f79044f79143f79342f89441f89540f9973ff9983ef99a3efa9b3dfa9c3cfa9e3bfb9f3afba139fba238fca338fca537fca636fca835fca934fdab33fdac33fdae32fdaf31fdb130fdb22ffdb42ffdb52efeb72dfeb82cfeba2cfebb2bfebd2afebe2afec029fdc229fdc328fdc527fdc627fdc827fdca26fdcb26fccd25fcce25fcd025fcd225fbd324fbd524fbd724fad824fada24f9dc24f9dd25f8df25f8e125f7e225f7e425f6e626f6e826f5e926f5eb27f4ed27f3ee27f3f027f2f227f1f426f1f525f0f724f0f921", "cividis": "00224e00234f00245100255300255400265600275800285900285b00295d002a5f002a61002b62002c64002c66002d68002e6a002e6c002f6d00306f0030700031700031710132710533710833700c34700f357012357014367016377018376f1a386f1c396f1e3a6f203a6f213b6e233c6e243c6e263d6e273e6e293f6e2a3f6d2b406d2d416d2e416d2f426d31436d32436d33446d34456c35456c36466c38476c39486c3a486c3b496c3c4a6c3d4a6c3e4b6c3f4c6c404c6c414d6c424e6c434e6c444f6c45506c46516c47516c48526c49536c4a536c4b546c4c556c4d556c4e566c4f576c50576c51586d52596d535a6d545a6d555b6d555c6d565c6d575d6d585e6d595e6e5a5f6e5b606e5c616e5d616e5e626e5e636f5f636f60646f61656f62656f636670646770656870656870666970676a71686a71696b716a6c716b6d726c6d726c6e726d6f726e6f736f70737071737172747272747273747374757474757575757676767777767777777878777979777a7a787b7a787c7b787d7c787e7c787e7d787f7e78807f78817f788280798381798482798582798683798784788885788985788a86788b87788c88788d88788e89788f8a78908b78918b78928c78928d78938e78948e77958f779690779791779892779992779a93769b94769c95769d95769e96769f9775a09875a19975a29975a39a74a49b74a59c74a69c74a79d73a89e73a99f73aaa073aba072aca172ada272aea371afa471b0a571b1a570b3a670b4a76fb5a86fb6a96fb7a96eb8aa6eb9ab6dbaac6dbbad6dbcae6cbdae6cbeaf6bbfb06bc0b16ac1b26ac2b369c3b369c4b468c5b568c6b667c7b767c8b866c9b965cbb965ccba64cdbb63cebc63cfbd62d0be62d1bf61d2c060d3c05fd4c15fd5c25ed6c35dd7c45cd9c55cdac65bdbc75adcc859ddc858dec958dfca57e0cb56e1cc55e2cd54e4ce53e5cf52e6d051e7d150e8d24fe9d34eead34cebd44bedd54aeed649efd748f0d846f1d945f2da44f3db42f5dc41f6dd3ff7de3ef8df3cf9e03afbe138fce236fde334fee434fee535fee636fee838", "YlOrRd": "ffffccfffecbfffec9fffdc8fffdc6fffcc5fffcc4fffbc2fffac1fffac0fff9befff9bdfff8bbfff8bafff7b9fff7b7fff6b6fff5b5fff5b3fff4b2fff4b0fff3affff3aefff2acfff1abfff1a9fff0a8fff0a7ffefa5ffefa4ffeea3ffeda1ffeda0ffec9fffec9dffeb9cffea9bffea99ffe998ffe997ffe895ffe794ffe793ffe691ffe590ffe58fffe48dffe48cfee38bfee289fee288fee187fee085fee084fedf83fede82fede80fedd7ffedd7efedc7cfedb7bfedb7afeda78fed977fed976fed774fed673fed572fed470fed36ffed16efed06cfecf6bfece6afecc68fecb67feca66fec965fec863fec662fec561fec45ffec35efec15dfec05bfebf5afebe59febd57febb56feba55feb953feb852feb651feb54ffeb44efeb34dfeb24cfeb04bfeaf4bfeae4afead4afeac49feab49fea948fea848fea747fea647fea546fea446fea245fea145fea044fd9f44fd9e43fd9d43fd9c42fd9a42fd9941fd9841fd9740fd9640fd953ffd933ffd923efd913efd903dfd8f3dfd8e3cfd8c3cfd8a3bfd883bfd863afd8439fd8239fd8038fd7e38fd7c37fd7a37fd7836fd7636fd7435fd7234fd7034fd6e33fc6c33fc6a32fc6832fc6631fc6430fc6330fc612ffc5f2ffc5d2efc5b2efc592dfc572cfc552cfc532bfc512bfc4f2afc4d2afb4b29fa4a29f94828f84628f84528f74327f64227f54026f43e26f43d25f33b25f23924f13824f13624f03523ef3323ee3122ed3022ed2e21ec2c21eb2b21ea2920e92720e9261fe8241fe7231ee6211ee61f1de51e1de41c1de31a1ce2191ce1191de0181ddf171ddd161ddc151edb141eda141ed9131fd7121fd6111fd51020d41020d30f20d10e21d00d21cf0c21ce0c22cd0b22cb0a22ca0923c90823c80723c70723c50624c40524c30424c20325c10325c00225be0126bd0026bb0026b90026b70026b60026b40026b20026b00026ae0026ac0026aa0026a80026a60026a40026a20026a100269f00269d00269b00269900269700269500269300269100268f00268d00268b00268a0026880026860026840026820026800026", "Reds": "fff5f0fff4effff4eefff3edfff2ecfff2ebfff1eafff0e9fff0e8ffefe8ffeee7ffeee6ffede5ffece4ffece3ffebe2feeae1feeae0fee9dffee8defee8ddfee7dcfee7dbfee6dafee5d9fee5d8fee4d8fee3d7fee3d6fee2d5fee1d4fee1d3fee0d2fedfd0fedecffedccdfedbccfedacafed9c9fed8c7fdd7c6fdd5c4fdd4c2fdd3c1fdd2bffdd1befdd0bcfdcebbfdcdb9fdccb8fdcbb6fdcab5fdc9b3fdc7b2fdc6b0fdc5aefcc4adfcc3abfcc2aafcc1a8fcbfa7fcbea5fcbda4fcbca2fcbba1fcb99ffcb89efcb79cfcb69bfcb499fcb398fcb296fcb095fcaf93fcae92fcad90fcab8ffcaa8dfca98cfca78bfca689fca588fca486fca285fca183fca082fc9e80fc9d7ffc9c7dfc9b7cfc997afc9879fc9777fc9576fc9474fc9373fc9272fc9070fc8f6ffc8e6efc8d6dfc8b6bfc8a6afc8969fc8767fc8666fc8565fc8464fc8262fc8161fc8060fc7f5ffb7d5dfb7c5cfb7b5bfb7a5afb7858fb7757fb7656fb7555fb7353fb7252fb7151fb7050fb6e4efb6d4dfb6c4cfb6b4bfb694afa6849fa6648fa6547f96346f96245f96044f85f43f85d42f75c41f75b40f7593ff6583ef6563df6553cf5533bf5523af4503af44f39f44d38f34c37f34a36f34935f24734f24633f14432f14331f14130f0402ff03f2ef03d2def3c2cee3a2ced392bec382beb372aea362ae93529e83429e63328e53228e43027e32f27e22e27e12d26e02c26de2b25dd2a25dc2924db2824da2723d92523d82422d72322d52221d42121d32020d21f20d11e1fd01d1fcf1c1fce1a1ecc191ecb181dca181dc9181dc8171cc7171cc5171cc4161cc3161bc2161bc1161bbf151bbe151abd151abc141abb141ab91419b81419b71319b61319b51318b31218b21218b11218b01217af1117ad1117ac1117ab1016aa1016a91016a81016a60f15a50f15a30f15a10e159f0e149d0d149c0d149a0c14980c13960b13940b13920a13900a128e09128c09128a08128808118608118407118207118006107e06107c05107a051079040f77040f75030f73030f71020e6f020e6d010e6b010e69000d67000d", "hot": "0b00000d00001000001200001500001800001a00001d00002000002200002500002700002a00002d00002f00003200003500003700003a00003c00003f00004200004400004700004a00004c00004f00005100005400005700005900005c00005f00006100006400006600006900006c00006e00007100007400007600007900007b00007e00008100008300008600008900008b00008e00009000009300009600009800009b00009e0000a00000a30000a50000a80000ab0000ad0000b00000b30000b50000b80000ba0000bd0000c00000c20000c50000c80000ca0000cd0000cf0000d20000d50000d70000da0000dd0000df0000e20000e40000e70000ea0000ec0000ef0000f20000f40000f70000f90000fc0000ff0000ff0200ff0500ff0800ff0a00ff0d00ff1000ff1200ff1500ff1700ff1a00ff1d00ff1f00ff2200ff2500ff2700ff2a00ff2c00ff2f00ff3200ff3400ff3700ff3a00ff3c00ff3f00ff4100ff4400ff4700ff4900ff4c00ff4f00ff5100ff5400ff5600ff5900ff5c00ff5e00ff6100ff6400ff6600ff6900ff6b00ff6e00ff7100ff7300ff7600ff7900ff7b00ff7e00ff8000ff8300ff8600ff8800ff8b00ff8e00ff9000ff9300ff9500ff9800ff9b00ff9d00ffa000ffa200ffa500ffa800ffaa00ffad00ffb000ffb200ffb500ffb700ffba00ffbd00ffbf00ffc200ffc500ffc700ffca00ffcc00ffcf00ffd200ffd400ffd700ffda00ffdc00ffdf00ffe100ffe400ffe700ffe900ffec00ffef00fff100fff400fff600fff900fffc00fffe00ffff03ffff07ffff0bffff0fffff13ffff17ffff1bffff1fffff22ffff26ffff2affff2effff32ffff36ffff3affff3effff42ffff46ffff4affff4effff52ffff56ffff5affff5effff61ffff65ffff69ffff6dffff71ffff75ffff79ffff7dffff81ffff85ffff89ffff8dffff91ffff95ffff99ffff9dffffa0ffffa4ffffa8ffffacffffb0ffffb4ffffb8ffffbcffffc0ffffc4ffffc8ffffccffffd0ffffd4ffffd8ffffdcffffdfffffe3ffffe7ffffebffffeffffff3fffff7fffffbffffff" };
+const LUTS = {};
+function mapFn(name) {
+  if (name === "turbo" || !LUT_HEX[name]) return turbo;
+  const L = LUTS[name] || (LUTS[name] = Array.from({ length: 256 }, (_, i) => [0, 2, 4].map((j) => parseInt(LUT_HEX[name].slice(6 * i + j, 6 * i + j + 2), 16) / 255)));
+  return (t) => {
+    const x = (Number.isFinite(t) ? Math.min(1, Math.max(0, t)) : 0) * 255, i = Math.min(254, Math.floor(x)), f = x - i, a = L[i], b = L[i + 1];
+    return [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1]), a[2] + f * (b[2] - a[2])];
+  };
+}
+
+// a colour map for a colour: the maps' names, a map's colour at t in 0..1 (sRGB; reversed if set), as CSS, and in linear light
+const MAPS = [...Object.keys(LUT_HEX), "turbo"];
+const mapRgb = (scheme, t) => { t = Number.isFinite(t) ? clamp(t, 0, 1) : 0; return mapFn(scheme)(S.mapRev ? 1 - t : t); };
+const mapCss = (scheme, t) => `rgb(${mapRgb(scheme, t).map((v) => Math.round(v * 255)).join(",")})`;
+const lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+for (const el of document.querySelectorAll("select.maps")) el.innerHTML = MAPS.map((m) => `<option value="${m}">${m}</option>`).join("");
+for (const el of document.querySelectorAll("select.scheme")) el.innerHTML = `<option value="one">one colour</option>` + MAPS.map((m) => `<option value="${m}">${m}</option>`).join("");
+
+// ------------------------------------------------------------------ settings
+const LS = "teaser_live_settings_v3";
+const DEF = { marks: true, markStyle: "dot", markCol: "#ffb000", markR: 7, markW: 2, markEdge: "#0e1013", trail: 0, mix: 0, smooth: false,
+  tok: "outline", tokLayout: "tile64", tokScheme: "palette", tokRev: false, tokCol: "#ffffff", tokW: 2, tokA: 1, tokGap: 3, tokFill: 0,
+  tokBack: "#0e1013", tokBackClear: false, standin: "warp", big: false, res2d: 2,
+  showMap: true, showLive: true, showCam: true, showPath: true, showKf: true, showRays: true, showHits: false, showGrid: false,
+  plane: "frame", colour: "image", psize: 8, atten: true, bg: "dark", bgCol: "#20242b", gridCol: "#3a404a", fdepth: 0.1, planeOp: 1,
+  camCol: "#50c8ff", camW: 2.5, kfCol: "#c9ced6", kfW: 2, pathCol: "#50c8ff", pathW: 2, showAhead: false, aheadOp: 0.3,
+  rayCol: "#ffb000", rayW: 2, hitCol: "#ffb000", hitSize: 5, hitShape: "target", hitEdge: "#0e1013", hitScreen: true, rayEnds: true, tint: 0, tintCol: "#50c8ff", up: "mean", pull: 0, follow: "free",
+  speed: 1, loop: true, scale: 2, pathSmooth: 8, pathAnchor: true, edgeCut: 0, farCut: 99,
+  camScheme: "one", kfScheme: "one", pathScheme: "one", rayScheme: "one", hitScheme: "one", tintScheme: "one", markScheme: "one",
+  mapRev: false, depthMax: 1.2, cams: null,            // cams: per camera, what is drawn (see camSel)
+  rtTitle: "Time a frame (ms)", rtNameTok: "tokens", rtNameAgg: "aggregator", rtNameInt: "frame interval", rtInterval: false,
+  rtColTok: "auto", rtColAgg: "auto", rtColInt: "auto", rtWin: 12, rtSpread: "half", rtRaw: false, rtKf: true, rtLegend: true, rtEnd: true, rtNote: true,
+  rtX: "time", rtTheme: "dark", rtFont: "sans", rtFs: 13, rtW: 720, rtH: 300, rtLine: 2, rtCursorSave: false,
+  surfels: true,                                         // the points as discs lying in the surface (their normals from the depth), not facing the viewer
+  focus: null, focusCol: "#ff3d81", focusW: 4,            // focus: the keyframe (its name) whose pictures the phone panel shows
+  depthSrc: "decoded", maskPanel: "map", maskOver: true, depthMap: "magma", maskMode: "none", maskCol: "#ff4f6d", maskCol2: "#39c5cf", maskA: 0.55, mask3d: true, prompt: null,
+  // selecting and removing points (see "selecting and removing points"); erase: the removals, each { s: session, g: grain,
+  // to: "both", "map" or "live", map: keyframe pixel keys, live: grid cell keys (both packed), at: when }
+  selShape: "lasso", selDepth: "front", selMargin: 0.02, eraseTo: "both", eraseGrain: 0.01, selCol: "#ff40ff", erase: [] };
+// the settings of each style panel, for its Reset button
+const GROUPS = { "2d": ["marks", "markStyle", "markScheme", "markCol", "markR", "markW", "markEdge", "trail", "mix", "smooth", "tokScheme", "tokRev", "tokCol",
+    "tokW", "tokA", "tokGap", "tokFill", "tokBack", "tokBackClear", "res2d", "depthMap", "maskCol", "maskCol2", "maskA", "mask3d", "maskPanel", "maskOver"],
+  "3d": ["psize", "atten", "bgCol", "gridCol", "fdepth", "planeOp", "camCol", "camW", "kfCol", "kfW", "pathCol", "pathW", "showAhead", "aheadOp",
+    "rayCol", "rayW", "hitCol", "hitSize", "hitShape", "hitEdge", "hitScreen", "rayEnds", "tint", "tintCol", "up", "pull", "pathAnchor", "edgeCut", "farCut",
+    "camScheme", "kfScheme", "pathScheme", "rayScheme", "hitScheme", "tintScheme", "mapRev", "depthMax", "cams", "focusCol", "focusW", "surfels"],
+  "rt": Object.keys(DEF).filter((k) => k.startsWith("rt")) };
+// defaults.json (written by "Save as default") replaces the built-in defaults: what the viewer starts with and what Reset goes back to
+let SAVED = {};
+if (!new URLSearchParams(location.search).has("builtin"))      // ?builtin in the address: the built-in defaults, ignoring the saved ones
+  try { const r = await fetch("defaults.json", { cache: "no-cache" }); if (r.ok) SAVED = await r.json(); } catch (e) { /* none saved */ }
+for (const [k, v] of Object.entries(SAVED.S || {})) if (k in DEF && (DEF[k] === null || v === null || typeof v === typeof DEF[k])) DEF[k] = v;
+const S = structuredClone(DEF);
+let linked = null;                                   // a state from the address (#s=...): settings, frame and view
+try { Object.assign(S, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) { /* no stored settings */ }
+// changes made once to the settings a browser has kept, after which its own choices stand (each applied once, by name). A
+// browser without kept settings starts from the defaults, which already have them.
+const ONCE = [["ray_theme", { rayScheme: "theme" }]];      // the glimpse lines on the theme's colour map
+try { const done = new Set(JSON.parse(localStorage.getItem(LS + "_once") || "[]")), kept = localStorage.getItem(LS) !== null;
+  for (const [name, kv] of ONCE) if (!done.has(name)) { if (kept) Object.assign(S, kv); done.add(name); }
+  if (kept) localStorage.setItem(LS, JSON.stringify(S));
+  localStorage.setItem(LS + "_once", JSON.stringify([...done])); } catch (e) { /* private window */ }
+try { if (location.hash.startsWith("#s=")) { linked = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3))))); Object.assign(S, linked.S || {}); } }
+catch (e) { linked = null; }
+for (const k of Object.keys(S)) if (!(k in DEF)) delete S[k];
+const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { /* private window */ } };
+
+function putControls() {
+  for (const el of document.querySelectorAll("[data-k]")) {
+    const k = el.dataset.k;
+    if (el.type === "checkbox") el.checked = !!S[k]; else el.value = el.type === "color" && S[k] === "auto" ? rtAuto(k) : S[k];
+    const v = document.querySelector(`[data-v="${k}"]`); if (v) v.textContent = k === "edgeCut" && !S[k] ? "off" : k === "farCut" && !(meta && S[k] < meta.depth_scale) ? "off" : S[k];
+  }
+  for (const b of document.querySelectorAll("[data-set]")) { const [k, v] = b.dataset.set.split(":"); b.classList.toggle("on", String(S[k]) === v); }
+}
+for (const el of document.querySelectorAll("[data-k]")) {
+  el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" || el.type === "color" ? "change" : "input", () => {
+    const k = el.dataset.k;
+    S[k] = el.type === "checkbox" ? el.checked : (el.type === "range" || typeof DEF[k] === "number") ? parseFloat(el.value) : el.value;
+    changed(k);
+  });
+}
+for (const b of document.querySelectorAll("[data-set]")) b.onclick = () => { const [k, v] = b.dataset.set.split(":"); S[k] = v; changed(k); };
+
+// ------------------------------------------------------------------ the session's data
+let meta = null, base = "", N = 0, SZ = 512, G = 32, pca = null;
+const st = { i: 0, shown: -1, tok: 0, busy: false, playing: false, t0: 0, tStart: 0, update: -2, maxGl: 0 };
+let liveCache = new Map(), imgCache = new Map(), pixCache = new Map(), mapCache = new Map(), kfTex = new Map(), maskCache = new Map();
+// What decode_session.py made of the session's features, if it was run: each frame's decoded depth and the masks at its
+// glimpse centres (P x P bytes each), and decode.json (how the linear map did). null: not there.
+let dec = null;
+function promptMask(i) {                             // the mask at the point set by shift-click, decoded by the server for frame i
+  const [x, y] = S.prompt, key = `${i}|${x}|${y}`;
+  if (!maskCache.has(key)) {
+    maskCache.set(key, fetch(`api/mask?session=${encodeURIComponent(meta.name)}&frame=${i}&x=${x}&y=${y}`).then((r) => {
+      if (!r.ok) throw new Error(r.status === 501 ? "this server cannot decode masks (it runs without torch or the decoders)" : r.status === 404 ? "this session has no decoding map on the server" : "mask request: " + r.status);
+      return r.arrayBuffer(); }).then((b) => new Uint8Array(b)));
+    if (maskCache.size > 400) maskCache.delete(maskCache.keys().next().value);
+  }
+  return maskCache.get(key).catch((e) => { maskCache.delete(key); status(e.message, true); return null; });
+}
+function frameMasks(i) {                             // the masks drawn for frame i: [{ data (P x P, probability x 255), colour }]
+  const out = [], P = dec ? dec.P : 0;
+  if (S.maskMode === "glimpses" && dec && dec.masks) meta.frame[i].glimpses.forEach((_, k) => { if (k < dec.G) out.push({ data: dec.masks.subarray((i * dec.G + k) * P * P, (i * dec.G + k + 1) * P * P), colour: k ? S.maskCol2 : S.maskCol }); });
+  if (S.maskMode === "point" && st.pmask && st.pmask.i === i && st.pmask.data) out.push({ data: st.pmask.data, colour: S.maskCol });
+  return out;
+}
+const maskWeight = (p) => clamp((p / 255 - 0.35) / 0.3, 0, 1);       // a soft edge around probability 0.5
+
+const ver = () => (meta.stamp ? `?v=${meta.stamp}` : "");      // extract.py's stamp: a new extraction is fetched afresh
+function liveChunk(c) {                              // the points of live_chunk frames: positions (uint16, in the box) and colours
+  if (!liveCache.has(c)) liveCache.set(c, fetch(`${base}live/${String(c).padStart(3, "0")}.bin${ver()}`).then((r) => { if (!r.ok) throw new Error("live points " + r.status); return r.arrayBuffer(); }).then((buf) => {
+    const f0 = c * meta.live_chunk, f1 = Math.min(N, f0 + meta.live_chunk), off = []; let n = 0;
+    for (let f = f0; f < f1; f++) { off.push(n); n += meta.frame[f].points; }
+    const per = { 2: 11, 3: 14 }[meta.point_format] || 9;      // format 2: each point's depth edge and depth follow, a byte each; format 3: then its normal, 3 bytes
+    if (buf.byteLength !== n * per) throw new Error(`live points file ${c}: ${buf.byteLength} bytes, expected ${n * per}`);
+    return { f0, off, pos: new Uint16Array(buf, 0, n * 3), col: new Uint8Array(buf, n * 6, n * 3),
+      edge: per >= 11 ? new Uint8Array(buf, n * 9, n) : null, depth: per >= 11 ? new Uint8Array(buf, n * 10, n) : null, nrm: per >= 14 ? new Int8Array(buf, n * 11, n * 3) : null };
+  }));
+  return liveCache.get(c);
+}
+function loadImage(url) {
+  if (imgCache.has(url)) { const p = imgCache.get(url); imgCache.delete(url); imgCache.set(url, p); return p; }      // most recent last
+  const p = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error(url + " did not load")); im.src = url; });
+  imgCache.set(url, p);
+  if (imgCache.size > 96) imgCache.delete(imgCache.keys().next().value);
+  return p;
+}
+// A frame whose picture in the recording is plain grey has a stand-in (extract.py, standins()): the keyframes' pictures moved
+// to its viewpoint. standIn(i) is that record when a stand-in is to be shown, else null.
+const standIn = (i) => (meta.frame[i].blank && meta.frame[i].standin && S.standin !== "none" ? meta.frame[i].standin : null);
+function pictureUrl(i) { const s = standIn(i); return (!s ? `${base}frames/${pad4(i)}.jpg` : S.standin === "keyframe" ? `${base}frames/${pad4(s.best)}.jpg` : base + s.file) + ver(); }
+const scratch = document.createElement("canvas");
+function pixels(url) {                               // a picture's RGBA bytes (for colouring points from it)
+  if (!pixCache.has(url)) {
+    pixCache.set(url, loadImage(url).then((im) => { scratch.width = scratch.height = SZ; const g = scratch.getContext("2d", { willReadFrequently: true });
+      g.drawImage(im, 0, 0, SZ, SZ); return g.getImageData(0, 0, SZ, SZ).data; }));
+    if (pixCache.size > 6) pixCache.delete(pixCache.keys().next().value);
+  }
+  return pixCache.get(url);
+}
+// The camera whose pictures the phone panel shows: the frame the timeline is at, or a keyframe in focus (S.focus, its name),
+// chosen in the Cameras panel or by a click on its picture in 3D. A keyframe is a frame of the session, so its picture,
+// glimpses, token boxes, feature map, depth and masks are that frame's.
+function focusKf() {
+  if (!S.focus || !meta || !meta.map_updates.length) return null;
+  const kfs = meta.map_updates[meta.map_updates.length - 1].keyframes, k = kfs.findIndex((kf) => kf.name === S.focus);
+  return k >= 0 && kfs[k].frame_index < N ? { k, kf: kfs[k] } : null;
+}
+const pictureFrame = (i) => { const f = focusKf(); return f ? f.kf.frame_index : i; };
+const updateAt = (i) => { let u = -1; meta.map_updates.forEach((m, k) => { if (m.frame <= i) u = k; }); return u; };
+
+// ------------------------------------------------------------------ 2D: the frame, its glimpses, the feature map
+const c2 = $("img2d"), g2 = c2.getContext("2d"), cp = $("pca"), gp = cp.getContext("2d");
+const cd = $("dep2d"), gd = cd.getContext("2d"), cm = $("mask2d"), gm = cm.getContext("2d");      // the depth picture and the masks' own picture
+const small = document.createElement("canvas");
+function drawMarks(g, i) {                           // a glimpse centre: dot, cross, ring, or the recording's 64 px box
+  const f = meta.frame[i], h = meta.mark_half, r = S.markR, byMap = S.markScheme !== "one" && !!traj;
+  const M = byMap ? camMatrix(i) : null, c = byMap ? [traj.p[i * 3], traj.p[i * 3 + 1], traj.p[i * 3 + 2]] : null;
+  g.save(); g.lineJoin = "round"; g.lineCap = "round";
+  f.glimpses.forEach(([x, y], k) => {
+    const colr = byMap ? mapCss(S.markScheme, glimpseEnd(f, k, M, c).z / S.depthMax) : S.markCol;      // by the depth its glimpse line ends at
+    g.beginPath(); g.strokeStyle = colr; g.lineWidth = S.markW;
+    if (S.markStyle === "dot") { g.arc(x, y, r, 0, 2 * Math.PI); g.fillStyle = colr; g.fill(); g.strokeStyle = S.markEdge; }
+    else if (S.markStyle === "box") g.rect(x - h, y - h, 2 * h, 2 * h);
+    else if (S.markStyle === "ring") g.arc(x, y, r, 0, 2 * Math.PI);
+    else { g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r); }
+    if (S.markW > 0) g.stroke();
+  });
+  g.restore();
+}
+// The token boxes, in the manner of the first teaser viewer's fovea overlay: a colour for each box side, a gap between
+// boxes, and either outlines over the picture or the picture cut into the boxes on a backdrop.
+const BOXCOL = { 16: "#ab47bc", 32: "#ef5350", 64: "#ffa726", 96: "#66bb6a", 128: "#42a5f5" };
+const BOXCOL_PASTEL = { 16: "#ffe66d", 32: "#ffb86b", 64: "#ff8fa3", 96: "#c7a6ff", 128: "#8ecbff" };
+const BOXSIDES = [16, 32, 64, 96, 128];
+function boxColour(z) {                              // by the box's side: the palette, the pastel palette, a colour map, or the one colour
+  if (S.tokScheme === "one") return S.tokCol;
+  let j = 0; BOXSIDES.forEach((v, i) => { if (Math.abs(Math.log(v / z)) < Math.abs(Math.log(BOXSIDES[j] / z))) j = i; });
+  if (S.tokRev) j = BOXSIDES.length - 1 - j;
+  if (S.tokScheme === "palette" || S.tokScheme === "pastel") return (S.tokScheme === "pastel" ? BOXCOL_PASTEL : BOXCOL)[BOXSIDES[j]];
+  return `rgb(${mapFn(S.tokScheme)(0.08 + 0.84 * j / (BOXSIDES.length - 1)).map((v) => Math.round(v * 255)).join(",")})`;
+}
+const tokenBoxes = (i) => (meta.frame[i].glimpses.length ? layout(S.tokLayout, meta.frame[i].glimpses, SZ) : []);
+const tok16 = Object.assign(document.createElement("canvas"), { width: 16, height: 16 });
+function drawBoxes(g, src, boxes) {                  // src: the picture (a canvas); larger boxes first, so finer ones lie on top
+  const cut = S.tok !== "outline", t = tok16.getContext("2d");
+  g.save();
+  for (const [x0, y0, z] of [...boxes].sort((p, q) => q[2] - p[2])) {
+    const c = boxColour(z), d = Math.min(S.tokGap / 2, 0.25 * z), X = x0 + d, Y = y0 + d, Z = z - 2 * d;      // the gap: each box inset
+    if (cut) {                                       // the box's piece of the picture (its part inside the frame), in the inset box
+      const ax = Math.max(x0, 0), ay = Math.max(y0, 0), bx = Math.min(x0 + z, SZ), by = Math.min(y0 + z, SZ);
+      g.globalAlpha = 1;
+      if (S.tok === "tokens") {                      // as the model reads it: 16 x 16 px a box, black outside the frame
+        t.fillStyle = "#000"; t.fillRect(0, 0, 16, 16); t.imageSmoothingEnabled = true; t.imageSmoothingQuality = "high";
+        t.drawImage(src, ax, ay, bx - ax, by - ay, (ax - x0) / z * 16, (ay - y0) / z * 16, (bx - ax) / z * 16, (by - ay) / z * 16);
+        g.imageSmoothingEnabled = false; g.drawImage(tok16, X, Y, Z, Z); g.imageSmoothingEnabled = true;
+      } else g.drawImage(src, ax, ay, bx - ax, by - ay, X + (ax - x0) / z * Z, Y + (ay - y0) / z * Z, (bx - ax) / z * Z, (by - ay) / z * Z);
+    }
+    if (S.tokFill > 0) { g.globalAlpha = S.tokFill; g.fillStyle = c; g.fillRect(X, Y, Z, Z); }
+    if (S.tokW > 0 && S.tokA > 0) { g.globalAlpha = S.tokA; g.strokeStyle = c; g.lineWidth = S.tokW; g.strokeRect(X, Y, Z, Z); }
+  }
+  g.restore();
+}
+function project(p, f) {                             // a world point in frame f's picture: [u, v, depth]
+  const R = f.R, t = f.t, K = f.K, x = p[0] - t[0], y = p[1] - t[1], z = p[2] - t[2];
+  const zc = R[2] * x + R[5] * y + R[8] * z;
+  return [K[0] * (R[0] * x + R[3] * y + R[6] * z) / zc + K[2], K[1] * (R[1] * x + R[4] * y + R[7] * z) / zc + K[3], zc];
+}
+function drawTrail(g, i) {                           // where the points met by earlier glimpses fall in this frame (occlusion is not tested)
+  const n = Math.min(i, S.trail), f = meta.frame[i]; g.save(); g.fillStyle = S.markCol;
+  for (let j = i - n; j < i; j++) for (const h of meta.frame[j].hits) {
+    if (!h) continue; const [u, v, z] = project(h, f);
+    if (z < 0.02 || u < 0 || v < 0 || u >= SZ || v >= SZ) continue;
+    g.globalAlpha = 0.2 + 0.6 * (1 - (i - j) / (n + 1)); g.beginPath(); g.arc(u, v, Math.max(1.5, 0.45 * S.markR), 0, 2 * Math.PI); g.fill();
+  }
+  g.restore();
+}
+function fit(c, g) {                                 // the canvas at res2d times the frame's size, drawn on in frame pixels
+  const r = S.res2d, w = SZ * r; if (c.width !== w) c.width = c.height = w; g.setTransform(r, 0, 0, r, 0, 0);
+}
+const small2 = document.createElement("canvas");
+function depthPicture(vals) {                        // P x P values 0..255 (NaN: no value) as colours on the second picture
+  const n = Math.round(Math.sqrt(vals.length)), im = new ImageData(n, n), fn = mapFn(S.depthMap), lut = depthPicture.lut && depthPicture.key === S.depthMap ? depthPicture.lut : null;
+  const L = lut || Array.from({ length: 256 }, (_, j) => fn(j / 255).map((v) => Math.round(v * 255))); depthPicture.lut = L; depthPicture.key = S.depthMap;
+  for (let k = 0; k < n * n; k++) { const v = vals[k]; if (Number.isNaN(v)) continue; const c = L[clamp(Math.round(v), 0, 255)]; im.data[k * 4] = c[0]; im.data[k * 4 + 1] = c[1]; im.data[k * 4 + 2] = c[2]; im.data[k * 4 + 3] = 255; }
+  small2.width = small2.height = n; small2.getContext("2d").putImageData(im, 0, 0); return small2;
+}
+function trackerDepth(chunk, i) {                    // the frame's own points as a picture of 1 / depth: on the grid of the pixels they came from,
+  const f = meta.frame[i], step = meta.point_step || 4, n = Math.floor(SZ / step), d = new Float32Array(n * n).fill(NaN);        // normalised as the decoded depth is
+  const R = f.R, t = f.t, K = f.K, a = meta.box_min, b = meta.box_max, o = chunk.off[i - chunk.f0], pos = chunk.pos, vals = [];
+  const sx = (b[0] - a[0]) / 65535, sy = (b[1] - a[1]) / 65535, sz = (b[2] - a[2]) / 65535;
+  for (let j = o; j < o + f.points; j++) {
+    const x = a[0] + pos[j * 3] * sx - t[0], y = a[1] + pos[j * 3 + 1] * sy - t[1], z = a[2] + pos[j * 3 + 2] * sz - t[2], zc = R[2] * x + R[5] * y + R[8] * z; if (zc <= 0) continue;
+    const gx = Math.floor((K[0] * (R[0] * x + R[3] * y + R[6] * z) / zc + K[2]) / step), gy = Math.floor((K[1] * (R[1] * x + R[4] * y + R[7] * z) / zc + K[3]) / step);
+    if (gx >= 0 && gx < n && gy >= 0 && gy < n) { d[gy * n + gx] = 1 / zc; vals.push(1 / zc); }
+  }
+  if (!vals.length) return d;
+  vals.sort((p, q) => p - q); const med = vals[vals.length >> 1]; let mad = 0; for (const v of vals) mad += Math.abs(v - med); mad = mad / vals.length || 1;
+  for (let k = 0; k < n * n; k++) if (!Number.isNaN(d[k])) d[k] = (clamp((d[k] - med) / mad, -3, 3) + 3) / 6 * 255;
+  return d;
+}
+function drawPca(i) {                                // the feature map as colours
+  fit(cp, gp); gp.fillStyle = "#0a0b0d"; gp.fillRect(0, 0, SZ, SZ);
+  if (pca) {
+    const im = new ImageData(G, G), o = i * G * G * 3;
+    for (let k = 0; k < G * G; k++) { im.data[k * 4] = pca[o + k * 3]; im.data[k * 4 + 1] = pca[o + k * 3 + 1]; im.data[k * 4 + 2] = pca[o + k * 3 + 2]; im.data[k * 4 + 3] = 255; }
+    small.getContext("2d").putImageData(im, 0, 0);
+    gp.imageSmoothingEnabled = !!S.smooth; gp.drawImage(small, 0, 0, SZ, SZ);
+  }
+  if (S.marks) drawMarks(gp, i);
+}
+function drawDepth(i, chunk) {                       // the depth picture: decoded from the features, or the tracker's (also when there is no decoding)
+  const mode = S.depthSrc === "none" ? null : S.depthSrc === "decoded" && dec && dec.depth ? "decoded" : chunk ? "tracker" : null;
+  st.depthMode = mode; $("figDepth").hidden = !mode; if (!mode) return;
+  fit(cd, gd); gd.fillStyle = "#0a0b0d"; gd.fillRect(0, 0, SZ, SZ);
+  if (mode === "decoded") { gd.imageSmoothingEnabled = true; gd.drawImage(depthPicture(dec.depth.subarray(i * dec.P * dec.P, (i + 1) * dec.P * dec.P)), 0, 0, SZ, SZ); }
+  else { gd.imageSmoothingEnabled = false; gd.drawImage(depthPicture(trackerDepth(chunk, i)), 0, 0, SZ, SZ); }
+  if (S.marks) drawMarks(gd, i);
+}
+function drawPrompt(g) {                             // your point: a ring in the mask's colour
+  if (S.maskMode !== "point" || !S.prompt) return;
+  g.beginPath(); g.arc(S.prompt[0], S.prompt[1], 7, 0, 2 * Math.PI); g.lineWidth = 4; g.strokeStyle = "#ffffff"; g.stroke(); g.lineWidth = 2.5; g.strokeStyle = S.maskCol; g.stroke();
+}
+const maskHold = document.createElement("canvas");
+function drawMaskPanel(i) {                          // the masks' own picture: in their colours on a dark ground, or the frame darkened outside them
+  const on = S.maskMode !== "none"; $("figMask").hidden = !on; if (!on) return;
+  const masks = frameMasks(i); fit(cm, gm); gm.globalAlpha = 1; gm.imageSmoothingEnabled = true;
+  if (S.maskPanel === "cutout") { gm.drawImage(plain, 0, 0, SZ, SZ); gm.fillStyle = "rgba(10, 11, 13, 0.78)"; gm.fillRect(0, 0, SZ, SZ); }
+  else { gm.fillStyle = "#0a0b0d"; gm.fillRect(0, 0, SZ, SZ); }
+  for (const m of masks) {
+    const P = Math.round(Math.sqrt(m.data.length)), im = new ImageData(P, P), c = hexRgb(m.colour).map((v) => Math.round(v * 255));
+    for (let k = 0; k < P * P; k++) { im.data[k * 4] = c[0]; im.data[k * 4 + 1] = c[1]; im.data[k * 4 + 2] = c[2]; im.data[k * 4 + 3] = 255 * maskWeight(m.data[k]); }
+    maskCanvas.width = maskCanvas.height = P; maskCanvas.getContext("2d").putImageData(im, 0, 0);
+    if (S.maskPanel === "cutout") {                  // the frame's own pixels where the mask is
+      maskHold.width = maskHold.height = SZ; const h = maskHold.getContext("2d"); h.globalCompositeOperation = "source-over"; h.drawImage(plain, 0, 0, SZ, SZ);
+      h.globalCompositeOperation = "destination-in"; h.imageSmoothingEnabled = true; h.drawImage(maskCanvas, 0, 0, SZ, SZ); gm.drawImage(maskHold, 0, 0, SZ, SZ);
+    } else gm.drawImage(maskCanvas, 0, 0, SZ, SZ);
+  }
+  if (S.marks && S.maskMode === "glimpses") drawMarks(gm, i);
+  drawPrompt(gm);
+}
+const maskCanvas = document.createElement("canvas");
+function drawMasks(g, i) {                           // the masks as a wash of their colour over the picture, and the point they were asked at
+  for (const m of frameMasks(i)) {
+    const P = Math.round(Math.sqrt(m.data.length)), im = new ImageData(P, P), c = hexRgb(m.colour).map((v) => Math.round(v * 255));
+    for (let k = 0; k < P * P; k++) { im.data[k * 4] = c[0]; im.data[k * 4 + 1] = c[1]; im.data[k * 4 + 2] = c[2]; im.data[k * 4 + 3] = 255 * S.maskA * maskWeight(m.data[k]); }
+    maskCanvas.width = maskCanvas.height = P; maskCanvas.getContext("2d").putImageData(im, 0, 0);
+    g.imageSmoothingEnabled = true; g.drawImage(maskCanvas, 0, 0, SZ, SZ);
+  }
+}
+const pic = document.createElement("canvas");        // the picture under the boxes: the frame (or its stand-in), with the features mixed in
+const plain = document.createElement("canvas");      // the frame's picture (or its stand-in) alone
+function draw2d(img, i) {
+  plain.width = plain.height = SZ; plain.getContext("2d").drawImage(img, 0, 0, SZ, SZ);
+  pic.width = pic.height = SZ; const gb = pic.getContext("2d");
+  gb.imageSmoothingEnabled = true; gb.drawImage(img, 0, 0, SZ, SZ);
+  if (S.mix > 0 && pca) { gb.globalAlpha = S.mix; gb.imageSmoothingEnabled = !!S.smooth; gb.drawImage(small, 0, 0, SZ, SZ); gb.globalAlpha = 1; }
+  if (S.maskOver) drawMasks(gb, i);
+  const boxes = S.tok === "none" ? [] : tokenBoxes(i);
+  fit(c2, g2); g2.globalAlpha = 1; g2.imageSmoothingEnabled = true;
+  const cutUp = boxes.length && S.tok !== "outline";    // the picture only inside the boxes, on the backdrop (or on nothing)
+  c2.classList.toggle("clear", cutUp && S.tokBackClear);
+  if (cutUp && S.tokBackClear) g2.clearRect(0, 0, SZ, SZ); else if (cutUp) { g2.fillStyle = S.tokBack; g2.fillRect(0, 0, SZ, SZ); } else g2.drawImage(pic, 0, 0);
+  drawBoxes(g2, pic, boxes);
+  if (S.trail > 0) drawTrail(g2, i);
+  if (S.marks) drawMarks(g2, i);
+  drawPrompt(g2);
+}
+for (const c of [c2, cp, cd, cm]) c.addEventListener("click", (e) => {      // a click on any of the pictures: the point whose object the mask decoder is asked for
+  if (!meta) return; const r = c.getBoundingClientRect();
+  S.prompt = [Math.round(clamp((e.clientX - r.left) / r.width * SZ, 0, SZ - 1)), Math.round(clamp((e.clientY - r.top) / r.height * SZ, 0, SZ - 1))]; S.maskMode = "point"; changed("prompt");
+});
+$("promptClear").onclick = () => { S.prompt = null; if (S.maskMode === "point") S.maskMode = "none"; changed("prompt"); };
+
+// ------------------------------------------------------------------ 3D
+const host = $("view3d");
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+catch (e) { status("This browser could not start WebGL, so there is no 3D view: " + e.message, true); throw e; }
+renderer.setPixelRatio(window.devicePixelRatio || 1);
+host.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(50, 1, 0.005, 200);
+const controls = new OrbitControls(cam, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.12;
+const grid = new THREE.GridHelper(4, 40, 0xffffff, 0xffffff); grid.visible = false; scene.add(grid);       // its colour: the material's
+// the recording's world (the first keyframe's camera; OpenCV axes: x right, y down, z forward), turned so that "up" is three.js's +y
+const world = new THREE.Group(); scene.add(world);
+const lineMats = new Set(), pointMats = new Set();
+function lineMat(color, width, opacity = 1) {
+  const m = new LineMaterial({ color: new THREE.Color(color), linewidth: width, worldUnits: false, transparent: opacity < 1, opacity });
+  m.side = THREE.DoubleSide;                         // a line is a strip facing the viewer: it must not be dropped when its object's matrix mirrors (as a glimpse line's can)
+  m.resolution.set(host.clientWidth || 1, host.clientHeight || 1); lineMats.add(m); return m;
+}
+// Points as round discs. Colours are sRGB bytes and are written as they are (three.js's colour management is not applied
+// to this material), so a point has exactly the colour of its pixel.
+const lutTex = new THREE.DataTexture(new Uint8Array(256 * 4), 256, 1, THREE.RGBAFormat);      // a colour map as a texture, for the points
+lutTex.magFilter = lutTex.minFilter = THREE.LinearFilter; let lutKey = "";
+function fillLut(scheme) {
+  const key = `${scheme}|${S.mapRev}`; if (key === lutKey) return; lutKey = key; const d = lutTex.image.data;
+  for (let j = 0; j < 256; j++) { const c = mapRgb(scheme, j / 255); d[j * 4] = c[0] * 255; d[j * 4 + 1] = c[1] * 255; d[j * 4 + 2] = c[2] * 255; d[j * 4 + 3] = 255; }
+  lutTex.needsUpdate = true;
+}
+function pointMat(grow = 1) {
+  const m = new THREE.ShaderMaterial({
+    uniforms: { size: { value: 0.008 }, scale: { value: 1 }, px: { value: 2 }, atten: { value: 1 }, grow: { value: grow },
+      tint: { value: new THREE.Vector3(1, 1, 1) }, tintAmt: { value: 0 }, edgeCut: { value: 0 }, farCut: { value: 2 },
+      lut: { value: lutTex }, lutOn: { value: 0 }, lutT: { value: 1 }, shape: { value: 0 }, rim: { value: new THREE.Vector3(0.05, 0.06, 0.07) },
+      selOn: { value: 0 }, selCol: { value: new THREE.Vector3(1, 0.25, 1) } },
+    // edge: the point's largest relative step in depth to a neighbour; depth: its depth as a share of the session's scale.
+    // A point over a cut is moved out of view. A geometry without these attributes reads 0 and is never cut.
+    // The colour is the point's own, mixed by tintAmt towards the tint colour or (lutOn) the colour map at the point's depth.
+    // flag: 1 a removed point (not drawn), 0.5 a selected one (drawn in selCol while selecting: selOn), 0 neither.
+    vertexShader: `uniform float size, scale, px, atten, grow, edgeCut, farCut, tintAmt, lutOn, lutT, selOn; uniform vec3 tint, selCol; uniform sampler2D lut;
+      attribute vec3 col; attribute float edge, depth, flag; varying vec3 vCol;
+      void main() {
+        if ((edgeCut > 0.0 && edge > edgeCut) || depth > farCut || flag > 0.75) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; vCol = col; return; }
+        vec3 target = lutOn > 0.5 ? texture2D(lut, vec2(clamp(depth * lutT, 0.0, 1.0), 0.5)).rgb : tint;
+        vCol = mix(col, target, tintAmt);
+        if (selOn > 0.5 && flag > 0.25) vCol = selCol;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+        gl_PointSize = grow * (atten > 0.5 ? max(1.5, size * scale / max(1e-4, -mv.z)) : px); }`,
+    fragmentShader: `uniform float shape; uniform vec3 rim; varying vec3 vCol;
+      void main() {
+        vec2 d = gl_PointCoord - 0.5; float r = length(d) * 2.0;
+        if (shape < 0.5) { if (r > 1.0) discard; gl_FragColor = vec4(vCol, 1.0); return; }
+        vec2 q = abs(d) * 2.0; float m = min(q.x, q.y), M = max(q.x, q.y), s = q.x + q.y, a = 0.0, b = 0.0;      // a: the marker; b: the marker with its edge
+        if (shape < 1.5) { a = step(0.56, r) * step(r, 0.86); b = step(0.44, r) * step(r, 1.0); }                                             // ring
+        else if (shape < 2.5) { a = max(step(0.58, r) * step(r, 0.86), step(r, 0.20)); b = max(step(0.46, r) * step(r, 1.0), step(r, 0.33)); }   // ring and dot
+        else if (shape < 3.5) { a = step(m, 0.16) * step(M, 0.86); b = step(m, 0.30) * step(M, 1.0); }                                        // cross
+        else if (shape < 4.5) { a = step(s, 0.80); b = step(s, 1.0); }                                                                        // diamond
+        else if (shape < 5.5) { a = step(0.54, M) * step(M, 0.84); b = step(0.40, M) * step(M, 1.0); }                                        // square
+        else { a = step(r, 0.78); b = step(r, 1.0); }                                                                                         // dot with an edge
+        if (b < 0.5) discard;
+        gl_FragColor = vec4(a > 0.5 ? vCol : rim, 1.0); }` });
+  m.defaultAttributeValues.flag = [0];               // a geometry without flags (the markers): never removed or selected
+  pointMats.add(m); return m;
+}
+// Surfels: each point as a disc lying in the surface, turned by the point's normal (from the depth; extract.py,
+// pseudo_normals). One small square a point, drawn with instancing; the disc is cut out of the square. A point without a
+// normal faces the viewer. Sizes are in scene units. The same filters, tint and colour map as the points' material.
+const surfMats = new Set();
+function surfelMat() {
+  const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide,
+    uniforms: { size: { value: 0.008 }, scale: { value: 1 }, px: { value: 2 }, atten: { value: 1 }, grow: { value: 1 }, tint: { value: new THREE.Vector3(1, 1, 1) }, tintAmt: { value: 0 },
+      edgeCut: { value: 0 }, farCut: { value: 2 }, lut: { value: lutTex }, lutOn: { value: 0 }, lutT: { value: 1 }, shape: { value: 0 }, rim: { value: new THREE.Vector3() },
+      selOn: { value: 0 }, selCol: { value: new THREE.Vector3(1, 0.25, 1) },
+      rot: { value: new THREE.Matrix3().setFromMatrix4(world.matrixWorld) } },      // the recording's world -> the scene (the turn that puts "up" up)
+    vertexShader: `uniform float size, edgeCut, farCut, tintAmt, lutOn, lutT, selOn; uniform vec3 tint, selCol; uniform sampler2D lut; uniform mat3 rot;
+      attribute vec3 ipos, col, nrm; attribute float edge, depth, flag; varying vec3 vCol; varying vec2 vUv;
+      void main() { vUv = position.xy; vCol = col;
+        if ((edgeCut > 0.0 && edge > edgeCut) || depth > farCut || flag > 0.75) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+        vec3 target = lutOn > 0.5 ? texture2D(lut, vec2(clamp(depth * lutT, 0.0, 1.0), 0.5)).rgb : tint; vCol = mix(col, target, tintAmt);
+        if (selOn > 0.5 && flag > 0.25) vCol = selCol;
+        vec4 mv = modelViewMatrix * vec4(ipos, 1.0);
+        vec3 n = dot(nrm, nrm) < 0.01 ? normalize(-mv.xyz) : normalize(mat3(viewMatrix) * (rot * nrm));
+        vec3 a = abs(n.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), t1 = normalize(cross(n, a)), t2 = cross(n, t1);
+        mv.xyz += (position.x * t1 + position.y * t2) * (0.5 * size);
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vCol; varying vec2 vUv;
+      void main() { if (dot(vUv, vUv) > 1.0) discard; gl_FragColor = vec4(vCol, 1.0); }` });
+  m.defaultAttributeValues.flag = [0];
+  pointMats.add(m); surfMats.add(m); return m;
+}
+const quadPos = new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3);
+// A cloud: the same arrays (A: pos, col, edge, depth, nrm, flag) drawn as points and as surfels; one of the two is shown.
+// flag: 255 a removed point, 128 a selected one, 0 neither (flagCloud).
+function makeCloud(A, dynamic) {
+  const pg = new THREE.BufferGeometry(), sg = new THREE.InstancedBufferGeometry(), usage = dynamic ? THREE.DynamicDrawUsage : THREE.StaticDrawUsage;
+  sg.setAttribute("position", quadPos); sg.setIndex([0, 1, 2, 0, 2, 3]);
+  const add = (name, arr, size, pname) => { if (!arr) return; const a = new THREE.BufferAttribute(arr, size, true), b = new THREE.InstancedBufferAttribute(arr, size, true);
+    a.setUsage(usage); b.setUsage(usage); if (pname) pg.setAttribute(pname, a); sg.setAttribute(name, b); };
+  add("ipos", A.pos, 3, "position"); add("col", A.col, 3, "col"); add("edge", A.edge, 1, "edge"); add("depth", A.depth, 1, "depth"); add("nrm", A.nrm, 3, null); add("flag", A.flag, 1, "flag");
+  const c = { A, flagVer: -1, points: inBox(new THREE.Points(pg, pointMat())), surfels: inBox(new THREE.Mesh(sg, surfelMat())),
+    count(n) { pg.setDrawRange(0, n); sg.instanceCount = n; },
+    touch(...names) { for (const nm of names) { const a = pg.attributes[nm === "ipos" ? "position" : nm], b = sg.attributes[nm]; if (a) a.needsUpdate = true; if (b) b.needsUpdate = true; } },
+    show(on) { const surf = S.surfels && !!A.nrm; c.points.visible = on && !surf; c.surfels.visible = on && surf; } };
+  return c;
+}
+// A marker: a point drawn as a shape with an edge, always facing the viewer, so that it is not taken for a depth point. Used
+// for the glimpsed points and for the ends of the glimpse lines.
+const markerMats = new Set(), SHAPES = { ring: 1, target: 2, cross: 3, diamond: 4, square: 5, dot: 6 };
+function markerMat() { const m = pointMat(); m.uniforms.tintAmt.value = 1; markerMats.add(m); return m; }
+const mat4 = (R, t) => new THREE.Matrix4().set(R[0], R[1], R[2], t[0], R[3], R[4], R[5], t[1], R[6], R[7], R[8], t[2], 0, 0, 0, 1);   // world from camera
+// a camera's shape: the unit frustum (apex at 0, corners at (+-1, +-1, 1)) under a matrix made from its intrinsics and a depth
+const frustumGeo = (() => { const o = [0, 0, 0], c = [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
+  return new LineSegmentsGeometry().setPositions([o, c[0], o, c[1], o, c[2], o, c[3], c[0], c[1], c[1], c[2], c[2], c[3], c[3], c[0]].flat()); })();
+const planeGeo = (() => { const g = new THREE.BufferGeometry();          // corners: top left, top right, bottom right, bottom left (y is down)
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 1, 1, -1, 1, 1, 1, 1, -1, 1, 1]), 3));
+  g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array([0, 1, 1, 1, 1, 0, 0, 0]), 2)); g.setIndex([0, 3, 1, 3, 2, 1]); return g; })();
+function shapeMatrix(m, K, d) {                      // (u, v, w) of the unit frustum -> camera coordinates at depth d
+  const x0 = -K[2] / K[0] * d, x1 = (SZ - K[2]) / K[0] * d, y0 = -K[3] / K[1] * d, y1 = (SZ - K[3]) / K[1] * d;
+  return m.set((x1 - x0) / 2, 0, (x0 + x1) / 2, 0, 0, (y1 - y0) / 2, (y0 + y1) / 2, 0, 0, 0, d, 0, 0, 0, 0, 1);
+}
+function cameraObject(color, width, map) {           // a group at a camera's pose: its frustum and its picture
+  const g = new THREE.Group(); g.matrixAutoUpdate = false;
+  const shape = new THREE.Group(); shape.matrixAutoUpdate = false; g.add(shape);
+  const lines = new LineSegments2(frustumGeo, lineMat(color, width)); lines.frustumCulled = false; shape.add(lines);
+  const plane = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, transparent: true, opacity: 1 }));
+  plane.frustumCulled = false; shape.add(plane);
+  return { g, shape, lines, plane };
+}
+const texFrame = new THREE.CanvasTexture(c2), texPca = new THREE.CanvasTexture(cp), texDepth = new THREE.CanvasTexture(cd), texMask = new THREE.CanvasTexture(cm);
+const texLive = new THREE.Texture();                 // the plain picture of the frame shown, for its camera while the phone panel shows a keyframe
+texFrame.colorSpace = texPca.colorSpace = texDepth.colorSpace = texMask.colorSpace = texLive.colorSpace = THREE.SRGBColorSpace;
+function planeMaps() {                               // which picture each frustum carries
+  if (!liveCam) return;
+  const pick = S.plane === "features" ? texPca : S.plane === "depth" && S.depthSrc !== "none" ? texDepth : S.plane === "mask" && S.maskMode !== "none" ? texMask : texFrame;
+  const foc = focusKf(), away = !!foc && st.pf != null && st.pf !== st.shown && !!texLive.image;      // the phone panel's pictures are a keyframe's, not the frame shown's
+  liveCam.plane.material.map = away ? texLive : pick; liveCam.plane.material.needsUpdate = true;
+  for (const g of kfGroup.children) { const d = g.userData, mine = !!foc && d.kf.name === foc.kf.name;
+    d.plane.material.map = mine ? pick : kfTex.get(d.kf.frame_index); d.plane.material.needsUpdate = true; }
+}
+texPca.magFilter = THREE.NearestFilter;
+
+let live = null, liveCam = null, pathDone = null, pathAll = null, rays = [], hitPts = null, hitCount = [], hitZ = [], kfGroup = null, kfRays = null, mapGroup = null;
+// A glimpse line: the segment (0,0,0)-(0,0,1) in RAY_SEG pieces, under a matrix that puts it from a camera to a point.
+const RAY_SEG = 24;
+function rayObject() {
+  const pos = []; for (let k = 0; k < RAY_SEG; k++) pos.push(0, 0, k / RAY_SEG, 0, 0, (k + 1) / RAY_SEG);
+  const geo = new LineSegmentsGeometry().setPositions(pos); geo.setColors(new Float32Array(RAY_SEG * 6).fill(1));
+  const r = new LineSegments2(geo, lineMat(S.rayCol, S.rayW)); r.matrixAutoUpdate = false; r.frustumCulled = false;
+  const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(3), 3)); eg.setAttribute("col", new THREE.BufferAttribute(new Uint8Array(3), 3, true));
+  r.userData.end = new THREE.Points(eg, markerMat()); r.userData.end.frustumCulled = false; r.userData.end.visible = false;      // the marker at the line's end: added beside the line
+  return r;
+}
+function placeRay(r, on, c, h, z) {                  // show a glimpse line from c to h (or hide it), with the marker at its end
+  r.visible = on; const e = r.userData.end; e.visible = on && S.rayEnds; if (!on) return;
+  setRay(r, c, h, z); e.position.set(h[0], h[1], h[2]);
+  e.material.uniforms.tint.value.set(...(S.rayScheme === "one" ? hexRgb(S.rayCol) : mapRgb(S.rayScheme, z / S.depthMax)));
+}
+function setRay(r, c, h, z) {                        // from c to h; z: the depth of h in its camera, for a colour map over depth
+  const sg = h[2] - c[2] < 0 ? -1 : 1;               // the first column's sign keeps the matrix from mirroring when the line runs towards -z
+  r.matrix.set(sg, 0, h[0] - c[0], c[0], 0, 1, h[1] - c[1], c[1], 0, 0, h[2] - c[2], c[2], 0, 0, 0, 1);
+  const byMap = S.rayScheme !== "one", m = r.material;
+  if (m.vertexColors !== byMap) { m.vertexColors = byMap; m.needsUpdate = true; }
+  m.color.set(byMap ? "#ffffff" : S.rayCol); m.linewidth = S.rayW;
+  if (!byMap) return;
+  const buf = r.geometry.attributes.instanceColorStart.data, a = buf.array;
+  for (let k = 0; k <= RAY_SEG; k++) { const col = mapRgb(S.rayScheme, k / RAY_SEG * z / S.depthMax).map(lin);
+    if (k < RAY_SEG) a.set(col, k * 6); if (k > 0) a.set(col, (k - 1) * 6 + 3); }
+  buf.needsUpdate = true;
+}
+function glimpseEnd(f, k, M, c) {                    // where glimpse k of frame f ends: the point it met (h) and its depth in the frame's camera (z);
+  const gl = f.glimpses[k], h = f.hits[k];           // without a point: at the scene centre's distance from the camera (M: its pose as drawn, c: its centre)
+  if (h) { const R = f.R, t = f.t; return { h, z: R[2] * (h[0] - t[0]) + R[5] * (h[1] - t[1]) + R[8] * (h[2] - t[2]) }; }
+  const d = new THREE.Vector3((gl[0] - f.K[2]) / f.K[0], (gl[1] - f.K[3]) / f.K[1], 1);
+  const s = Math.hypot(meta.centre[0] - c[0], meta.centre[1] - c[1], meta.centre[2] - c[2]) / d.length();
+  return { h: d.multiplyScalar(s).applyMatrix4(M).toArray(), z: s };
+}
+// What is drawn of a camera ("live", or a keyframe's name): [frustum, picture, glimpse line 1, 2, ...]. At first the camera of the
+// frame shown has everything, a keyframe its frustum and picture.
+function camSel(key) {
+  if (!S.cams || typeof S.cams !== "object") S.cams = {};
+  const n = 2 + st.maxGl; let a = S.cams[key];
+  if (!Array.isArray(a) || a.length !== n) a = S.cams[key] = Array.from({ length: n }, (_, j) => key === "live" || j < 2);
+  return a;
+}
+function buildCamTable() {                           // the Cameras panel: a row a camera; whose pictures the phone panel shows, and a box for each thing drawn of it
+  const el = $("camTable"), ups = meta.map_updates, kfs = ups.length ? ups[ups.length - 1].keyframes : [], foc = focusKf();
+  const cols = ["Frustum", "Picture", ...Array.from({ length: st.maxGl }, (_, j) => `Glimpse line ${j + 1}`)];
+  const rows = [["live", "Camera of the frame shown"], ...kfs.map((kf, k) => [kf.name, `Keyframe ${k + 1} · frame ${kf.frame_index + 1}`])];
+  el.style.gridTemplateColumns = `minmax(170px, 1.6fr) minmax(74px, 1fr) repeat(${cols.length}, minmax(64px, 1fr))`; el.textContent = "";
+  el.appendChild(document.createElement("span"));
+  const h0 = document.createElement("span"); h0.className = "h"; h0.textContent = "Phone panel"; h0.title = "Whose pictures the phone panel shows: the frame the timeline is at, or one keyframe, which is then highlighted in 3D"; el.appendChild(h0);
+  cols.forEach((name, j) => { const b = document.createElement("button"); b.className = "h"; b.textContent = name; b.title = "All on, or all off";
+    b.onclick = () => { const on = !rows.every(([key]) => camSel(key)[j]); for (const [key] of rows) camSel(key)[j] = on; buildCamTable(); changed("cams"); }; el.appendChild(b); });
+  for (const [key, name] of rows) {
+    const mine = key === "live" ? !foc : !!foc && foc.kf.name === key;
+    const n = document.createElement("span"); n.className = "n" + (mine && key !== "live" ? " f" : ""); n.textContent = name; el.appendChild(n);
+    const r = document.createElement("input"); r.type = "radio"; r.name = "focus"; r.checked = mine; r.title = `Show the pictures of: ${name.toLowerCase()}`;
+    r.onchange = () => { S.focus = key === "live" ? null : key; buildCamTable(); changed("focus"); }; el.appendChild(r);
+    camSel(key).forEach((v, j) => { const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!v; c.title = `${name}: ${cols[j].toLowerCase()}`;
+      c.onchange = () => { camSel(key)[j] = c.checked; changed("cams"); }; el.appendChild(c); });
+  }
+}
+const centre3 = new THREE.Vector3();
+function disposeTree(o) { if (!o) return; o.parent && o.parent.remove(o); o.traverse((x) => {
+  if (x.geometry && x.geometry !== frustumGeo && x.geometry !== planeGeo) x.geometry.dispose();
+  if (x.material) { lineMats.delete(x.material); pointMats.delete(x.material); markerMats.delete(x.material); surfMats.delete(x.material); x.material.dispose(); } }); }
+function inBox(o) { const a = meta.box_min, b = meta.box_max; o.position.set(a[0], a[1], a[2]); o.scale.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); o.frustumCulled = false; return o; }
+
+function setUp() {
+  const up = S.up === "first" ? new THREE.Vector3(0, -1, 0) : new THREE.Vector3(...meta.up_mean).normalize();
+  const qBase = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);          // (x, y, z) -> (x, -y, -z)
+  const qAlign = new THREE.Quaternion().setFromUnitVectors(up.applyQuaternion(qBase), new THREE.Vector3(0, 1, 0));
+  world.quaternion.copy(qAlign.multiply(qBase)); world.updateMatrixWorld(true);
+  for (const m of surfMats) m.uniforms.rot.value.setFromMatrix4(world.matrixWorld);
+  centre3.set(...meta.centre).applyMatrix4(world.matrixWorld);
+  const low = new THREE.Vector3(...meta.centre).addScaledVector(new THREE.Vector3(...(S.up === "first" ? [0, -1, 0] : meta.up_mean)).normalize(), -0.6 * Math.max(...meta.extent));
+  grid.position.copy(low.applyMatrix4(world.matrixWorld));
+}
+function overview() {
+  const p0 = new THREE.Vector3(...meta.frame[0].t).applyMatrix4(world.matrixWorld);
+  let reach = 0.5 * Math.hypot(...meta.extent);
+  for (let i = 0; i < N; i += 8) reach = Math.max(reach, new THREE.Vector3(...meta.frame[i].t).applyMatrix4(world.matrixWorld).distanceTo(centre3));
+  const back = p0.sub(centre3); back.y = 0; if (back.length() < 1e-6) back.set(0, 0, 1); back.normalize();
+  cam.up.set(0, 1, 0); cam.fov = 50; cam.updateProjectionMatrix();
+  cam.position.copy(centre3).addScaledVector(back, 1.75 * reach).add(new THREE.Vector3(0, 0.8 * reach, 0)); controls.target.copy(centre3); controls.update();
+}
+function throughCamera(i) {                          // the view of the phone's camera at frame i (stepped back by S.pull)
+  const f = meta.frame[i], M = new THREE.Matrix4().multiplyMatrices(world.matrixWorld, camMatrix(i)).multiply(new THREE.Matrix4().makeScale(1, -1, -1));
+  cam.position.setFromMatrixPosition(M); cam.quaternion.setFromRotationMatrix(M);
+  if (S.pull > 0) cam.position.add(new THREE.Vector3(0, 0, 1).applyQuaternion(cam.quaternion).multiplyScalar(S.pull));
+  const half = (SZ / 2) / f.K[1];                    // the picture's height fills the view's height (its width, if the view is narrower)
+  cam.fov = THREE.MathUtils.radToDeg(2 * Math.atan(cam.aspect >= 1 ? half : half / cam.aspect)); cam.updateProjectionMatrix();
+}
+function freeFromCamera() {                          // hand the view back to the orbit controls where it is
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+  controls.target.copy(cam.position).addScaledVector(fwd, Math.max(0.2, cam.position.distanceTo(centre3)));
+  cam.up.set(0, 1, 0); cam.fov = 50; cam.updateProjectionMatrix(); controls.update();
+}
+
+// The camera's path as drawn. Two things are done to the recorded positions, both for the drawing only (the points stay):
+//   through the keyframes   The tracker's pose of a frame was made against the map of its time; the map's keyframes have
+//       since been placed again, so the recorded path misses their frustums. Each keyframe's difference (its pose in the
+//       map now, less the recorded pose of its frame) is spread over the path: between two keyframes linearly by frame,
+//       and after the last one fading to nothing over FADE frames
+//   smoothing   each position is a Gaussian-weighted mean over k frames on each side (sigma k / 2), and each rotation the
+//       mean of the quaternions; after it the path is pulled back onto each keyframe, over a few frames around it
+// The camera's frustum is drawn at this path's pose of the frame shown, so it sits on the path.
+const FADE = 30;
+let rawQ = [], traj = null;                          // each frame's recorded rotation; the path drawn: { p: positions, q: rotations | null }
+function buildTrajectory() {
+  const k = Math.round(S.pathSmooth), p = new Float32Array(N * 3), u = st.update;
+  for (let j = 0; j < N; j++) p.set(meta.frame[j].t, j * 3);
+  const kfs = (u >= 0 && S.pathAnchor ? meta.map_updates[u].keyframes : []).filter((a) => a.frame_index < N).sort((a, b) => a.frame_index - b.frame_index);
+  if (kfs.length) {
+    const off = kfs.map((a) => [0, 1, 2].map((c) => a.t[c] - p[a.frame_index * 3 + c])), last = kfs.length - 1;
+    for (let j = 0, a = 0; j < N; j++) {
+      let o;
+      if (j <= kfs[0].frame_index) o = off[0];
+      else if (j >= kfs[last].frame_index) { const w = Math.max(0, 1 - (j - kfs[last].frame_index) / FADE); o = off[last].map((v) => v * w); }
+      else { while (kfs[a + 1].frame_index < j) a++; const f0 = kfs[a].frame_index, w = (j - f0) / (kfs[a + 1].frame_index - f0); o = [0, 1, 2].map((c) => off[a][c] * (1 - w) + off[a + 1][c] * w); }
+      p[j * 3] += o[0]; p[j * 3 + 1] += o[1]; p[j * 3 + 2] += o[2];
+    }
+  }
+  let q = null;
+  if (k > 0) {
+    const s = new Float32Array(N * 3), wts = Array.from({ length: k + 1 }, (_, d) => Math.exp(-2 * d * d / (k * k)));
+    q = [];
+    for (let j = 0; j < N; j++) {
+      let x = 0, y = 0, z = 0, n = 0, qx = 0, qy = 0, qz = 0, qw = 0; const c = rawQ[j];
+      for (let d = -k; d <= k; d++) { const i = j + d; if (i < 0 || i >= N) continue; const w = wts[Math.abs(d)], r = rawQ[i], sg = r.dot(c) < 0 ? -w : w;
+        x += w * p[i * 3]; y += w * p[i * 3 + 1]; z += w * p[i * 3 + 2]; n += w; qx += sg * r.x; qy += sg * r.y; qz += sg * r.z; qw += sg * r.w; }
+      s[j * 3] = x / n; s[j * 3 + 1] = y / n; s[j * 3 + 2] = z / n; q.push(new THREE.Quaternion(qx, qy, qz, qw).normalize());
+    }
+    kfs.forEach((a, m) => {                          // back onto each keyframe, over w frames on each side
+      const f = a.frame_index, gap = Math.min(m ? f - kfs[m - 1].frame_index : Infinity, m + 1 < kfs.length ? kfs[m + 1].frame_index - f : Infinity);
+      const w = Math.max(3, Math.min(2 * k + 6, gap / 2)), r = [0, 1, 2].map((c) => a.t[c] - s[f * 3 + c]);
+      for (let j = Math.max(0, Math.ceil(f - w)); j <= Math.min(N - 1, Math.floor(f + w)); j++) { const t = 1 - Math.abs(j - f) / w; if (t <= 0) continue;
+        const e = t * t * (3 - 2 * t); s[j * 3] += e * r[0]; s[j * 3 + 1] += e * r[1]; s[j * 3 + 2] += e * r[2]; }
+    });
+    p.set(s);
+  }
+  traj = { p, q };
+  for (const line of [pathAll, pathDone]) if (line) {  // the lines' segments, written into their buffers (start and end of each)
+    const buf = line.geometry.attributes.instanceStart.data;
+    for (let sg = 0; sg < N - 1; sg++) buf.array.set(p.subarray(sg * 3, sg * 3 + 6), sg * 6);
+    buf.needsUpdate = true;
+  }
+}
+function camMatrix(i) {                              // the camera's pose as drawn at frame i (world from camera)
+  const f = meta.frame[i], p = traj.p;
+  if (!traj.q) return mat4(f.R, [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]);
+  return new THREE.Matrix4().makeRotationFromQuaternion(traj.q[i]).setPosition(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
+}
+function buildPath() {                               // the path's two lines: up to the frame shown, and (faint) the whole of it
+  disposeTree(pathAll); disposeTree(pathDone); pathAll = pathDone = null;
+  rawQ = meta.frame.map((f) => new THREE.Quaternion().setFromRotationMatrix(mat4(f.R, [0, 0, 0])));
+  if (N > 1) {
+    const c = meta.frame.flatMap((f) => f.t);
+    pathAll = new Line2(new LineGeometry().setPositions(c), lineMat(S.pathCol, S.pathW, S.aheadOp)); pathAll.frustumCulled = false; world.add(pathAll);
+    pathDone = new Line2(new LineGeometry().setPositions(c), lineMat(S.pathCol, S.pathW)); pathDone.frustumCulled = false; world.add(pathDone);
+  }
+  buildTrajectory();
+}
+function build3d() {
+  for (const o of [live && live.points, live && live.surfels, liveCam && liveCam.g, pathDone, pathAll, hitPts, kfGroup, kfRays, mapGroup, ...rays, ...rays.map((r) => r.userData.end)]) disposeTree(o);
+  for (const t of kfTex.values()) t.dispose();
+  kfTex = new Map(); mapCache = new Map(); mapReady = new Map(); sel = null; st.update = -2;
+  setUp();
+  // the frame's points: one buffer, refilled at every frame
+  const cap = Math.max(...meta.frame.map((f) => f.points));
+  live = makeCloud({ pos: new Uint16Array(cap * 3), col: new Uint8Array(cap * 3), edge: new Uint8Array(cap), depth: new Uint8Array(cap), nrm: meta.point_format >= 3 ? new Int8Array(cap * 3) : null, flag: new Uint8Array(cap) }, true);
+  live.count(0); world.add(live.points); world.add(live.surfels);
+  mapGroup = new THREE.Group(); world.add(mapGroup);
+  kfGroup = new THREE.Group(); world.add(kfGroup);
+  kfRays = new THREE.Group(); world.add(kfRays);
+  liveCam = cameraObject(S.camCol, S.camW, texFrame); world.add(liveCam.g);
+  buildPath();
+  // a line for each glimpse of the frame shown
+  rays = Array.from({ length: Math.max(1, st.maxGl) }, () => { const r = rayObject(); world.add(r); world.add(r.userData.end); return r; });
+  // the points met by the glimpses of every frame, in frame order
+  const hp = []; hitCount = []; hitZ = [];           // hitZ: each point's depth in the camera that glimpsed it
+  for (const f of meta.frame) { for (const h of f.hits) if (h) { hp.push(...h); hitZ.push(f.R[2] * (h[0] - f.t[0]) + f.R[5] * (h[1] - f.t[1]) + f.R[8] * (h[2] - f.t[2])); }
+    hitCount.push(hp.length / 3); }
+  const hgeo = new THREE.BufferGeometry(); hgeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(hp), 3));
+  hgeo.setAttribute("col", new THREE.BufferAttribute(new Uint8Array(hp.length), 3, true));
+  hitPts = new THREE.Points(hgeo, markerMat()); hitPts.frustumCulled = false; world.add(hitPts);
+  applyStyle();
+}
+
+// the colour of the feature map at the pixel of each point, for n points from offset o of pos (uint16 in the box), seen by the
+// camera "pose" ({R, t, K}); the feature map is that of frame fi
+function featureColours(pos, o, n, pose, fi, out, oo = 0) {
+  const R = pose.R, t = pose.t, K = pose.K, a = meta.box_min, b = meta.box_max, cell = SZ / G, q0 = fi * G * G * 3;
+  const sx = (b[0] - a[0]) / 65535, sy = (b[1] - a[1]) / 65535, sz = (b[2] - a[2]) / 65535;
+  for (let j = 0; j < n; j++) {
+    const x = a[0] + pos[(o + j) * 3] * sx - t[0], y = a[1] + pos[(o + j) * 3 + 1] * sy - t[1], z = a[2] + pos[(o + j) * 3 + 2] * sz - t[2];
+    const zc = R[2] * x + R[5] * y + R[8] * z;
+    const gx = clamp(Math.floor((K[0] * (R[0] * x + R[3] * y + R[6] * z) / zc + K[2]) / cell), 0, G - 1);
+    const gy = clamp(Math.floor((K[1] * (R[1] * x + R[4] * y + R[7] * z) / zc + K[3]) / cell), 0, G - 1), q = q0 + (gy * G + gx) * 3;
+    out[(oo + j) * 3] = pca[q]; out[(oo + j) * 3 + 1] = pca[q + 1]; out[(oo + j) * 3 + 2] = pca[q + 2];
+  }
+}
+// the colour of a picture (RGBA bytes, SZ x SZ) at each point's pixel in the camera "pose"
+function pictureColours(pos, o, n, pose, data, out) {
+  const R = pose.R, t = pose.t, K = pose.K, a = meta.box_min, b = meta.box_max;
+  const sx = (b[0] - a[0]) / 65535, sy = (b[1] - a[1]) / 65535, sz = (b[2] - a[2]) / 65535;
+  for (let j = 0; j < n; j++) {
+    const x = a[0] + pos[(o + j) * 3] * sx - t[0], y = a[1] + pos[(o + j) * 3 + 1] * sy - t[1], z = a[2] + pos[(o + j) * 3 + 2] * sz - t[2];
+    const zc = R[2] * x + R[5] * y + R[8] * z;
+    const px = clamp(Math.floor(K[0] * (R[0] * x + R[3] * y + R[6] * z) / zc + K[2]), 0, SZ - 1);
+    const py = clamp(Math.floor(K[1] * (R[1] * x + R[4] * y + R[7] * z) / zc + K[3]), 0, SZ - 1), q = (py * SZ + px) * 4;
+    out[j * 3] = data[q]; out[j * 3 + 1] = data[q + 1]; out[j * 3 + 2] = data[q + 2];
+  }
+}
+const useFeatures = () => S.colour === "features" && !!pca;
+function maskTint(pos, o, n, pose, masks, out) {     // mix the points whose pixel is inside a mask towards the mask's colour
+  const R = pose.R, t = pose.t, K = pose.K, a = meta.box_min, b = meta.box_max;
+  const sx = (b[0] - a[0]) / 65535, sy = (b[1] - a[1]) / 65535, sz = (b[2] - a[2]) / 65535;
+  const ms = masks.map((m) => ({ d: m.data, P: Math.round(Math.sqrt(m.data.length)), c: hexRgb(m.colour).map((v) => v * 255) }));
+  for (let j = 0; j < n; j++) {
+    const x = a[0] + pos[(o + j) * 3] * sx - t[0], y = a[1] + pos[(o + j) * 3 + 1] * sy - t[1], z = a[2] + pos[(o + j) * 3 + 2] * sz - t[2];
+    const zc = R[2] * x + R[5] * y + R[8] * z, u = (K[0] * (R[0] * x + R[3] * y + R[6] * z) / zc + K[2]) / SZ, v = (K[1] * (R[1] * x + R[4] * y + R[7] * z) / zc + K[3]) / SZ;
+    for (const m of ms) { const w = S.maskA * maskWeight(m.d[clamp(Math.floor(v * m.P), 0, m.P - 1) * m.P + clamp(Math.floor(u * m.P), 0, m.P - 1)]); if (w <= 0) continue;
+      for (let c = 0; c < 3; c++) out[j * 3 + c] = out[j * 3 + c] * (1 - w) + m.c[c] * w; }
+  }
+}
+function setLive(chunk, i, stand) {                  // stand: the stand-in picture's bytes, for a frame without a picture
+  const n = meta.frame[i].points, o = chunk.off[i - chunk.f0], A = live.A;
+  A.pos.set(chunk.pos.subarray(o * 3, (o + n) * 3));
+  if (useFeatures()) featureColours(chunk.pos, o, n, meta.frame[i], i, A.col);
+  else if (stand) pictureColours(chunk.pos, o, n, meta.frame[i], stand, A.col);
+  else A.col.set(chunk.col.subarray(o * 3, (o + n) * 3));
+  const masks = S.mask3d && st.pf === i ? frameMasks(i) : []; if (masks.length) maskTint(chunk.pos, o, n, meta.frame[i], masks, A.col);
+  for (const k of ["edge", "depth"]) if (chunk[k]) A[k].set(chunk[k].subarray(o, o + n)); else A[k].fill(0, 0, n);
+  if (A.nrm) { if (chunk.nrm) A.nrm.set(chunk.nrm.subarray(o * 3, (o + n) * 3)); else A.nrm.fill(0, 0, n * 3); }
+  live.touch("ipos", "col", "edge", "depth", "nrm"); live.count(n); flagCloud(live, n, "live");
+  st.liveKept = kept(chunk.edge, chunk.depth, o, n, live.A.flag);
+}
+// how many of n points (from offset o) pass the two filters and are not removed (flag: their flags, from 0)
+const cuts = () => [S.edgeCut > 0 ? Math.round(S.edgeCut * 255) : 256, meta.depth_scale && S.farCut < meta.depth_scale ? S.farCut / meta.depth_scale * 255 : 256];
+function kept(edge, depth, o, n, flag) {
+  if (!edge && !flag) return n; const [ec, fc] = cuts(); let k = 0;
+  for (let j = 0; j < n; j++) if ((!edge || (edge[o + j] <= ec && depth[o + j] <= fc)) && !(flag && flag[j] === 255)) k++;
+  return k;
+}
+function mapObject(u) {                              // the map's points at update u (loaded once)
+  if (!mapCache.has(u)) { const m = meta.map_updates[u], session = base;
+    mapCache.set(u, fetch(base + m.file + ver()).then((r) => { if (!r.ok) throw new Error("map points " + r.status); return r.arrayBuffer(); }).then((buf) => {
+      if (session !== base) return null;
+      const n = m.points, per = { 2: 11, 3: 14 }[meta.point_format] || 9;
+      if (buf.byteLength !== n * per) throw new Error(`map points file ${u}: ${buf.byteLength} bytes, expected ${n * per}`);
+      const o = { u, n, pos: new Uint16Array(buf, 0, n * 3), img: new Uint8Array(buf, n * 6, n * 3), feat: null, colMode: "image",
+        edge: per >= 11 ? new Uint8Array(buf, n * 9, n) : null, depth: per >= 11 ? new Uint8Array(buf, n * 10, n) : null };
+      o.cloud = makeCloud({ pos: o.pos, col: new Uint8Array(o.img), edge: o.edge, depth: o.depth, nrm: per >= 14 ? new Int8Array(buf, n * 11, n * 3) : null, flag: new Uint8Array(n) }, false);
+      o.cloud.count(n); o.cloud.show(false); mapGroup.add(o.cloud.points); mapGroup.add(o.cloud.surfels); mapReady.set(u, o); applyStyle(); return o;
+    })); }
+  return mapCache.get(u);
+}
+function mapColours(o) {                             // image colours, or the feature colours of each point's own keyframe
+  const m = meta.map_updates[o.u], mode = useFeatures() && m.block ? "features" : "image";
+  if (mode === o.colMode) return; o.colMode = mode;
+  if (mode === "features" && !o.feat) { o.feat = new Uint8Array(o.n * 3);
+    m.keyframes.forEach((kf, k) => featureColours(o.pos, k * m.block, m.block, kf, kf.frame_index, o.feat, k * m.block)); }
+  o.cloud.A.col.set(mode === "features" ? o.feat : o.img); o.cloud.touch("col");
+}
+function setUpdate(u) {                              // the map and its keyframes as they are at update u (-1: before the first)
+  st.update = u;
+  for (const c of [...kfGroup.children, ...kfRays.children]) disposeTree(c);
+  buildTrajectory();                                 // the path passes through the keyframes as this update places them
+  if (u < 0) return;
+  for (const kf of meta.map_updates[u].keyframes) {
+    const f = kf.frame_index, fr = meta.frame[f];
+    if (!kfTex.has(f)) { const t = new THREE.TextureLoader().load(`${base}frames/${pad4(f)}.jpg${ver()}`); t.colorSpace = THREE.SRGBColorSpace; kfTex.set(f, t); }
+    const o = cameraObject(S.kfCol, S.kfW, kfTex.get(f)); o.g.matrix.copy(mat4(kf.R, kf.t));
+    o.g.userData = { kf, K: kf.K, lines: o.lines, plane: o.plane, ends: null, rays: (fr ? fr.glimpses : []).map(() => { const r = rayObject(); r.visible = false; kfRays.add(r); kfRays.add(r.userData.end); return r; }) };
+    kfGroup.add(o.g);
+  }
+  applyStyle();
+}
+// Where a keyframe's glimpse ends: the map's point of that keyframe (block k of the map at this update) whose pixel is nearest
+// to the glimpse centre gl, if within hit_px; else at the scene centre's distance. As the map places the keyframe, not as the
+// tracker placed its frame.
+function blockEnd(o, m, k, kf, gl) {
+  const R = kf.R, t = kf.t, K = kf.K, a = meta.box_min, b = meta.box_max, B = m.block || 0, pos = o.pos;
+  const sx = (b[0] - a[0]) / 65535, sy = (b[1] - a[1]) / 65535, sz = (b[2] - a[2]) / 65535;
+  let best = Infinity, bh = null, bz = 0;
+  for (let j = k * B; j < (k + 1) * B; j++) {
+    const wx = a[0] + pos[j * 3] * sx, wy = a[1] + pos[j * 3 + 1] * sy, wz = a[2] + pos[j * 3 + 2] * sz, x = wx - t[0], y = wy - t[1], z = wz - t[2];
+    const zc = R[2] * x + R[5] * y + R[8] * z; if (zc <= 0) continue;
+    const du = K[0] * (R[0] * x + R[3] * y + R[6] * z) / zc + K[2] - gl[0], dv = K[1] * (R[1] * x + R[4] * y + R[7] * z) / zc + K[3] - gl[1], d2 = du * du + dv * dv;
+    if (d2 < best) { best = d2; bh = [wx, wy, wz]; bz = zc; }
+  }
+  if (bh && best <= meta.hit_px * meta.hit_px) return { h: bh, z: bz };
+  const d = new THREE.Vector3((gl[0] - K[2]) / K[0], (gl[1] - K[3]) / K[1], 1);
+  const s = Math.hypot(meta.centre[0] - t[0], meta.centre[1] - t[1], meta.centre[2] - t[2]) / d.length();
+  return { h: d.multiplyScalar(s).applyMatrix4(mat4(R, t)).toArray(), z: s };
+}
+function updateKfRays() {                            // the keyframes' glimpse lines, once the map of this update is loaded
+  const u = st.update; if (u < 0 || !mapCache.has(u)) return; const m = meta.map_updates[u];
+  mapCache.get(u).then((o) => {
+    if (!o || st.update !== u) return;
+    kfGroup.children.forEach((g, k) => {
+      const d = g.userData, fr = meta.frame[d.kf.frame_index]; if (!fr) return; const sel = camSel(d.kf.name);
+      if (!d.ends) d.ends = fr.glimpses.map((gl) => blockEnd(o, m, k, d.kf, gl));
+      const mine = S.focus === d.kf.name;            // the keyframe in focus has its glimpse lines drawn
+      d.rays.forEach((r, j) => placeRay(r, S.showRays && (!!sel[2 + j] || mine), d.kf.t, d.ends[j].h, d.ends[j].z));
+    });
+  }, () => {});
+}
+function pose3d(i) {
+  const f = meta.frame[i], u = updateAt(i);
+  if (u !== st.update) setUpdate(u);
+  for (const o of mapCache.values()) o.then((m) => { if (m) { const on = S.showMap && m.u === st.update; m.cloud.show(on);
+    if (on) { mapColours(m); if (m.cloud.flagVer !== eraseVer) flagCloud(m.cloud, m.n, "map", m); selReport(); } } });
+  const M = camMatrix(i), c = [traj.p[i * 3], traj.p[i * 3 + 1], traj.p[i * 3 + 2]];        // the camera as drawn: on the path
+  liveCam.g.matrix.copy(M); shapeMatrix(liveCam.shape.matrix, f.K, S.fdepth);
+  if (pathDone) { pathDone.geometry.instanceCount = i; pathDone.visible = S.showPath && i > 0; }
+  const lsel = camSel("live");
+  rays.forEach((r, k) => {
+    const gl = f.glimpses[k], on = S.showRays && !!gl && !!lsel[2 + k], e = on ? glimpseEnd(f, k, M, c) : null;
+    placeRay(r, on, c, e && e.h, e && e.z);
+  });
+  hitPts.geometry.setDrawRange(0, hitCount[i]);
+  liveCam.lines.material.color.set(S.camScheme === "one" ? S.camCol : mapCss(S.camScheme, i / Math.max(1, N - 1)));      // by time
+  // looking through the camera from its own centre, its picture would hide the scene: drawn only when stepped back
+  const own = S.follow === "camera" && S.pull < 0.02;
+  liveCam.lines.visible = S.showCam && !!lsel[0] && !own; liveCam.plane.visible = S.showCam && !!lsel[1] && S.plane !== "none" && !own;
+  if (S.follow === "camera") throughCamera(i);
+}
+function applyStyle() {                              // everything that depends on the settings and not on the frame
+  if (!meta || !live) return;
+  const bg = S.bg, own = bg === "custom", lum = own ? hexRgb(S.bgCol).reduce((a, v, k) => a + v * [0.3, 0.59, 0.11][k], 0) : 0;
+  host.classList.toggle("white", bg === "white" || (own && lum > 0.6));
+  if (bg === "transparent") { renderer.setClearColor(0x000000, 0); host.style.background = "repeating-conic-gradient(#1a1d22 0% 25%, #121418 0% 50%) 50% / 20px 20px"; }
+  else { renderer.setClearColor(new THREE.Color(own ? S.bgCol : bg === "white" ? "#ffffff" : "#0e1013"), 1); host.style.background = ""; }
+  grid.visible = S.showGrid; grid.material.color.set(S.gridCol);
+  for (const m of pointMats) { m.uniforms.size.value = S.psize * 0.001; m.uniforms.atten.value = S.atten ? 1 : 0;
+    m.uniforms.edgeCut.value = S.edgeCut; m.uniforms.farCut.value = meta.depth_scale && S.farCut < meta.depth_scale ? S.farCut / meta.depth_scale : 2;
+    m.uniforms.selCol.value.set(...hexRgb(S.selCol)); }
+  selUniforms();
+  for (const a of ["fill", "stroke"]) $("lassoPoly").setAttribute(a, S.selCol);
+  live.show(S.showLive);                             // the frame's points: a tint towards one colour, or towards the colour map at each point's depth
+  for (const lu of [live.points.material.uniforms, live.surfels.material.uniforms]) { lu.tint.value.set(...hexRgb(S.tintCol)); lu.tintAmt.value = S.tint;
+    lu.lutOn.value = S.tintScheme === "one" ? 0 : 1; lu.lutT.value = (meta.depth_scale || 1) / S.depthMax; }
+  if (S.tintScheme !== "one") fillLut(S.tintScheme);
+  hitPts.visible = S.showHits;                       // the glimpsed points: one colour, or each by its depth
+  const hu = hitPts.material.uniforms; hu.tint.value.set(...hexRgb(S.hitCol)); hu.tintAmt.value = S.hitScheme === "one" ? 1 : 0;
+  for (const m of markerMats) { m.uniforms.shape.value = SHAPES[S.hitShape] || 2; m.uniforms.rim.value.set(...hexRgb(S.hitEdge));      // every marker: the glimpsed points and the lines' ends
+    m.uniforms.atten.value = S.hitScreen ? 0 : S.atten ? 1 : 0; m.uniforms.grow.value = S.hitScreen ? 1 : S.hitSize; }
+  if (S.hitScheme !== "one") { const key = `${S.hitScheme}|${S.mapRev}|${S.depthMax}`, a = hitPts.geometry.attributes.col;
+    if (a.userKey !== key) { a.userKey = key; hitZ.forEach((z, j) => { const c = mapRgb(S.hitScheme, z / S.depthMax); a.array[j * 3] = c[0] * 255; a.array[j * 3 + 1] = c[1] * 255; a.array[j * 3 + 2] = c[2] * 255; }); a.needsUpdate = true; } }
+  liveCam.lines.material.linewidth = S.camW;         // its colour: pose3d (it can depend on the frame)
+  liveCam.plane.material.opacity = S.planeOp;
+  if (pathAll) {                                     // the path: one colour, or the colour map along it by time
+    const byMap = S.pathScheme !== "one", key = `${S.pathScheme}|${S.mapRev}`;
+    for (const l of [pathAll, pathDone]) {
+      if (byMap && l.geometry.userData.key !== key) { l.geometry.userData.key = key; const cols = [];
+        for (let j = 0; j < N; j++) cols.push(...mapRgb(S.pathScheme, j / Math.max(1, N - 1)).map(lin)); l.geometry.setColors(cols); }
+      if (l.material.vertexColors !== byMap) { l.material.vertexColors = byMap; l.material.needsUpdate = true; }
+      l.material.color.set(byMap ? "#ffffff" : S.pathCol); l.material.linewidth = S.pathW;
+    }
+    pathAll.material.opacity = S.aheadOp; pathAll.visible = S.showPath && S.showAhead;
+  }
+  kfGroup.visible = S.showKf;
+  const foc = focusKf();
+  for (const g of kfGroup.children) { const d = g.userData, sel = camSel(d.kf.name), mine = !!foc && d.kf.name === foc.kf.name;      // mine: the keyframe in focus, always drawn, in its own colour
+    shapeMatrix(g.children[0].matrix, d.K, S.fdepth);                                                                     // the same size as the camera's
+    d.lines.visible = !!sel[0] || mine; d.plane.visible = !!sel[1] || mine; d.plane.material.opacity = S.planeOp; d.lines.material.linewidth = mine ? S.focusW : S.kfW;
+    d.lines.material.color.set(mine ? S.focusCol : S.kfScheme === "one" ? S.kfCol : mapCss(S.kfScheme, d.kf.frame_index / Math.max(1, N - 1))); }
+  planeMaps(); updateKfRays();
+  controls.enabled = S.follow !== "camera";
+  pointScale();
+}
+function pointScale() {                              // a point's size in the scene -> pixels: depends on the view's height and angle
+  const sc = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)), pr = renderer.getPixelRatio();
+  for (const m of pointMats) { m.uniforms.scale.value = sc; m.uniforms.px.value = Math.max(1, S.psize * 0.4) * pr; }
+  if (S.hitScreen) for (const m of markerMats) m.uniforms.px.value = 4 * S.hitSize * pr;      // a marker of one size on the screen: 4 px for each unit of its size
+}
+function resize3d() {
+  const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+  for (const m of lineMats) m.resolution.set(w, h);
+  pointScale();
+}
+let downAt = null;                                   // a click (not a drag) on a keyframe's picture in 3D puts it in focus; on the camera's own picture, leaves it
+renderer.domElement.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!meta || !downAt || st.selecting || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4) return;
+  const r = renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
+  const planes = kfGroup.visible ? kfGroup.children.map((g) => g.userData.plane).filter((p) => p.visible) : []; if (liveCam.plane.visible) planes.push(liveCam.plane);
+  const hit = ray.intersectObjects(planes, false)[0]; if (!hit) return;
+  const g = kfGroup.children.find((x) => x.userData.plane === hit.object);
+  S.focus = g && S.focus !== g.userData.kf.name ? g.userData.kf.name : null; buildCamTable(); changed("focus");
+});
+$("focusClear").onclick = () => { S.focus = null; buildCamTable(); changed("focus"); };
+$("focusGo").onclick = () => { const f = focusKf(); if (f) { pause(); show(f.kf.frame_index); } };
+let resizePending = false;                         // sized on the next animation frame, not inside the observer's callback
+new ResizeObserver(() => { if (resizePending) return; resizePending = true; requestAnimationFrame(() => { resizePending = false;
+  resize3d(); drawTicks(); if (meta && S.follow === "camera" && st.shown >= 0) throughCamera(st.shown); }); }).observe(host);
+
+// ------------------------------------------------------------------ selecting and removing points
+// "Select points" (S): drag an outline in the 3D view; the points inside it are selected (by default only those in front,
+// not those behind them), drawn in the selection colour, and "Remove selected" (Delete) hides them. Only the points shown
+// can be selected: the map's and the frame's, if drawn, and not those that the edge and far cuts hide. A removal is kept in
+// the settings (S.erase): it stays in this browser and goes into "Copy link" and "Save as default". It holds
+// - for the map, the selected points by the keyframe pixel each comes from (a keyframe's block has one point a 4 px cell
+//   of its picture), so that the same points go at every map update, which moves the keyframes' points and stores them in
+//   another order;
+// - for the frames' points, the cells of a grid in the recording's world (side: the grain) that the selected points
+//   occupy: in every frame, the points in those cells are hidden. Points elsewhere, also just behind, stay.
+let sel = null;                                      // the selection: { g: grain, map: Set of keyframe pixel keys, live: Set of cell keys }; not kept
+let eraseVer = 0, mapReady = new Map();              // eraseVer: counts the changes of the selection and the removals; mapReady: the map objects loaded, by update
+const VB = 32768;
+const cellKey = (x, y, z, g) => ((Math.floor(x / g) + VB) * 65536 + (Math.floor(y / g) + VB)) * 65536 + (Math.floor(z / g) + VB);
+function packKeys(set) {                             // keys, sorted, as runs of consecutive keys: (gap to the run, its length - 1), 7 bits a byte, in base64
+  const s = [...set].sort((p, q) => p - q), out = [], put = (d) => { while (d >= 128) { out.push(d % 128 + 128); d = Math.floor(d / 128); } out.push(d); };
+  let end = -1;                                      // the last key of the run before
+  for (let j = 0; j < s.length;) { let e = j; while (e + 1 < s.length && s[e + 1] === s[e] + 1) e++; put(s[j] - end - 1); put(e - j); end = s[e]; j = e + 1; }
+  let bin = ""; for (let j = 0; j < out.length; j += 8192) bin += String.fromCharCode(...out.slice(j, j + 8192));
+  return btoa(bin);
+}
+function unpackKeys(b64) {
+  const bin = atob(b64 || ""), set = new Set(), vals = []; let d = 0, m = 1, end = -1;
+  for (let j = 0; j < bin.length; j++) { const c = bin.charCodeAt(j); d += (c % 128) * m; if (c >= 128) m *= 128; else { vals.push(d); d = 0; m = 1; } }
+  for (let j = 0; j + 1 < vals.length; j += 2) { const a = end + 1 + vals[j]; for (let k = 0; k <= vals[j + 1]; k++) set.add(a + k); end = a + vals[j + 1]; }
+  return set;
+}
+const opSets = new WeakMap();                        // a removal's keys as sets, made once
+function opSet(op) { let s = opSets.get(op); if (!s) { s = { g: op.g, map: unpackKeys(op.map), live: unpackKeys(op.live) }; opSets.set(op, s); } return s; }
+const removals = () => (meta ? S.erase.filter((op) => op && op.s === meta.name) : []);
+function pixKeys(o) {                                // each map point's keyframe and 4 px cell of its picture as one number, made once a map object
+  if (o.pix) return o.pix; const m = meta.map_updates[o.u], B = m.block, C = Math.ceil(SZ / 4), out = new Int32Array(o.n).fill(-1);
+  if (!B) return (o.pix = out);
+  const a = meta.box_min, b = meta.box_max, pos = o.pos, sx = (b[0] - a[0]) / 65535, sy = (b[1] - a[1]) / 65535, sz = (b[2] - a[2]) / 65535;
+  m.keyframes.forEach((kf, k) => { const R = kf.R, t = kf.t, K = kf.K, k0 = kf.frame_index * C * C;
+    for (let j = k * B; j < Math.min(o.n, (k + 1) * B); j++) {
+      const x = a[0] + pos[j * 3] * sx - t[0], y = a[1] + pos[j * 3 + 1] * sy - t[1], z = a[2] + pos[j * 3 + 2] * sz - t[2], zc = R[2] * x + R[5] * y + R[8] * z;
+      const px = clamp(Math.floor((K[0] * (R[0] * x + R[3] * y + R[6] * z) / zc + K[2]) / 4), 0, C - 1), py = clamp(Math.floor((K[1] * (R[1] * x + R[4] * y + R[7] * z) / zc + K[3]) / 4), 0, C - 1);
+      out[j] = k0 + py * C + px; } });
+  return (o.pix = out);
+}
+function flagCloud(c, n, kind, o) {                  // the flags of a cloud's first n points; kind: "map" (o: its map object) or "live"
+  const f = c.A.flag, list = removals().filter((op) => op.to !== (kind === "map" ? "live" : "map")).map(opSet), s = sel;
+  c.flagVer = eraseVer;
+  if (!list.length && !s) { f.fill(0, 0, n); c.touch("flag"); return; }
+  if (kind === "map") { const pk = pixKeys(o);
+    for (let j = 0; j < n; j++) { const k = pk[j]; f[j] = k >= 0 && list.some((q) => q.map.has(k)) ? 255 : s && k >= 0 && s.map.has(k) ? 128 : 0; } }
+  else { const a = meta.box_min, b = meta.box_max, pos = c.A.pos, sx = (b[0] - a[0]) / 65535, sy = (b[1] - a[1]) / 65535, sz = (b[2] - a[2]) / 65535;
+    for (let j = 0; j < n; j++) { const x = a[0] + pos[j * 3] * sx, y = a[1] + pos[j * 3 + 1] * sy, z = a[2] + pos[j * 3 + 2] * sz;
+      f[j] = list.some((q) => q.live.has(cellKey(x, y, z, q.g))) ? 255 : s && s.live.has(cellKey(x, y, z, s.g)) ? 128 : 0; } }
+  c.touch("flag");
+}
+const shownCloud = (c) => c.points.visible || c.surfels.visible;
+function selectIn(poly, mode) {                      // poly: the outline, in CSS pixels of the 3D view; mode: "set", "add" or "take". Returns how many points
+  const el = renderer.domElement, W = el.clientWidth, H = el.clientHeight; if (!meta || !live || !W || !H || st.shown < 0) return 0;
+  const mc = document.createElement("canvas"); mc.width = W; mc.height = H; const g = mc.getContext("2d", { willReadFrequently: true });
+  g.beginPath(); poly.forEach(([x, y], j) => (j ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill();
+  const inside = g.getImageData(0, 0, W, H).data;
+  scene.updateMatrixWorld(); const PV = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+  const clouds = [];                                 // the clouds as drawn now
+  if (shownCloud(live)) clouds.push({ c: live, n: meta.frame[st.shown].points, kind: "live" });
+  const mo = mapReady.get(st.update); if (mo && shownCloud(mo.cloud)) clouds.push({ c: mo.cloud, n: mo.n, kind: "map", o: mo });
+  const [ec, fc] = cuts(), f = H / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)), front = S.selDepth !== "all";
+  const C = 2, GW = Math.ceil(W / C), GH = Math.ceil(H / C), zb = new Float32Array(GW * GH).fill(Infinity);      // the nearest depth a 2 px cell of the view
+  for (const q of clouds) {                          // each point's place on the screen and depth; with "in front", the depth buffer of the points' discs
+    const A = q.c.A, M = new THREE.Matrix4().multiplyMatrices(PV, q.c.points.matrixWorld).elements, n = q.n, surf = q.c.surfels.visible;
+    q.X = new Float32Array(n); q.Y = new Float32Array(n); q.w = new Float32Array(n).fill(-1);
+    for (let j = 0; j < n; j++) {
+      if (A.flag[j] === 255 || (A.edge && (A.edge[j] > ec || A.depth[j] > fc))) continue;
+      const px = A.pos[j * 3] / 65535, py = A.pos[j * 3 + 1] / 65535, pz = A.pos[j * 3 + 2] / 65535;
+      const w = M[3] * px + M[7] * py + M[11] * pz + M[15]; if (w <= cam.near) continue;
+      const X = ((M[0] * px + M[4] * py + M[8] * pz + M[12]) / w + 1) * 0.5 * W, Y = (1 - (M[1] * px + M[5] * py + M[9] * pz + M[13]) / w) * 0.5 * H;
+      if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+      q.X[j] = X; q.Y[j] = Y; q.w[j] = w; if (!front) continue;
+      const r = 0.5 * (surf || S.atten ? S.psize * 0.001 * f / w : Math.max(1, S.psize * 0.4)), rc = Math.min(8, Math.floor(r / C)), cx = Math.floor(X / C), cy = Math.floor(Y / C);
+      for (let dy = -rc; dy <= rc; dy++) { const yy = cy + dy; if (yy < 0 || yy >= GH) continue;
+        for (let dx = -rc; dx <= rc; dx++) { const xx = cx + dx; if (xx < 0 || xx >= GW || dx * dx + dy * dy > (rc + 0.5) * (rc + 0.5)) continue;
+          const at = yy * GW + xx; if (w < zb[at]) zb[at] = w; } }
+    }
+  }
+  const s = mode === "set" || !sel ? { g: S.eraseGrain, map: new Set(), live: new Set() } : sel;
+  const a = meta.box_min, b = meta.box_max, sx = (b[0] - a[0]) / 65535, sy = (b[1] - a[1]) / 65535, sz = (b[2] - a[2]) / 65535;
+  let count = 0;
+  for (const q of clouds) { const A = q.c.A, pk = q.kind === "map" ? pixKeys(q.o) : null;
+    for (let j = 0; j < q.n; j++) { const w = q.w[j]; if (w < 0) continue; const X = q.X[j], Y = q.Y[j];
+      if (inside[(Math.floor(Y) * W + Math.floor(X)) * 4 + 3] < 128) continue;
+      if (front && w > zb[Math.floor(Y / C) * GW + Math.floor(X / C)] + S.selMargin) continue;
+      const ck = cellKey(a[0] + A.pos[j * 3] * sx, a[1] + A.pos[j * 3 + 1] * sy, a[2] + A.pos[j * 3 + 2] * sz, s.g);
+      if (mode === "take") { s.live.delete(ck); if (pk) s.map.delete(pk[j]); } else { s.live.add(ck); if (pk && pk[j] >= 0) s.map.add(pk[j]); }
+      count++; } }
+  sel = s.map.size || s.live.size ? s : null; eraseVer++;
+  return count;
+}
+// the selection colour is drawn only while selecting, and never in a saved picture or a recording (st.noSel)
+function selUniforms() { for (const m of pointMats) m.uniforms.selOn.value = st.selecting && !st.noSel ? 1 : 0; }
+function selReport() {                               // the selection bar's counts and buttons
+  if (!meta || !live) return; let nl = 0, nm = 0;
+  if (sel && st.shown >= 0 && shownCloud(live)) { const f = live.A.flag, n = meta.frame[st.shown].points; for (let j = 0; j < n; j++) if (f[j] === 128) nl++; }
+  const mo = mapReady.get(st.update);
+  if (sel && mo && mo.cloud.flagVer === eraseVer && shownCloud(mo.cloud)) { const f = mo.cloud.A.flag; for (let j = 0; j < mo.n; j++) if (f[j] === 128) nm++; }
+  const num = (x) => x.toLocaleString("en-GB"), r = removals().length;
+  $("selInfo").textContent = (sel ? `${num(nm + nl)} selected` : "none selected") + ` · ${r} removal${r === 1 ? "" : "s"}`;
+  $("selInfo").title = sel ? `of the map ${num(nm)}, of the frame ${num(nl)}` : "";
+  $("selRemove").disabled = $("selClear").disabled = !sel; $("eraseUndo").disabled = $("eraseAll").disabled = !r;
+}
+function removeSelected() {
+  if (!sel || !meta) return; const to = S.eraseTo;
+  S.erase = [...S.erase, { s: meta.name, g: sel.g, to, map: to === "live" ? "" : packKeys(sel.map), live: to === "map" ? "" : packKeys(sel.live),
+    at: new Date().toISOString().slice(0, 16).replace("T", " ") }];
+  sel = null; eraseVer++; changed("erase");
+}
+function undoRemoval() {                             // the last removal of this session; false if none
+  if (!meta) return false; const j = S.erase.map((op) => op && op.s).lastIndexOf(meta.name); if (j < 0) return false;
+  S.erase = S.erase.filter((_, k) => k !== j); eraseVer++; changed("erase"); return true;
+}
+function clearSelection() { sel = null; eraseVer++; changed("sel"); }
+let restoreArmed = 0;                                // "Restore all" asks for a second click within 3 s
+$("eraseAll").onclick = () => {
+  if (!meta || !removals().length) return;
+  if (Date.now() - restoreArmed > 3000) { restoreArmed = Date.now(); $("eraseAll").textContent = "Click again to restore all";
+    setTimeout(() => { $("eraseAll").textContent = "Restore all"; }, 3000); return; }
+  restoreArmed = 0; $("eraseAll").textContent = "Restore all"; S.erase = S.erase.filter((op) => op && op.s !== meta.name); eraseVer++; changed("erase");
+};
+$("selRemove").onclick = removeSelected; $("selClear").onclick = clearSelection; $("eraseUndo").onclick = () => undoRemoval();
+let lasso = null;                                    // the outline being drawn: { pts (CSS px of the view), mode, id }
+function lassoPts() { if (!lasso) return []; if (S.selShape !== "box") return lasso.pts;
+  const p = lasso.pts[0], q = lasso.pts[lasso.pts.length - 1]; return [p, [q[0], p[1]], q, [p[0], q[1]]]; }
+function drawLasso() { $("lassoPoly").setAttribute("points", lassoPts().map((p) => p.join(",")).join(" ")); }
+function setSelecting(on) {                          // left-drag draws an outline instead of orbiting; the selection is drawn in its colour
+  st.selecting = !!on; controls.mouseButtons.LEFT = on ? -1 : THREE.MOUSE.ROTATE;
+  host.classList.toggle("selecting", !!on); $("selTool").classList.toggle("on", !!on); $("selBar").hidden = !on;
+  if (!on && lasso) { lasso = null; drawLasso(); }
+  applyStyle(); selReport();
+}
+$("selTool").onclick = () => setSelecting(!st.selecting);
+renderer.domElement.addEventListener("pointerdown", (e) => {
+  if (!st.selecting || e.button !== 0 || !meta) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  lasso = { pts: [[e.clientX - r.left, e.clientY - r.top]], mode: e.shiftKey ? "add" : e.ctrlKey || e.metaKey ? "take" : "set", id: e.pointerId };
+  renderer.domElement.setPointerCapture(e.pointerId); drawLasso();
+});
+renderer.domElement.addEventListener("pointermove", (e) => {
+  if (!lasso || e.pointerId !== lasso.id) return;
+  const r = renderer.domElement.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top], l = lasso.pts[lasso.pts.length - 1];
+  if (S.selShape === "box") lasso.pts[1] = p; else if (Math.hypot(p[0] - l[0], p[1] - l[1]) >= 2) lasso.pts.push(p);
+  drawLasso();
+});
+function endLasso(e, cancel) {
+  if (!lasso || e.pointerId !== lasso.id) return; const pts = lassoPts(), mode = lasso.mode; lasso = null; drawLasso();
+  if (cancel) return;
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  if (pts.length < 3 || (Math.max(...xs) - Math.min(...xs) < 3 && Math.max(...ys) - Math.min(...ys) < 3)) { if (mode === "set" && sel) clearSelection(); return; }   // a click: clears the selection
+  const n = selectIn(pts, mode); status(`${n.toLocaleString("en-GB")} points ${mode === "take" ? "taken out of" : "put in"} the selection`); changed("sel");
+}
+renderer.domElement.addEventListener("pointerup", (e) => endLasso(e, false));
+renderer.domElement.addEventListener("pointercancel", (e) => endLasso(e, true));
+
+// ------------------------------------------------------------------ showing a frame
+async function show(i) {
+  if (!meta) return;
+  i = clamp(Math.round(i), 0, N - 1); st.i = i; const tok = ++st.tok, session = base;
+  $("tl").value = i; label(i); st.busy = true;
+  let img, chunk, stand, pm, chunkP, imgLive; const pf = pictureFrame(i);      // pf: the frame whose pictures the phone panel shows
+  try { const u = updateAt(i), s = standIn(i);
+    [img, chunk, , stand, pm, chunkP, imgLive] = await Promise.all([loadImage(pictureUrl(pf)), liveChunk(Math.floor(i / meta.live_chunk)), u >= 0 ? mapObject(u) : null, s ? pixels(base + s.file + ver()) : null,
+      S.maskMode === "point" && S.prompt ? promptMask(pf) : null, pf !== i ? liveChunk(Math.floor(pf / meta.live_chunk)) : null, pf !== i ? loadImage(pictureUrl(i)) : null]); }
+  catch (e) { if (tok === st.tok) { st.busy = false; status(`frame ${i}: ${e.message}`, true); } return; }
+  if (tok !== st.tok || session !== base) return;    // a later frame (or another session) was asked for meanwhile
+  st.busy = false; st.shown = i;
+  st.pf = pf; st.pmask = pm ? { i: pf, data: pm } : null;
+  drawPca(pf); draw2d(img, pf); drawDepth(pf, chunkP || chunk); drawMaskPanel(pf); for (const t of [texFrame, texPca, texDepth, texMask]) t.needsUpdate = true;
+  if (imgLive) { texLive.image = imgLive; texLive.needsUpdate = true; }
+  planeMaps();
+  setLive(chunk, i, stand); pose3d(i); readouts(i); drawTicks(); runtimeCursor();
+}
+function label(i) { const f = meta.frame[i]; $("flabel").textContent = `frame ${i + 1} / ${N} · ${f.time.toFixed(2)} s of ${meta.duration_s.toFixed(1)} s`; }
+const fmt = (x, d = 0) => x == null ? "–" : x.toFixed(d);
+function readouts(i) {
+  const f = meta.frame[i], u = st.update, m = u >= 0 ? meta.map_updates[u] : null;
+  $("sFrame").textContent = i + 1; $("sFrameOf").textContent = `of ${N}`; $("sFrameSub").textContent = f.camera_frame != null ? `camera frame ${f.camera_frame}` : "";
+  $("sTime").textContent = f.time.toFixed(2); $("sFps").textContent = fmt(f.fps, 1); $("sGl").textContent = f.glimpses.length;
+  $("sGlSub").textContent = `${tokenBoxes(i).length} token boxes`;
+  $("sTok").textContent = fmt(f.tokens_ms); $("sAgg").textContent = fmt(f.aggregator_ms);
+  $("sKf").textContent = m ? m.keyframes.length : 0; $("sKfSub").textContent = m ? `last at frame ${m.frame + 1}` : "";
+  $("sMap").textContent = m ? m.points.toLocaleString("en-GB") : 0;
+  const pf = st.pf ?? i, fp = meta.frame[pf], fk = pf !== i || S.focus ? focusKf() : null;      // the phone panel's frame; fk: the keyframe in focus
+  const s = standIn(pf), kfName = (fi) => `the keyframe of frame ${fi + 1}`;
+  $("capFrame").textContent = `${fk ? `Keyframe ${fk.k + 1} · frame ${pf + 1}` : `Frame ${i + 1}`}${s ? " (stand-in picture)" : ""}, ${fp.glimpses.length} glimpse${fp.glimpses.length === 1 ? "" : "s"}, ${tokenBoxes(pf).length} token boxes`;
+  $("focusInfo").hidden = !fk; if (fk) $("focusName").textContent = `keyframe ${fk.k + 1} (frame ${pf + 1})`;
+  let note = "";
+  if (fp.blank) {
+    note = "<b>No picture for this frame in the recording</b> (a plain grey image). ";
+    if (s && S.standin === "keyframe") note += `Shown instead: the picture of ${kfName(s.best)}, from its own viewpoint, not this frame's. The frame's points take their colours from the keyframes' pictures.`;
+    else if (s) note += `Shown instead: the keyframes' pictures moved to this frame's viewpoint with the frame's own depth points (mostly ${kfName(s.used.slice().sort((p, q) => q[1] - p[1])[0][0])}; ${Math.round(100 * s.cover)}% of the pixels found). It is approximate and not the picture the phone took.`;
+    else note += "Its points are grey too. The features, the pose and the points' positions are there.";
+  }
+  const d = dec && dec.info.map.evaluated;
+  const decDepth = st.depthMode === "decoded", anyMask = S.maskMode !== "none";
+  if (dec && (decDepth || anyMask)) note += `${note ? " " : ""}<b>Decoded:</b> the ${decDepth ? "depth" : ""}${decDepth && anyMask ? " and " : ""}${anyMask ? "mask" + (frameMasks(pf).length > 1 ? "s" : "") : ""} come${decDepth && anyMask || frameMasks(pf).length > 1 ? "" : "s"} from the frame's features through a linear map fitted on this session's pictured frames and the first viewer's decoders (on held-out frames, masks agree with those decoded from DINOv3's own features at IoU ${d.mask_iou_heldout.toFixed(2)}). An illustration, not a measurement.`;
+  $("note").innerHTML = note;
+  $("capDepth").textContent = decDepth ? "Depth decoded from the features (nearer: brighter)" : "The tracker's depth of the frame (gaps: no point)";
+  $("capMask").textContent = !dec && S.maskMode === "glimpses" ? "No decoded masks for this session" : S.maskMode === "point" ? `Mask at your point (${S.prompt ? S.prompt.join(", ") : "none"}); click a picture to move it` : "Masks at the glimpse centres";
+  const num = (x) => x.toLocaleString("en-GB"), filtering = S.edgeCut > 0 || (meta.depth_scale && S.farCut < meta.depth_scale) || removals().length > 0;
+  let text = `frame ${i + 1} · ` + (filtering && st.liveKept != null ? `${num(st.liveKept)} of ` : "") + `${num(f.points)} points in the frame`;
+  if (m) text += ` · map: ` + (filtering && st.mapKept != null && st.mapKept[0] === u ? `${num(st.mapKept[1])} of ` : "") + `${num(m.points)} points from ${m.keyframes.length} keyframe${m.keyframes.length === 1 ? "" : "s"}`;
+  $("overlay3d").textContent = text;
+  if (m && filtering && mapCache.has(u)) mapCache.get(u).then((o) => {            // the map's count, once it is loaded
+    if (!o || st.update !== u) return; if (o.cloud.flagVer !== eraseVer) flagCloud(o.cloud, o.n, "map", o);
+    const key = `${u}|${S.edgeCut}|${S.farCut}|${o.cloud.flagVer}`;
+    if (!st.mapKept || st.mapKept[2] !== key) { st.mapKept = [u, kept(o.edge, o.depth, 0, o.n, o.cloud.A.flag), key]; if (st.shown === i) readouts(i); } });
+  selReport();
+}
+
+// ------------------------------------------------------------------ timeline, timings
+function drawTicks() {
+  const c = $("ticks"); if (!meta) return; const w = c.clientWidth, h = c.clientHeight, pr = window.devicePixelRatio || 1;
+  c.width = Math.round(w * pr); c.height = Math.round(h * pr); const g = c.getContext("2d"); g.scale(pr, pr);
+  const x = (f) => 8 + (w - 16) * f / Math.max(1, N - 1);                 // the slider's thumb travels about 8 px short of each end
+  g.fillStyle = "rgba(139,146,156,.5)";                                  // frames without a picture
+  let a = -1; for (let f = 0; f <= N; f++) { const b = f < N && meta.frame[f].blank; if (b && a < 0) a = f; if (!b && a >= 0) { g.fillRect(x(a), 5, x(f - 1) - x(a) + 1, 5); a = -1; } }
+  g.fillStyle = "#c9ced6"; for (const m of meta.map_updates) g.fillRect(x(m.frame) - 1, 1, 2, 10);
+}
+// ------------------------------------------------------------------ the runtime chart
+// Time a frame over the session, as an SVG that is also what is saved. One axis (ms). Each series is drawn as the median over
+// rtWin frames on each side, with a band from the 10th to the 90th percentile over the same frames; its median over the whole
+// session is written at the end of its line. Series colours: the dataviz palette's orange, blue and aqua, each with a step
+// for a light and for a dark background (checked for colour-blind separation on both); names and values are in the text
+// colours, the line beside them carries the colour.
+const SVGNS = "http://www.w3.org/2000/svg";
+const svgEl = (tag, attrs = {}, text) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+const RT_SERIES = [{ key: "tokens_ms", name: "rtNameTok", col: "rtColTok", auto: ["#eb6834", "#d95926"] },
+  { key: "aggregator_ms", name: "rtNameAgg", col: "rtColAgg", auto: ["#2a78d6", "#3987e5"] },
+  { key: "interval_ms", name: "rtNameInt", col: "rtColInt", auto: ["#1baf7a", "#199e70"], opt: "rtInterval" }];
+const RT_INK = { dark: { bg: "#0e1013", text: "#f0efec", sub: "#c3c2b7", muted: "#8b929c", grid: "#23272e", axis: "#3a404a" },
+  light: { bg: "#ffffff", text: "#0b0b0b", sub: "#52514e", muted: "#7b7a75", grid: "#e9e9e6", axis: "#c4c3bd" } };
+const RT_FONT = { sans: "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif", serif: "'TeX Gyre Termes', 'Nimbus Roman', 'Times New Roman', Times, serif" };
+const rtDark = () => S.rtTheme === "dark" || S.rtTheme === "clear-light";
+function rtAuto(k) { const s = RT_SERIES.find((x) => x.col === k); return s ? s.auto[rtDark() ? 1 : 0] : "#888888"; }
+let rt = null;                                       // the chart drawn: its size, scales and series
+function rtData() {                                  // each series shown: every frame's value, and its median and 10th..90th percentile over the window
+  const fr = meta.frame, k = Math.round(S.rtWin);
+  const vals = { tokens_ms: fr.map((f) => f.tokens_ms), aggregator_ms: fr.map((f) => f.aggregator_ms), interval_ms: fr.map((f, i) => (i ? (f.time - fr[i - 1].time) * 1000 : null)) };
+  return RT_SERIES.filter((s) => !s.opt || S[s.opt]).map((s) => {
+    const v = vals[s.key], med = [], lo = [], hi = [];
+    for (let i = 0; i < N; i++) { const w = [];
+      for (let j = Math.max(0, i - k); j <= Math.min(N - 1, i + k); j++) if (v[j] != null) w.push(v[j]);
+      w.sort((a, b) => a - b); const q = (p) => (w.length ? w[Math.round(p * (w.length - 1))] : null), b = S.rtSpread === "p80" ? 0.1 : 0.25;
+      med.push(q(0.5)); lo.push(q(b)); hi.push(q(1 - b)); }
+    const all = v.filter((x) => x != null).sort((a, b) => a - b);
+    return { key: s.key, v, med, lo, hi, median: all.length ? all[Math.floor(all.length / 2)] : null, colour: S[s.col] !== "auto" ? S[s.col] : rtAuto(s.col), label: S[s.name] || s.key };
+  });
+}
+function drawRuntime() {
+  if (!meta) return;
+  const svg = $("rtSvg"), W = clamp(Math.round(S.rtW) || 720, 200, 4000), H = clamp(Math.round(S.rtH) || 300, 120, 3000), fs = S.rtFs;
+  const dark = rtDark(), clear = S.rtTheme.startsWith("clear"), ink = RT_INK[dark ? "dark" : "light"], series = rtData(), add = (e) => svg.appendChild(e);
+  svg.textContent = ""; svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("font-family", RT_FONT[S.rtFont] || RT_FONT.sans); svg.setAttribute("font-size", fs);
+  const wrap = $("rtWrap"); wrap.style.aspectRatio = `${W} / ${H}`;
+  wrap.style.background = !clear ? ink.bg : dark ? "repeating-conic-gradient(#1a1d22 0% 25%, #121418 0% 50%) 50% / 16px 16px" : "repeating-conic-gradient(#ececec 0% 25%, #ffffff 0% 50%) 50% / 16px 16px";
+  if (!clear) add(svgEl("rect", { x: 0, y: 0, width: W, height: H, fill: ink.bg }));
+  const pad = 0.9 * fs, width = (t) => { try { const w = t.getComputedTextLength(); if (w > 0) return w; } catch (e) { /* not laid out */ } return t.textContent.length * 0.56 * parseFloat(t.getAttribute("font-size") || fs); };
+  // the head: title, note, legend
+  let top = 0.5 * fs;
+  if (S.rtTitle) { add(svgEl("text", { x: pad, y: top + 1.15 * fs, fill: ink.text, "font-size": 1.15 * fs, "font-weight": 600 }, S.rtTitle)); top += 1.65 * fs; }
+  const k = Math.round(S.rtWin), band = k > 0 && S.rtSpread !== "none", notes = [];
+  if (k > 0) notes.push(`lines: median over ${2 * k + 1} frames`); if (band) notes.push(S.rtSpread === "p80" ? "bands: 10th to 90th percentile" : "bands: middle half of the values"); if (S.rtEnd) notes.push("figures: medians over the session");
+  if (S.rtNote && notes.length) { add(svgEl("text", { x: pad, y: top + 0.9 * fs, fill: ink.muted, "font-size": 0.85 * fs }, notes.join(" · "))); top += 1.35 * fs; }
+  if (S.rtLegend) {
+    let x = pad; const y = top + 1.0 * fs;
+    const entry = (mark, name) => { add(mark(x, y - 0.32 * fs)); const t = svgEl("text", { x: x + 1.8 * fs, y, fill: ink.sub }, name); add(t); x += 1.8 * fs + width(t) + 1.4 * fs; };
+    for (const s of series) entry((x0, y0) => svgEl("line", { x1: x0, y1: y0, x2: x0 + 1.3 * fs, y2: y0, stroke: s.colour, "stroke-width": Math.max(2, S.rtLine), "stroke-linecap": "round" }), s.label);
+    if (S.rtKf && meta.map_updates.length) entry((x0, y0) => svgEl("line", { x1: x0 + 0.65 * fs, y1: y0 - 0.35 * fs, x2: x0 + 0.65 * fs, y2: y0 + 0.35 * fs, stroke: ink.muted, "stroke-width": 1.5 }), "keyframe added");
+    top += 1.6 * fs;
+  }
+  // the scales
+  const ends = series.map((s) => `${Math.round(s.median)} ms`);
+  const byTime = S.rtX === "time", xv = (i) => (byTime ? meta.frame[i].time : i + 1), x0 = byTime ? 0 : 1, x1 = Math.max(x0 + 1e-6, byTime ? meta.frame[N - 1].time : N);
+  let peak = 1; for (const s of series) for (let i = 0; i < N; i++) { const a = S.rtRaw || k === 0 ? s.v[i] : band ? s.hi[i] : s.med[i]; if (a != null && a > peak) peak = a; }
+  const stepOf = (span, most, list) => list.find((d) => span / d <= most) || list[list.length - 1];
+  const yStep = stepOf(peak, 5, [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000]), yTop = Math.ceil(peak / yStep - 1e-9) * yStep;
+  const T = top + 0.6 * fs, B = H - 2.9 * fs, L = pad + String(yTop).length * 0.6 * fs + 0.5 * fs;
+  const R = W - pad - (S.rtEnd ? Math.max(...ends.map((e) => e.length)) * 0.6 * fs + 0.9 * fs : 0.4 * fs);
+  const X = (i) => L + (R - L) * (xv(i) - x0) / (x1 - x0), Y = (v) => B - (B - T) * v / yTop, f1 = (x) => x.toFixed(1);
+  // grid and axes: hairlines, one step off the background
+  for (let v = 0; v <= yTop + 1e-9; v += yStep) {
+    add(svgEl("line", { x1: L, y1: Y(v), x2: R, y2: Y(v), stroke: v ? ink.grid : ink.axis, "stroke-width": 1 }));
+    add(svgEl("text", { x: L - 0.5 * fs, y: Y(v), fill: ink.muted, "text-anchor": "end", "dominant-baseline": "central", style: "font-variant-numeric: tabular-nums" }, String(v)));
+  }
+  const xStep = stepOf(x1 - x0, 8, byTime ? [1, 2, 5, 10, 20, 30, 60, 120, 300] : [10, 20, 50, 100, 200, 500, 1000, 2000]);
+  for (let v = byTime ? 0 : xStep; v <= x1 + 1e-9; v += xStep) { const x = L + (R - L) * (v - x0) / (x1 - x0);
+    add(svgEl("line", { x1: x, y1: B, x2: x, y2: B + 0.3 * fs, stroke: ink.axis, "stroke-width": 1 }));
+    add(svgEl("text", { x, y: B + 1.35 * fs, fill: ink.muted, "text-anchor": "middle", style: "font-variant-numeric: tabular-nums" }, String(v))); }
+  add(svgEl("text", { x: (L + R) / 2, y: B + 2.55 * fs, fill: ink.muted, "text-anchor": "middle", "font-size": 0.92 * fs }, byTime ? "Session time (s)" : "Frame"));
+  if (S.rtKf) for (const m of meta.map_updates) add(svgEl("line", { x1: X(m.frame), y1: B, x2: X(m.frame), y2: B - 0.6 * fs, stroke: ink.muted, "stroke-width": 1.5 }));
+  // the series: a band (a wash of the colour), every frame's value (faint), the median line
+  const line = (vals) => { let d = "", pen = false; for (let i = 0; i < N; i++) { if (vals[i] == null) { pen = false; continue; } d += `${pen ? "L" : "M"}${f1(X(i))},${f1(Y(Math.min(vals[i], yTop)))}`; pen = true; } return d; };
+  for (const s of series) if (band) { let d = "";
+    for (let i = 0; i < N; i++) d += `${i ? "L" : "M"}${f1(X(i))},${f1(Y(Math.min(s.hi[i], yTop)))}`; for (let i = N - 1; i >= 0; i--) d += `L${f1(X(i))},${f1(Y(s.lo[i]))}`;
+    add(svgEl("path", { d: d + "Z", fill: s.colour, "fill-opacity": 0.16, stroke: "none" })); }
+  for (const s of series) if (S.rtRaw) add(svgEl("path", { d: line(s.v), fill: "none", stroke: s.colour, "stroke-width": 0.75, "stroke-opacity": 0.4, "stroke-linejoin": "round" }));
+  for (const s of series) add(svgEl("path", { d: line(k > 0 ? s.med : s.v), fill: "none", stroke: s.colour, "stroke-width": S.rtLine, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  // each series' median over the session, at the end of its line; labels that would touch are moved apart and joined to their lines
+  if (S.rtEnd) {
+    const lab = series.map((s, j) => ({ j, at: Y(Math.min((k > 0 ? s.med : s.v)[N - 1] ?? s.median, yTop)), y: Y(Math.min(s.median, yTop)) })).sort((a, b) => a.y - b.y);
+    for (let j = 1; j < lab.length; j++) if (lab[j].y - lab[j - 1].y < 1.25 * fs) lab[j].y = lab[j - 1].y + 1.25 * fs;
+    for (let j = lab.length - 1; j >= 0; j--) { const most = (j === lab.length - 1 ? B : lab[j + 1].y - 1.25 * fs); if (lab[j].y > most) lab[j].y = most; }
+    for (const l of lab) { if (Math.abs(l.y - l.at) > 2) add(svgEl("line", { x1: R + 2, y1: l.at, x2: R + 0.5 * fs, y2: l.y, stroke: ink.muted, "stroke-width": 1 }));
+      add(svgEl("text", { x: R + 0.7 * fs, y: l.y, fill: ink.text, "font-weight": 600, "dominant-baseline": "central" }, ends[l.j])); }
+  }
+  // the frame shown, and the frame under the pointer: a hairline and a dot on each line (the second is never saved)
+  const marks = (cls) => { const g = svgEl("g", { class: cls, visibility: "hidden" }); g.appendChild(svgEl("line", { y1: T, y2: B, stroke: cls === "cursor" ? ink.sub : ink.muted, "stroke-width": 1 }));
+    for (const s of series) g.appendChild(svgEl("circle", { r: 4, fill: s.colour, stroke: clear ? "none" : ink.bg, "stroke-width": 2 })); add(g); return g; };
+  rt = { W, H, L, R, T, B, X, Y, yTop, series, smooth: k > 0, cursor: marks("cursor"), hover: marks("hover") };
+  add(svgEl("rect", { class: "hover", x: L, y: T, width: R - L, height: B - T, fill: "transparent" }));
+  runtimeCursor();
+}
+function rtPlace(g, i) {                             // put a mark group at frame i
+  g.setAttribute("visibility", "visible"); const x = rt.X(i); g.firstChild.setAttribute("x1", x); g.firstChild.setAttribute("x2", x);
+  rt.series.forEach((s, j) => { const v = (rt.smooth ? s.med : s.v)[i], c = g.children[j + 1]; c.setAttribute("cx", x); c.setAttribute("cy", rt.Y(Math.min(v ?? 0, rt.yTop))); c.setAttribute("visibility", v == null ? "hidden" : "inherit"); });
+}
+function runtimeCursor() { if (rt && meta) rtPlace(rt.cursor, clamp(st.i, 0, N - 1)); }
+function rtFrameAt(e) {                              // the frame nearest to the pointer along the bottom axis
+  const r = $("rtSvg").getBoundingClientRect(), x = (e.clientX - r.left) * rt.W / r.width; let best = 0;
+  for (let i = 1; i < N; i++) if (Math.abs(rt.X(i) - x) < Math.abs(rt.X(best) - x)) best = i;
+  return best;
+}
+$("rtSvg").addEventListener("pointermove", (e) => {
+  if (!rt || !meta) return; const i = rtFrameAt(e), tip = $("rtTip"), r = $("rtWrap").getBoundingClientRect(); rtPlace(rt.hover, i);
+  tip.textContent = ""; const t = document.createElement("div"); t.className = "t"; t.textContent = `frame ${i + 1} · ${meta.frame[i].time.toFixed(2)} s`; tip.appendChild(t);
+  for (const s of rt.series) { const row = document.createElement("div"), key = document.createElement("i"), val = document.createElement("b"), name = document.createElement("span"); row.className = "r";
+    key.style.background = s.colour; val.textContent = s.v[i] == null ? "–" : `${s.v[i].toFixed(1)} ms`; name.textContent = s.label; row.append(key, val, name); tip.appendChild(row); }
+  tip.hidden = false; const x = e.clientX - r.left; tip.style.left = x > r.width / 2 ? "" : `${x + 14}px`; tip.style.right = x > r.width / 2 ? `${r.width - x + 14}px` : "";
+});
+$("rtSvg").addEventListener("pointerleave", () => { if (rt) rt.hover.setAttribute("visibility", "hidden"); $("rtTip").hidden = true; });
+$("rtSvg").addEventListener("click", (e) => { if (rt && meta) { pause(); show(rtFrameAt(e)); } });
+function rtSvgText() {                               // the chart as an SVG file: without the pointer's mark, and without the frame shown unless asked for
+  const c = $("rtSvg").cloneNode(true); for (const e of c.querySelectorAll(S.rtCursorSave ? ".hover" : ".hover, .cursor")) e.remove();
+  c.removeAttribute("id"); c.removeAttribute("role"); c.removeAttribute("aria-label"); c.setAttribute("width", rt.W); c.setAttribute("height", rt.H);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(c) + "\n";
+}
+$("rtSaveSvg").onclick = () => { if (rt) download(`${meta.name}_runtime.svg`, new Blob([rtSvgText()], { type: "image/svg+xml" })); };
+$("rtSavePng").onclick = () => {
+  if (!rt) return; const url = URL.createObjectURL(new Blob([rtSvgText()], { type: "image/svg+xml" })), im = new Image(), k = Math.max(2, S.scale);
+  im.onload = () => { const c = document.createElement("canvas"); c.width = rt.W * k; c.height = rt.H * k; c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+    c.toBlob((b) => download(`${meta.name}_runtime.png`, b), "image/png"); };
+  im.onerror = () => status("the chart could not be drawn as a PNG", true); im.src = url;
+};
+$("rtSaveCsv").onclick = () => {                     // the table behind the chart: every frame's times
+  if (!meta) return; const key = new Set(meta.map_updates.map((m) => m.frame)), fr = meta.frame, n = (x) => (x == null ? "" : x.toFixed(2));
+  const rows = fr.map((f, i) => [i + 1, f.time.toFixed(4), n(f.tokens_ms), n(f.aggregator_ms), i ? n((f.time - fr[i - 1].time) * 1000) : "", n(f.live_ms), key.has(i) ? 1 : 0].join(","));
+  download(`${meta.name}_runtime.csv`, new Blob(["frame,time_s,tokens_ms,aggregator_ms,frame_interval_ms,live_ms,keyframe_added\n" + rows.join("\n") + "\n"], { type: "text/csv" }));
+};
+$("tl").oninput = () => { pause(); show(+$("tl").value); };
+function play() { if (!meta) return; if (st.i >= N - 1) st.i = 0; st.playing = true; st.t0 = performance.now(); st.tStart = meta.frame[st.i].time; $("play").textContent = "Pause"; $("play").classList.add("on"); }
+function pause() { st.playing = false; $("play").textContent = "Play"; $("play").classList.remove("on"); if (recorder && recorder.state === "recording") recorder.stop(); }
+$("play").onclick = () => (st.playing ? pause() : play());
+$("prev").onclick = (e) => { pause(); show(st.i - (e.shiftKey ? 10 : 1)); };
+$("next").onclick = (e) => { pause(); show(st.i + (e.shiftKey ? 10 : 1)); };
+function stepPlay() {                                // the frame whose recorded time has been reached; frames are skipped if loading is slow
+  const t = st.tStart + (performance.now() - st.t0) / 1000 * S.speed; let i = st.i;
+  while (i < N - 1 && meta.frame[i + 1].time <= t) i++;
+  if (i >= N - 1 && t > meta.frame[N - 1].time + 0.25) {
+    if (S.loop && !(recorder && recorder.state === "recording")) { st.t0 = performance.now(); st.tStart = 0; i = 0; } else { if (st.i !== N - 1) show(N - 1); pause(); return; }
+  }
+  if (i !== st.i && !st.busy) { show(i); for (let k = 1; k <= 6; k++) if (i + k < N) loadImage(pictureUrl(i + k)).catch(() => {});
+    const c = Math.floor(i / meta.live_chunk) + 1; if (c * meta.live_chunk < N) liveChunk(c).catch(() => {}); }
+}
+function tick() { requestAnimationFrame(tick); if (!meta) return; if (st.playing) stepPlay(); if (controls.enabled) controls.update(); pointScale(); renderer.render(scene, cam); }
+
+// ------------------------------------------------------------------ saving pictures, a video, a link
+function download(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+const stamp = () => `${meta.name}_frame${pad4(st.shown + 1)}`;
+$("save3d").onclick = () => { const pr = renderer.getPixelRatio(); st.noSel = true; selUniforms(); renderer.setPixelRatio(pr * S.scale); resize3d(); renderer.render(scene, cam);
+  renderer.domElement.toBlob((b) => { download(`${stamp()}_3d.png`, b); renderer.setPixelRatio(pr); resize3d(); st.noSel = false; selUniforms(); }, "image/png"); };
+$("saveFrame").onclick = () => savePicture("frame");
+const savers = { frame: [c2, () => `frame${standIn(st.shown) ? "_standin" : ""}`], features: [cp, () => "features"], depth: [cd, () => (st.depthMode === "decoded" ? "depth_decoded" : "depth_tracker")],
+  mask: [cm, () => (S.maskMode === "point" && S.prompt ? `mask_at_${S.prompt.join("_")}` : "masks_at_glimpses")] };
+function savePicture(kind) { const [c, name] = savers[kind]; c.toBlob((b) => download(`${meta.name}_frame${pad4((st.pf ?? st.shown) + 1)}_${name()}.png`, b), "image/png"); }
+$("saveFeat").onclick = () => savePicture("features");
+for (const b of document.querySelectorAll("[data-save]")) b.onclick = () => savePicture(b.dataset.save);
+let recorder = null;
+$("record").onclick = () => {
+  if (recorder && recorder.state === "recording") { pause(); return; }
+  if (!window.MediaRecorder || !renderer.domElement.captureStream) { status("this browser cannot record the canvas", true); return; }
+  const parts = [], first = st.i + 1; recorder = new MediaRecorder(renderer.domElement.captureStream(30), { videoBitsPerSecond: 12e6 });
+  recorder.ondataavailable = (e) => e.data.size && parts.push(e.data);
+  recorder.onstop = () => { st.noSel = false; selUniforms(); $("record").classList.remove("on"); $("record").textContent = "Record"; download(`${meta.name}_frames${pad4(first)}-${pad4(st.i + 1)}_3d.webm`, new Blob(parts, { type: recorder.mimeType })); };
+  st.noSel = true; selUniforms(); recorder.start(); $("record").classList.add("on"); $("record").textContent = "Stop"; play();
+};
+$("link").onclick = () => {
+  const state = { S, session: meta.name, i: st.i, cam: { p: cam.position.toArray(), t: controls.target.toArray() } };
+  history.replaceState(null, "", "#s=" + btoa(unescape(encodeURIComponent(JSON.stringify(state)))));
+  (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject()).then(() => status("link copied"), () => status("the link is in the address bar"));
+};
+$("saveDefault").onclick = async () => {
+  const open = {}; for (const d of document.querySelectorAll("details[id]")) open[d.id] = d.open;
+  const body = { S, open, session: meta && meta.name, frame: st.i, view: { p: cam.position.toArray(), t: controls.target.toArray() }, saved: new Date().toISOString().slice(0, 16).replace("T", " ") };
+  try { const r = await fetch("api/defaults", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error("the server answered " + r.status);
+    for (const [k, v] of Object.entries(S)) DEF[k] = structuredClone(v); SAVED = body; status("saved as the default"); }
+  catch (e) { status("the default could not be saved: " + e.message, true); }
+};
+$("overview").onclick = () => { if (S.follow !== "free") { S.follow = "free"; changed("follow"); } overview(); };
+
+function changed(k) {                                // a setting changed
+  if (k === "bgCol") S.bg = "custom";
+  putControls(); save();
+  if (!meta || !live) return;
+  if (k === "up") { setUp(); overview(); }
+  if (k === "eraseGrain" && sel) { sel = null; eraseVer++; }
+  if (k === "pathSmooth" || k === "pathAnchor") buildTrajectory();
+  if (k.startsWith("rt") || k === "reset") drawRuntime();
+  if (k === "res2d") for (const t of [texFrame, texPca, texDepth, texMask]) t.dispose();      // the pictures change size: their textures are made again
+  if (S.maskMode === "point" && !S.prompt) S.prompt = [Math.round(SZ / 2), Math.round(SZ / 2)];   // "at my point" before any click: the middle of the frame
+  $("pair").classList.toggle("big", !!S.big);
+  if (k === "follow" && S.follow === "free") freeFromCamera();
+  applyStyle();
+  if (st.shown >= 0 && !st.busy) show(st.shown);     // redraw the frame shown with the new settings
+}
+for (const b of document.querySelectorAll("[data-reset]")) b.onclick = () => {
+  for (const k of GROUPS[b.dataset.reset]) S[k] = structuredClone(DEF[k]);
+  for (const k of ["up", "pathAnchor", "res2d"]) if (GROUPS[b.dataset.reset].includes(k)) changed(k);
+  if (b.dataset.reset === "3d" && meta) buildCamTable();
+  changed("reset");
+};
+$("tokBackWhite").onclick = () => { S.tokBack = "#ffffff"; S.tokBackClear = false; changed("tokBack"); };
+for (const d of document.querySelectorAll("details[id]")) {            // the style panels stay open or closed as left
+  if (SAVED.open && typeof SAVED.open[d.id] === "boolean") d.open = SAVED.open[d.id];      // as saved with the defaults, unless this browser left it otherwise
+  try { const v = localStorage.getItem(LS + "_" + d.id); if (v !== null) d.open = v === "1"; } catch (e) { /* private window */ }
+  d.addEventListener("toggle", () => { try { localStorage.setItem(LS + "_" + d.id, d.open ? "1" : "0"); } catch (e) { /* private window */ } resize3d();
+    if (d.id === "runtime" && d.open) drawRuntime(); });   // text is measured when the chart is drawn, which needs it laid out
+}
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "SELECT" || (e.target.tagName === "INPUT" && e.target.type !== "range" && e.target.type !== "checkbox")) return;
+  if (e.key === " ") { e.preventDefault(); st.playing ? pause() : play(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); pause(); show(st.i - (e.shiftKey ? 10 : 1)); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); pause(); show(st.i + (e.shiftKey ? 10 : 1)); }
+  else if (e.key === "Home") { pause(); show(0); } else if (e.key === "End") { pause(); show(N - 1); }
+  else if (e.key === "c" || e.key === "C") { S.follow = S.follow === "camera" ? "free" : "camera"; changed("follow"); }
+  else if (e.key === "o" || e.key === "O") $("overview").click();
+  else if ((e.key === "s" || e.key === "S") && !e.ctrlKey && !e.metaKey && !e.altKey) setSelecting(!st.selecting);
+  else if ((e.key === "Delete" || e.key === "Backspace") && st.selecting) { e.preventDefault(); removeSelected(); }
+  else if ((e.key === "z" || e.key === "Z") && (e.ctrlKey || e.metaKey) && !e.shiftKey) { if (undoRemoval()) e.preventDefault(); }
+  else if (e.key === "Escape" && st.selecting) { if (sel) clearSelection(); else setSelecting(false); }
+  else if (e.key === "Escape" && S.focus) $("focusClear").click();
+});
+
+// ------------------------------------------------------------------ loading a session
+function facts() {
+  const s = meta.session || {}, name = (p) => (p ? String(p).split("/").slice(-2).join("/") : null), rows = [];
+  const add = (k, v) => { if (v != null && v !== "") rows.push([k, v]); };
+  add("Recording", `${meta.source} (${meta.application}), ${N} frames, ${meta.duration_s.toFixed(1)} s`);
+  add("Described as", meta.label !== meta.name ? meta.label : null);
+  add("Source", s.source); add("Glimpses a frame", s.K); add("Token code", s.phone && s.phone.code);
+  add("Canvas model", name(s.canvas)); add("Aggregator LoRA", s.lora ? `${name(s.lora)}${s.lora_step ? `, step ${s.lora_step}` : ""}` : null); add("Tracker", name(s.vggt));
+  add("Keyframes", s.keyframe_rule ? `rule "${s.keyframe_rule.rule}"; also asked for by ${s.keyframe_rule.asked}` : null);
+  add("Points", s.points ? `every ${s.points.step}th pixel, the least confident ${Math.round(100 * s.points.conf_q)}% dropped` : null);
+  add("Frames without a picture", meta.frame.some((f) => f.blank) ? `${meta.frame.filter((f) => f.blank).length} (from frame ${meta.frame.findIndex((f) => f.blank) + 1})` : null);
+  add("Stand-in pictures", meta.standin_check ? `made from the keyframes' pictures; made the same way for ${meta.standin_check.frames} frames that have a picture, they differ from it by ${meta.standin_check.mean_abs_diff.toFixed(0)} of 255 on average` : null);
+  add("Token boxes", "laid out here for each frame's glimpse centres with the avit package's rule; the recording holds the centres only and does not say which layout the phone used");
+  add("Feature map", meta.features ? `${meta.features.grid[0]} x ${meta.features.grid[1]} x ${meta.features.channels}; colours: first three principal components over the whole session (${meta.features.explained.map((x) => (100 * x).toFixed(0)).join(", ")}% of the variance)` : "none in the recording");
+  add("Decoding", dec ? `depth and masks from the features, through a linear map to DINOv3 ViT-B/16's space fitted on frames ${dec.info.map.used.fitted_on_frames.join(" to ")} and the first viewer's decoders. Checked with the map fitted without frames ${dec.info.map.evaluated.held_out_frames.join(" to ")}: there the mapped features have cosine ${dec.info.map.evaluated.cosine_heldout.toFixed(2)} with DINOv3's, and the masks agree with those decoded from DINOv3's features at IoU ${dec.info.map.evaluated.mask_iou_heldout.toFixed(2)}. Decoded depth against the tracker's (rank correlation, median over frames): ${dec.info.depth_vs_tracker_spearman.frames_the_map_was_fitted_on} on the pictured frames, ${dec.info.depth_vs_tracker_spearman.frames_without_a_picture} on the others` : null);
+  add("Scale", "the tracker's own, not metres");
+  const el = $("facts"); el.textContent = "";
+  for (const [k, v] of rows) { const a = document.createElement("div"); a.className = "k"; a.textContent = k; const b = document.createElement("div"); b.className = "v"; b.textContent = v; el.append(a, b); }
+}
+async function loadSession(name, first) {
+  pause(); status("loading " + name + "…");
+  const m = await (await fetch(`sessions/${name}/meta.json`)).json();
+  let p = null;
+  if (m.features) { const r = await fetch(`sessions/${name}/${m.features.file}${m.stamp ? `?v=${m.stamp}` : ""}`); if (r.ok) p = new Uint8Array(await r.arrayBuffer()); }
+  meta = m; base = `sessions/${name}/`; N = m.frames; SZ = m.size; G = m.features ? m.features.grid[0] : 32;
+  pca = p && p.length === N * G * G * 3 ? p : null;
+  liveCache = new Map(); imgCache = new Map(); pixCache = new Map(); maskCache = new Map(); dec = null; st.pmask = null; st.shown = -1; st.busy = false; st.tok++;
+  fetch(`sessions/${name}/decode.json`, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then(async (info) => {      // the decoded maps, if they were made
+    if (!info || base !== `sessions/${name}/`) return; const v = `?v=${info.stamp || 0}`;
+    const [dd, mm] = await Promise.all(["depth_dec.bin", "masks_gl.bin"].map((f) => fetch(`sessions/${name}/${f}${v}`).then((r) => (r.ok ? r.arrayBuffer() : null))));
+    if (base !== `sessions/${name}/`) return;
+    dec = { info, P: info.grid, G: info.max_glimpses, depth: dd && new Uint8Array(dd), masks: mm && new Uint8Array(mm) }; facts();
+    if (st.shown >= 0 && !st.busy) show(st.shown);
+  }).catch(() => {});
+  small.width = small.height = G;
+  $("farCut").max = m.depth_scale || 3; putControls();
+  $("tl").max = N - 1; $("capFeat").textContent = pca ? "Feature map sent by the phone (PCA colours)" : "No feature map in this recording";
+  document.title = `aViT live session: ${name}`;
+  st.maxGl = Math.max(0, ...m.frame.map((f) => f.glimpses.length));
+  build3d(); buildCamTable(); resize3d(); overview(); facts(); drawRuntime();
+  const start = !first ? null : linked && linked.session === name ? linked            // a link's frame and view, else those saved with the defaults
+    : SAVED.view && SAVED.session === name ? { i: SAVED.frame || 0, cam: SAVED.view } : null;
+  if (start && start.cam && S.follow === "free") { cam.position.fromArray(start.cam.p); controls.target.fromArray(start.cam.t); controls.update(); }
+  await show(start ? start.i : 0);
+  status(`${name}: ${N} frames`);
+  meta.map_updates.forEach((_, u) => mapObject(u).catch(() => {}));
+  (async () => {                                     // the rest of the points in the background, so that scrubbing does not wait
+    const session = base, total = Math.ceil(N / meta.live_chunk);
+    for (let c = 0; c < total && session === base; c++) { try { await liveChunk(c); } catch (e) { return; } if (c % 8 === 7) status(`${name}: ${N} frames · points loaded ${c + 1} / ${total}`); }
+    if (session === base) status(`${name}: ${N} frames`);
+  })();
+}
+(async () => {
+  putControls(); $("pair").classList.toggle("big", !!S.big); resize3d(); tick();
+  const list = await fetch("sessions/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []);      // no index yet (a fresh copy): no sessions
+  if (!list.length) { status("no sessions: run extract.py on a recording", true); return; }
+  const sel = $("session");
+  for (const s of list) { const o = document.createElement("option"); o.value = s.name; o.textContent = `${s.name} (${s.frames} frames, ${s.duration_s.toFixed(0)} s)`; o.title = s.label; sel.appendChild(o); }
+  const want = new URLSearchParams(location.search).get("session") || (linked && linked.session);
+  sel.value = list.some((s) => s.name === want) ? want : list[list.length - 1].name;
+  sel.onchange = () => loadSession(sel.value, false);
+  await loadSession(sel.value, true);
+})();
+window.__viewer = { st, S, DEF, show, play, pause, changed, get meta() { return meta; }, cam, controls, overview, camSel, buildCamTable, focusKf, debug: { get sel() { return sel; }, selectIn, setSelecting, removeSelected, undoRemoval, removals, get mapReady() { return mapReady; }, get live() { return live; }, get rays() { return rays; }, get kf() { return kfGroup ? kfGroup.children : []; } } };   // for tests and the console
+</script>
+</body>
+</html>

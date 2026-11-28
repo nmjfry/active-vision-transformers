@@ -1,0 +1,11 @@
+# recordings, the sessions made from them and the files for decoding do not belong in git
+# (the repository's .gitignore already leaves out *.pt)
+download/
+sessions/
+work/
+env/
+server.log
+server.pid
+defaults.json.bak_prev
+*.bak_*
+test_out/

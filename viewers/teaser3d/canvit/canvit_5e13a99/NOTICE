@@ -1,0 +1,9 @@
+CanViT, copied from https://github.com/m2b3/CanViT (MIT licence, see LICENSE), commit 5e13a99c49a7ad28720523e93770c126a5fce5ac:
+the files that the model needs, which our CanViT baselines were trained with. Here: canvit-core/canvit_core/{__init__,config,
+attention,backbone}.py and, from canvit-pytorch, canvit_pytorch/__init__.py, model/ (canvit, backbone, multihead, pretraining,
+readout, rope, standardizer, vpe, attention/*), viewpoint.py and hub/{__init__,loading}.py. The model code is unchanged, and:
+- canvit_pytorch/__init__.py and model/__init__.py are trimmed to import only these modules;
+- canvit_pytorch/hub/loading.py is a stand-in whose HubMixin is an empty class (no Hub loading or publishing);
+- the package names in the import lines are changed (canvit_core -> canvit_5e13a99.canvit_core, canvit_pytorch ->
+  canvit_5e13a99.canvit_pytorch), as the repository's make_canvit_folder.py changes them in a benchmark folder's
+  code/canvit_5e13a99/, so that the copy cannot be confused with a canvit_pytorch installed in the Python environment.

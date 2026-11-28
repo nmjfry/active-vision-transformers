@@ -1,0 +1,14 @@
+# what the viewer needs or writes that does not belong in git (the repository's .gitignore already leaves out *.pt, *.safetensors)
+models/
+assets/
+data/
+uploads/
+saved/
+states/
+marigold/
+last_run.json
+server.log
+server.pid
+*.log
+*.bak_*
+test_out/
