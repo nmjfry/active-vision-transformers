@@ -1,0 +1,4346 @@
+{
+ "aViT plain, DINOv3": {
+  "davis": [
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 60.94035743289263,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 61.28078382519902,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 49.888164601060964,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 51.28385903027857,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 52.03157959622497,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 53.62007250429424,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 53.68437877836347,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 55.266130950992306,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 57.98193994204833,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 58.227259989017625,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 54.19631496291693,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 55.55043125598895,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 47.03600320995727,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 49.72585858289163,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 48.75114102495332,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 51.318930385488365,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 48.08429058124352,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 51.23613751901333,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 52.073726799822296,
+    "gflops": 155.34300000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 54.240102414822076,
+    "gflops": 155.34300000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 61.623512334125266,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 63.44617364215417,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 50.84912985323396,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 52.42207124897784,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 52.83452206265896,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 55.15396690546278,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 55.39659893755388,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 57.767220220550215,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 59.16426199381837,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 61.10730693001939,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 60.543649229002526,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 61.63272601656129,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 46.59425240310162,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 48.92772934073868,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 51.06165295714649,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 53.67841964470833,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 54.575793979084196,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 56.834612349447625,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 57.53663570874797,
+    "gflops": 155.34300000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 59.60553560261532,
+    "gflops": 155.34300000000002
+   }
+  ],
+  "ytvos": [
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 61.21903885408352,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 61.45445286391221,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 53.29976931350256,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 54.38216651185783,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 55.32480557764664,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 56.376293587732334,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 57.10687452027956,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 57.81415994228735,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 59.47683803741542,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 59.93942419460308,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 57.5589611119604,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 58.47157129312398,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 50.11222578935646,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 51.15691486756519,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 52.54677091679909,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 54.102492972992934,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 51.80376382899021,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 54.13097254685985,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 55.18858143460889,
+    "gflops": 155.34300000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 56.530060006433914,
+    "gflops": 155.34300000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 61.67752694302145,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 62.46333283299856,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 53.36608600736807,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 54.806878166912924,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 56.01355057947674,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 57.525059340766816,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 58.56653293841042,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 59.70563731780912,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 60.357336248866105,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 61.32012381349185,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 62.308692799429245,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 62.71964475597914,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 49.56384502591216,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 50.39106103209052,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 54.85714367564538,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 56.686254893460685,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 58.60095590196822,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 59.949015744451884,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 60.6949200428138,
+    "gflops": 155.34300000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 61.636933600773105,
+    "gflops": 155.34300000000002
+   }
+  ],
+  "mose": [
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 35.459657286550126,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 36.62747481456995,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 28.761383066899175,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 29.183239561647085,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 29.967700345859917,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 30.863421433009222,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 32.273002640299936,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 33.501105766445455,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 34.13254998894954,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 35.47576894474838,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 32.37909808092469,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 33.11448274063998,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 26.363956112920423,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 26.53972631022478,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 27.608006839828985,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 28.158737569333184,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 26.35004651864412,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 29.12841868130714,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 30.05805308658819,
+    "gflops": 155.34300000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 31.53879800203433,
+    "gflops": 155.34300000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 36.80481336354862,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 37.88419377327645,
+    "gflops": 178.83100000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 28.566500079307627,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 29.542731898667355,
+    "gflops": 32.624
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 30.594967073173407,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 31.577629917767275,
+    "gflops": 39.551
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 33.53781421037817,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 34.591400827245145,
+    "gflops": 49.615
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 35.274006035890864,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 36.3946380324865,
+    "gflops": 92.68700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 36.21127836745474,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 37.45091350801329,
+    "gflops": 304.14300000000003
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 26.09765788898339,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 25.85279846383481,
+    "gflops": 24.755
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 29.706116492166675,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 30.86442013589165,
+    "gflops": 41.619
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 32.25518212969487,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 34.4521105522369,
+    "gflops": 80.94300000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 34.562781572864495,
+    "gflops": 155.34300000000002
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 36.10691800728431,
+    "gflops": 155.34300000000002
+   }
+  ],
+  "ade_square": [
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 1,
+    "value": 38.671,
+    "gflops": 17.065
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 2,
+    "value": 41.415,
+    "gflops": 34.13
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 3,
+    "value": 42.349,
+    "gflops": 51.19500000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 4,
+    "value": 43.049,
+    "gflops": 68.26
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 5,
+    "value": 43.423,
+    "gflops": 85.325
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 6,
+    "value": 43.783,
+    "gflops": 102.39000000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 7,
+    "value": 44.052,
+    "gflops": 119.45500000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 8,
+    "value": 44.255,
+    "gflops": 136.52
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 9,
+    "value": 44.457,
+    "gflops": 153.585
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 10,
+    "value": 44.658,
+    "gflops": 170.65
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 11,
+    "value": 45.123,
+    "gflops": 187.715
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 12,
+    "value": 45.131,
+    "gflops": 204.78000000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 13,
+    "value": 45.3,
+    "gflops": 221.84500000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 14,
+    "value": 45.404,
+    "gflops": 238.91000000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 15,
+    "value": 45.533,
+    "gflops": 255.97500000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 16,
+    "value": 45.595,
+    "gflops": 273.04
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 17,
+    "value": 45.611,
+    "gflops": 290.105
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 18,
+    "value": 45.714,
+    "gflops": 307.17
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 19,
+    "value": 45.818,
+    "gflops": 324.235
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 20,
+    "value": 45.942,
+    "gflops": 341.3
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 21,
+    "value": 45.97,
+    "gflops": 358.365
+   }
+  ],
+  "nyu": [
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 1,
+    "value": 0.4905,
+    "gflops": 17.065
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 2,
+    "value": 0.4722,
+    "gflops": 34.13
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 3,
+    "value": 0.4649,
+    "gflops": 51.19500000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 4,
+    "value": 0.4614,
+    "gflops": 68.26
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 5,
+    "value": 0.4581,
+    "gflops": 85.325
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 6,
+    "value": 0.4565,
+    "gflops": 102.39000000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 7,
+    "value": 0.4549,
+    "gflops": 119.45500000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 8,
+    "value": 0.4526,
+    "gflops": 136.52
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 9,
+    "value": 0.4511,
+    "gflops": 153.585
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 10,
+    "value": 0.4493,
+    "gflops": 170.65
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 11,
+    "value": 0.4484,
+    "gflops": 187.715
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 12,
+    "value": 0.4472,
+    "gflops": 204.78000000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 13,
+    "value": 0.4461,
+    "gflops": 221.84500000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 14,
+    "value": 0.4457,
+    "gflops": 238.91000000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 15,
+    "value": 0.4453,
+    "gflops": 255.97500000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 16,
+    "value": 0.4449,
+    "gflops": 273.04
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 17,
+    "value": 0.4446,
+    "gflops": 290.105
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 18,
+    "value": 0.4441,
+    "gflops": 307.17
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 19,
+    "value": 0.4437,
+    "gflops": 324.235
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 20,
+    "value": 0.4435,
+    "gflops": 341.3
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 21,
+    "value": 0.4431,
+    "gflops": 358.365
+   }
+  ]
+ },
+ "aViT, DINOv2": {
+  "davis": [
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 54.71217858771675,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 55.42687267031718,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 47.390424035888444,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 47.44641596311541,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 49.31420571500762,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 51.333950353557526,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 50.25443330595587,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 52.806778901124005,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 54.04933991689588,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 54.388364729382985,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 52.18119654808744,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 52.99197701037244,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 44.65063465971291,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 45.73019877420376,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 47.68889910578929,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 49.769734581171434,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 48.3226280839736,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 49.97443116800367,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 50.82534236098605,
+    "gflops": 209.359
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 52.09588078866832,
+    "gflops": 209.359
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 56.690859268667126,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 57.97240999244346,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 47.81797861537732,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 48.098098781838154,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 50.36137120332187,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 51.365654322039504,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 52.20363770220648,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 53.678716251548394,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 54.59468066118579,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 55.971753110065855,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 54.42973294107136,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 55.88535050041746,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 43.73809616664474,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 44.45827453740806,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 49.49475074560194,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 50.31128466590751,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 51.281911248594305,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 53.17613384631585,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 53.725185803403065,
+    "gflops": 209.359
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 55.11822657900683,
+    "gflops": 209.359
+   }
+  ],
+  "ytvos": [
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 56.07908791076164,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 56.46765948971399,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 49.64688419908279,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 50.43965340609256,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 51.7749423729921,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 52.851134651050046,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 52.940948247779616,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 53.80346409404562,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 54.74508425450544,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 55.34560430334324,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 56.38607459661262,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 56.91552470502397,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 46.76210698599954,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 47.91751057048826,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 50.9047589127853,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 52.17770797206444,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 52.950025724597864,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 54.32453730399276,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 54.341275672328784,
+    "gflops": 209.359
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 55.56141064566059,
+    "gflops": 209.359
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 56.675739650246754,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 56.88918841240267,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 50.13812471784715,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 50.859155746272535,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 52.40349647868493,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 53.23220504771376,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 54.312906223604216,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 54.84601487421327,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 55.26966568396588,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 55.816698781639715,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 56.94109087479045,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 57.36651623166994,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 46.41182736934534,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 47.21171926546257,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 51.133955972101,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 52.1079374219826,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 54.25253422129304,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 54.8412094506767,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 55.55692330273652,
+    "gflops": 209.359
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 56.07594394633737,
+    "gflops": 209.359
+   }
+  ],
+  "mose": [
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 32.25162560063389,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 32.706974368544095,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 26.803565787891753,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 26.9118896006647,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 27.82699000906736,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 28.541682940139662,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 29.217254642431065,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 30.042602583429645,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 31.31757344395993,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 31.84539709309164,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 32.627681659751474,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 33.56019536418752,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 24.532202601175236,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 24.33321522204702,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 26.86899145263647,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 28.051754971098443,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 28.755801000949624,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 29.74047783954728,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 30.623488647106786,
+    "gflops": 209.359
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 31.886288570494315,
+    "gflops": 209.359
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 32.96508118963568,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 33.72167500867252,
+    "gflops": 241.199
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 27.07761013640781,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 27.059597389186607,
+    "gflops": 41.974
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 28.336572025979088,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 28.46029185651301,
+    "gflops": 51.451
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 30.408247098179153,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 30.680221845282166,
+    "gflops": 65.20700000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 32.07352770244053,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 32.48678184186021,
+    "gflops": 123.87100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 32.59855787644023,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 33.55464258254813,
+    "gflops": 412.175
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 24.251464464599504,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 23.832173241025004,
+    "gflops": 31.198999999999998
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 27.208944020655743,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 27.750145073244617,
+    "gflops": 54.278999999999996
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 29.97559908002903,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 30.817208022051858,
+    "gflops": 107.95100000000001
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 31.373508586050033,
+    "gflops": 209.359
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 32.62233597710358,
+    "gflops": 209.359
+   }
+  ],
+  "ade_square": [
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 1,
+    "value": 37.848,
+    "gflops": 17.044
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 2,
+    "value": 41.094,
+    "gflops": 34.088
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 3,
+    "value": 42.394,
+    "gflops": 51.132000000000005
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 4,
+    "value": 43.049,
+    "gflops": 68.176
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 5,
+    "value": 43.439,
+    "gflops": 85.22
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 6,
+    "value": 43.923,
+    "gflops": 102.26400000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 7,
+    "value": 44.246,
+    "gflops": 119.308
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 8,
+    "value": 44.446,
+    "gflops": 136.352
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 9,
+    "value": 44.603,
+    "gflops": 153.39600000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 10,
+    "value": 44.705,
+    "gflops": 170.44
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 11,
+    "value": 44.843,
+    "gflops": 187.484
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 12,
+    "value": 44.89,
+    "gflops": 204.52800000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 13,
+    "value": 45.007,
+    "gflops": 221.572
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 14,
+    "value": 45.114,
+    "gflops": 238.616
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 15,
+    "value": 45.19,
+    "gflops": 255.66
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 16,
+    "value": 45.264,
+    "gflops": 272.704
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 17,
+    "value": 45.324,
+    "gflops": 289.748
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 18,
+    "value": 45.403,
+    "gflops": 306.79200000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 19,
+    "value": 45.496,
+    "gflops": 323.836
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 20,
+    "value": 45.567,
+    "gflops": 340.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 21,
+    "value": 45.621,
+    "gflops": 357.92400000000004
+   }
+  ],
+  "nyu": [
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 1,
+    "value": 0.4948,
+    "gflops": 17.044
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 2,
+    "value": 0.4784,
+    "gflops": 34.088
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 3,
+    "value": 0.4719,
+    "gflops": 51.132000000000005
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 4,
+    "value": 0.469,
+    "gflops": 68.176
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 5,
+    "value": 0.4658,
+    "gflops": 85.22
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 6,
+    "value": 0.4641,
+    "gflops": 102.26400000000001
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 7,
+    "value": 0.4623,
+    "gflops": 119.308
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 8,
+    "value": 0.4617,
+    "gflops": 136.352
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 9,
+    "value": 0.4606,
+    "gflops": 153.39600000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 10,
+    "value": 0.4592,
+    "gflops": 170.44
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 11,
+    "value": 0.4586,
+    "gflops": 187.484
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 12,
+    "value": 0.4578,
+    "gflops": 204.52800000000002
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 13,
+    "value": 0.4575,
+    "gflops": 221.572
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 14,
+    "value": 0.4572,
+    "gflops": 238.616
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 15,
+    "value": 0.4568,
+    "gflops": 255.66
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 16,
+    "value": 0.4568,
+    "gflops": 272.704
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 17,
+    "value": 0.4564,
+    "gflops": 289.748
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 18,
+    "value": 0.4561,
+    "gflops": 306.79200000000003
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 19,
+    "value": 0.456,
+    "gflops": 323.836
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 20,
+    "value": 0.4561,
+    "gflops": 340.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 21,
+    "value": 0.456,
+    "gflops": 357.92400000000004
+   }
+  ]
+ },
+ "aViT plain, PE-Spatial": {
+  "davis": [
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 61.64809326301565,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 61.585552721826424,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 53.0810245126453,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 53.44722938749288,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 55.47945885964689,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 56.053441245409374,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 57.93364530156923,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 58.04116306094788,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 60.17529406906338,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 60.20932644441562,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 57.07898700953393,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 58.57154953732437,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 50.41617122914628,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 50.92358569489895,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 52.707395217501144,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 54.15678746958328,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 52.46204149079044,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 53.74712897305597,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 55.85642922076795,
+    "gflops": 153.791
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 56.90018609381767,
+    "gflops": 153.791
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 61.65603632370646,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 62.47786188856253,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 53.56280106285043,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 53.45668920196272,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 56.23966475617509,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 56.83426043852511,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 58.49161915620519,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 59.0235978734198,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 60.034691823455816,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 60.02541755025017,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 61.29354963015737,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 62.18995301883487,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 50.4010379826917,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 49.85610280769544,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 55.896399641879114,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 56.28089094988388,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 58.691832633797475,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 59.89453313575571,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 60.91604377854519,
+    "gflops": 153.791
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 61.79238171298905,
+    "gflops": 153.791
+   }
+  ],
+  "ytvos": [
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 59.033191375647206,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 59.081758456212086,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 53.48572415028718,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 53.436254849918015,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 55.408924882675464,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 55.67376418280727,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 57.084128696335775,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 57.11561219319992,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 58.018590721515906,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 58.24031476645057,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 57.59654105122378,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 57.941315680604234,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 50.99172066290134,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 50.977389059166576,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 54.279537767315176,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 54.43867031705849,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 54.78737653303807,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 54.953401009434025,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 56.63107632914905,
+    "gflops": 153.791
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 56.89058557695254,
+    "gflops": 153.791
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 58.524395275346144,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 58.58140949712342,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 53.89719105267716,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 53.44129258211706,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 55.61089644990805,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 55.523416689824174,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 57.328605245382164,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 57.47951580676222,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 58.115923284206225,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 58.21488688401707,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 60.05174364460787,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 60.19768071907438,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 50.38210998099574,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 50.23838672052177,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 55.82410535475975,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 55.73563280431888,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 58.46186289827361,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 58.46894844854161,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 59.39877495880731,
+    "gflops": 153.791
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 59.64161407236087,
+    "gflops": 153.791
+   }
+  ],
+  "mose": [
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 34.307654565547395,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 34.308145387995054,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 28.953875260205212,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 27.666971996972748,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 30.630400788534203,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 29.754352990239468,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 32.35121453584795,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 32.11435488708933,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 33.059151623955835,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 33.63795384025808,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 32.778181818780666,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 32.81519177922723,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 27.314120610647635,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 26.525895228425856,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 29.11806322335098,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 28.360993816500795,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 29.599107384032393,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 29.81560411180584,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 31.640536982144212,
+    "gflops": 153.791
+   },
+   {
+    "checkpoint": "base",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 31.71354505892902,
+    "gflops": 153.791
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 16,
+    "value": 33.29388904119313,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 16,
+    "value": 33.33296864114829,
+    "gflops": 175.887
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 1,
+    "value": 29.209833814932537,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 1,
+    "value": 28.055003926174052,
+    "gflops": 31.91
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 2,
+    "value": 30.419228639656733,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 2,
+    "value": 29.523648351581365,
+    "gflops": 38.827
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 4,
+    "value": 31.60202816273033,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 4,
+    "value": 31.391553307984793,
+    "gflops": 48.879
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "keep",
+    "K": 8,
+    "value": 32.90981280807157,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO-T64",
+    "state": "reset",
+    "K": 8,
+    "value": 32.73179267010471,
+    "gflops": 91.215
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 16,
+    "value": 34.427083785811135,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 16,
+    "value": 35.06258857767773,
+    "gflops": 301.039
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 1,
+    "value": 26.620903794540723,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 1,
+    "value": 25.35695493396085,
+    "gflops": 24.051
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 2,
+    "value": 30.39926844240931,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 2,
+    "value": 30.422154669250432,
+    "gflops": 40.893
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 4,
+    "value": 32.35550121437881,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 4,
+    "value": 32.47859146213737,
+    "gflops": 80.167
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "keep",
+    "K": 8,
+    "value": 33.79240152106952,
+    "gflops": 153.791
+   },
+   {
+    "checkpoint": "fine-tuned",
+    "policy": "BOX-MFO",
+    "state": "reset",
+    "K": 8,
+    "value": 34.34234713601333,
+    "gflops": 153.791
+   }
+  ],
+  "ade_square": [
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 1,
+    "value": 33.964,
+    "gflops": 16.363
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 2,
+    "value": 36.289,
+    "gflops": 32.726
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 3,
+    "value": 37.316,
+    "gflops": 49.089
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 4,
+    "value": 38.126,
+    "gflops": 65.452
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 5,
+    "value": 38.544,
+    "gflops": 81.815
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 6,
+    "value": 39.091,
+    "gflops": 98.178
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 7,
+    "value": 39.285,
+    "gflops": 114.541
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 8,
+    "value": 39.411,
+    "gflops": 130.904
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 9,
+    "value": 39.52,
+    "gflops": 147.267
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 10,
+    "value": 39.647,
+    "gflops": 163.63
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 11,
+    "value": 39.858,
+    "gflops": 179.993
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 12,
+    "value": 39.928,
+    "gflops": 196.356
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 13,
+    "value": 40.089,
+    "gflops": 212.719
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 14,
+    "value": 40.176,
+    "gflops": 229.082
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 15,
+    "value": 40.233,
+    "gflops": 245.445
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 16,
+    "value": 40.268,
+    "gflops": 261.808
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 17,
+    "value": 40.248,
+    "gflops": 278.171
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 18,
+    "value": 40.317,
+    "gflops": 294.534
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 19,
+    "value": 40.334,
+    "gflops": 310.897
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 20,
+    "value": 40.397,
+    "gflops": 327.26
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 21,
+    "value": 40.396,
+    "gflops": 343.623
+   }
+  ],
+  "nyu": [
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 1,
+    "value": 0.5451,
+    "gflops": 16.363
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 2,
+    "value": 0.5246,
+    "gflops": 32.726
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 3,
+    "value": 0.5156,
+    "gflops": 49.089
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 4,
+    "value": 0.5111,
+    "gflops": 65.452
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 5,
+    "value": 0.5091,
+    "gflops": 81.815
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 6,
+    "value": 0.508,
+    "gflops": 98.178
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 7,
+    "value": 0.5069,
+    "gflops": 114.541
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 8,
+    "value": 0.5059,
+    "gflops": 130.904
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 9,
+    "value": 0.5049,
+    "gflops": 147.267
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 10,
+    "value": 0.505,
+    "gflops": 163.63
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 11,
+    "value": 0.504,
+    "gflops": 179.993
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 12,
+    "value": 0.5037,
+    "gflops": 196.356
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 13,
+    "value": 0.5033,
+    "gflops": 212.719
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 14,
+    "value": 0.5034,
+    "gflops": 229.082
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 15,
+    "value": 0.5031,
+    "gflops": 245.445
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 16,
+    "value": 0.5028,
+    "gflops": 261.808
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 17,
+    "value": 0.5027,
+    "gflops": 278.171
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 18,
+    "value": 0.5028,
+    "gflops": 294.534
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 19,
+    "value": 0.5028,
+    "gflops": 310.897
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 20,
+    "value": 0.5028,
+    "gflops": 327.26
+   },
+   {
+    "checkpoint": "base",
+    "policy": "U-IID",
+    "K": 21,
+    "value": 0.5028,
+    "gflops": 343.623
+   }
+  ]
+ },
+ "CanViT-B": {
+  "davis": [
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 16,
+    "value": 20.901799895301806,
+    "gflops": 253.968
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 16,
+    "value": 58.29298213447253,
+    "gflops": 253.968
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 2,
+    "value": 20.741879017831263,
+    "gflops": 32.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 2,
+    "value": 52.23835226097479,
+    "gflops": 32.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 4,
+    "value": 21.08039928846263,
+    "gflops": 64.464
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 4,
+    "value": 54.99285224624607,
+    "gflops": 64.464
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 8,
+    "value": 21.028141598508178,
+    "gflops": 127.632
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 8,
+    "value": 57.40873526485084,
+    "gflops": 127.632
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 1,
+    "value": 20.520311154032512,
+    "gflops": 17.088
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 1,
+    "value": 49.18599421698271,
+    "gflops": 17.088
+   }
+  ],
+  "ytvos": [
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 16,
+    "value": 26.171612759664814,
+    "gflops": 253.968
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 16,
+    "value": 61.246205629711156,
+    "gflops": 253.968
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 1,
+    "value": 25.774514903579,
+    "gflops": 17.088
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 1,
+    "value": 53.58360266260259,
+    "gflops": 17.088
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 2,
+    "value": 26.133790557148203,
+    "gflops": 32.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 2,
+    "value": 55.00707730076506,
+    "gflops": 32.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 4,
+    "value": 26.33218007430738,
+    "gflops": 64.464
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 4,
+    "value": 57.89530136397718,
+    "gflops": 64.464
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 8,
+    "value": 26.39127849223602,
+    "gflops": 127.632
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 8,
+    "value": 60.09288963973452,
+    "gflops": 127.632
+   }
+  ],
+  "mose": [
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 16,
+    "value": 12.56337707185284,
+    "gflops": 253.968
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 16,
+    "value": 34.408599458461744,
+    "gflops": 253.968
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 1,
+    "value": 12.233092690881623,
+    "gflops": 17.088
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 1,
+    "value": 26.923884268743905,
+    "gflops": 17.088
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 2,
+    "value": 12.377638837222326,
+    "gflops": 32.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 2,
+    "value": 28.651104674544158,
+    "gflops": 32.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 4,
+    "value": 12.661842791399632,
+    "gflops": 64.464
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 4,
+    "value": 31.233169405453673,
+    "gflops": 64.464
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "keep",
+    "K": 8,
+    "value": 12.737141568614817,
+    "gflops": 127.632
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "state": "reset",
+    "K": 8,
+    "value": 33.16866034914699,
+    "gflops": 127.632
+   }
+  ],
+  "ade_square": [
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 1,
+    "value": 39.947,
+    "gflops": 17.088
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 2,
+    "value": 42.218,
+    "gflops": 32.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 3,
+    "value": 43.442,
+    "gflops": 48.672
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 4,
+    "value": 44.272,
+    "gflops": 64.464
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 5,
+    "value": 44.812,
+    "gflops": 80.256
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 6,
+    "value": 45.081,
+    "gflops": 96.048
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 7,
+    "value": 45.314,
+    "gflops": 111.84
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 8,
+    "value": 45.428,
+    "gflops": 127.632
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 9,
+    "value": 45.513,
+    "gflops": 143.42399999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 10,
+    "value": 45.476,
+    "gflops": 159.21599999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 11,
+    "value": 45.495,
+    "gflops": 175.00799999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 12,
+    "value": 45.535,
+    "gflops": 190.79999999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 13,
+    "value": 45.543,
+    "gflops": 206.59199999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 14,
+    "value": 45.59,
+    "gflops": 222.384
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 15,
+    "value": 45.618,
+    "gflops": 238.176
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 16,
+    "value": 45.617,
+    "gflops": 253.968
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 17,
+    "value": 45.606,
+    "gflops": 269.76
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 18,
+    "value": 45.598,
+    "gflops": 285.55199999999996
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 19,
+    "value": 45.547,
+    "gflops": 301.344
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 20,
+    "value": 45.531,
+    "gflops": 317.13599999999997
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 21,
+    "value": 45.492,
+    "gflops": 332.928
+   }
+  ],
+  "nyu": [
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 1,
+    "value": 0.4989,
+    "gflops": 17.088
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 2,
+    "value": 0.4892,
+    "gflops": 32.88
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 3,
+    "value": 0.4839,
+    "gflops": 48.672
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 4,
+    "value": 0.4816,
+    "gflops": 64.464
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 5,
+    "value": 0.4827,
+    "gflops": 80.256
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 6,
+    "value": 0.4836,
+    "gflops": 96.048
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 7,
+    "value": 0.4854,
+    "gflops": 111.84
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 8,
+    "value": 0.4866,
+    "gflops": 127.632
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 9,
+    "value": 0.4876,
+    "gflops": 143.42399999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 10,
+    "value": 0.4883,
+    "gflops": 159.21599999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 11,
+    "value": 0.4892,
+    "gflops": 175.00799999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 12,
+    "value": 0.4896,
+    "gflops": 190.79999999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 13,
+    "value": 0.4901,
+    "gflops": 206.59199999999998
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 14,
+    "value": 0.4907,
+    "gflops": 222.384
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 15,
+    "value": 0.4914,
+    "gflops": 238.176
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 16,
+    "value": 0.4921,
+    "gflops": 253.968
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 17,
+    "value": 0.4929,
+    "gflops": 269.76
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 18,
+    "value": 0.4935,
+    "gflops": 285.55199999999996
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 19,
+    "value": 0.4946,
+    "gflops": 301.344
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 20,
+    "value": 0.4954,
+    "gflops": 317.13599999999997
+   },
+   {
+    "checkpoint": "base",
+    "policy": "EG-C2F",
+    "K": 21,
+    "value": 0.4963,
+    "gflops": 332.928
+   }
+  ]
+ }
+}

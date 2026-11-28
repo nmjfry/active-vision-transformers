@@ -1,0 +1,120 @@
+{
+ "teacher_of": {
+  "aViT plain, DINOv3": "dinov3_vitb16",
+  "aViT, DINOv2": "dinov2_vitb14_reg",
+  "aViT plain, PE-Spatial": "pe_spatial_b16",
+  "CanViT-B": "dinov3_vitb16"
+ },
+ "tasks": {
+  "davis": {
+   "metric": "J&F",
+   "higher_better": true,
+   "video": true,
+   "teachers": {
+    "dinov3_vitb16": {
+     "value": 66.76198514320649,
+     "gflops": 215.04,
+     "label": "DINOv3-B, centre square 512\u00b2"
+    },
+    "pe_spatial_b16": {
+     "value": 62.37301470671612,
+     "gflops": 214.05,
+     "label": "PE-Spatial-B, centre square 512\u00b2"
+    },
+    "dinov2_vitb14_reg": {
+     "value": 58.99787562513977,
+     "gflops": 214.75,
+     "label": "DINOv2-B, centre square 512\u00b2"
+    }
+   }
+  },
+  "ytvos": {
+   "metric": "J&F",
+   "higher_better": true,
+   "video": true,
+   "teachers": {
+    "dinov3_vitb16": {
+     "value": 65.84127204674103,
+     "gflops": 215.04,
+     "label": "DINOv3-B, centre square 512\u00b2"
+    },
+    "pe_spatial_b16": {
+     "value": 59.62073620406475,
+     "gflops": 214.05,
+     "label": "PE-Spatial-B, centre square 512\u00b2"
+    },
+    "dinov2_vitb14_reg": {
+     "value": 57.33044050877284,
+     "gflops": 214.75,
+     "label": "DINOv2-B, centre square 512\u00b2"
+    }
+   }
+  },
+  "mose": {
+   "metric": "J&F",
+   "higher_better": true,
+   "video": true,
+   "teachers": {
+    "dinov3_vitb16": {
+     "value": 40.711836330089646,
+     "gflops": 215.04,
+     "label": "DINOv3-B, centre square 512\u00b2"
+    },
+    "pe_spatial_b16": {
+     "value": 33.02900727172231,
+     "gflops": 214.05,
+     "label": "PE-Spatial-B, centre square 512\u00b2"
+    },
+    "dinov2_vitb14_reg": {
+     "value": 32.99894523874043,
+     "gflops": 214.75,
+     "label": "DINOv2-B, centre square 512\u00b2"
+    }
+   }
+  },
+  "ade_square": {
+   "metric": "mIoU",
+   "higher_better": true,
+   "video": false,
+   "teachers": {
+    "dinov3_vitb16": {
+     "value": 48.635,
+     "gflops": 215.04,
+     "label": "DINOv3-B, 512 px, centre square"
+    },
+    "pe_spatial_b16": {
+     "value": 42.699,
+     "gflops": 214.05,
+     "label": "PE-Spatial-B, 512 px, centre square (this system)"
+    },
+    "dinov2_vitb14_reg": {
+     "value": 46.848,
+     "gflops": 214.75,
+     "label": "DINOv2-B, 512 px, centre square (this system)"
+    }
+   }
+  },
+  "nyu": {
+   "metric": "RMSE",
+   "higher_better": false,
+   "video": false,
+   "teachers": {
+    "dinov3_vitb16": {
+     "value": 0.4003,
+     "gflops": 215.04,
+     "label": "DINOv3-B, centre square (this system)"
+    },
+    "pe_spatial_b16": {
+     "value": 0.4432,
+     "gflops": 214.05,
+     "label": "PE-Spatial-B, centre square (this system)"
+    },
+    "dinov2_vitb14_reg": {
+     "value": 0.4155,
+     "gflops": 214.75,
+     "label": "DINOv2-B, centre square (this system)"
+    }
+   }
+  }
+ }
+}
