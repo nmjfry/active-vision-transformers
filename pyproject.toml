@@ -15,12 +15,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-data = ["opencv-python"]      # prepare_sav.py
+data = ["opencv-python-headless"]      # prepare_sav.py
 
 [project.urls]
 Repository = "https://github.com/nmjfry/active-vision-transformers"
 
-# The package is avit; the trainer and the other scripts are run from the repository (README). benchmark/ has its
-# own pyproject.toml.
+# The package is avit. The trainer and the other scripts are run from the repository (README). uv.lock pins the versions
+# the code was tested with (uv sync). benchmark/ has its own pyproject.toml and lock.
 [tool.setuptools]
 packages = ["avit"]
