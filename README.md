@@ -45,6 +45,17 @@ train with random fixations, so the model works with any of these.
 This repository contains the `avit` package, the training script and the benchmark we use to score trained models
 (`benchmark/`).
 
+**The `paper` branch** also contains the other material from the paper:
+
+| | |
+|---|---|
+| `figures/` | the 16 figures in the paper, and the code for seven of them |
+| `experiments/` | evaluation code for two NYUv2 experiments from the paper (several fixations in one glimpse, and a single glimpse at the centre of an object) |
+| `baselines/` | code to train the CanViT-B baseline and prepare it for the benchmark |
+| `viewers/` | the two web viewers we made for the paper's teaser |
+
+Each folder has its own README.
+
 ## Install
 
     git clone https://github.com/nmjfry/active-vision-transformers

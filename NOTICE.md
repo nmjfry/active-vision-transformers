@@ -64,6 +64,22 @@ The STT code is not used. We checked that the pattern gives the same tokens as t
 We train the models on frames from the SA-V training videos (Meta, released with SAM 2 under CC BY 4.0). The frames are not
 included in this repository. Use `prepare_sav.py` to extract them from the downloaded tars.
 
+## The paper's material (branch `paper`)
+
+- `baselines/canvit_5e13a99/` contains the CanViT model code from https://github.com/m2b3/CanViT at commit 5e13a99, under the
+  MIT licence above (see its `LICENSE`). Its `NOTICE` lists the files. `viewers/teaser3d/canvit/` contains the same code, as
+  used by the viewer.
+- `figures/code/common/fonts/` contains TeX Gyre Termes (B. Jackowski and J. M. Nowacki, for the TeX users groups), the font
+  used in the graphs, under the GUST Font License included with it. `figures/code/rodin_teaser_small/fonts/` contains IBM
+  Plex Sans under the SIL Open Font License included with it.
+- In `figures/code/common/cmaps/`, `thermal.txt` is the thermal colour map from cmocean (MIT, `LICENSE_cmocean.txt`).
+  `lipari.txt`, `batlow.txt` and `navia.txt` are from Fabio Crameri's Scientific colour maps (MIT, `LICENSE.txt`). The other
+  files contain colours only.
+- The figures show third-party images: frames from DAVIS 2017 (J. Pont-Tuset et al., CC BY-NC 4.0) in the video comparison,
+  and images from NYU Depth v2 (N. Silberman et al.) in the multi-fovea comparison.
+- `viewers/` has its own notices. See `viewers/teaser3d/NOTICE.md` and the licence next to three.js in
+  `viewers/teaser_live/vendor/three/`.
+
 ## The benchmark
 
 See `benchmark/NOTICE.md` for the third-party material that the benchmark uses.
