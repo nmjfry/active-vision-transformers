@@ -130,7 +130,7 @@ from avit.backbones import REGISTRY as BACKBONES
 from avit.backbones import check_same as check_backbone
 from avit.canvas import FeatCanvas, cfg_from_args, check_args, enc_rope_of
 from avit.encoder import Encoder, Glimpser, TokenSetGlimpser
-from avit.fovea import FRAMES, STRIDES, Fovea, frame_of, zoom_in_out_sides
+from avit.fovea import FRAMES, STRIDES, Fovea, frame_of, on_device, zoom_in_out_sides
 from avit.teacher import Standardiser, Teacher
 from fit_stats import fit as fit_stats
 
@@ -268,7 +268,7 @@ def damage(m, C, d):
     B, R = C.shape[0], m.npre
     if not bool(d["on"].any()):                          # decided on the CPU copy: no read from the device
         return C
-    put = lambda v: v.pin_memory().to(dev, non_blocking=True)  # noqa: E731     (a copy from pageable memory waits for the device)
+    put = lambda v: on_device(v, dev)  # noqa: E731     (through pinned memory: a copy from pageable memory waits for the device)
     on, kind = put(d["on"]), put(d["kind"])
     S = m.start(B).to(C.dtype)
     rms = C.float().pow(2).mean((1, 2), keepdim=True).sqrt()

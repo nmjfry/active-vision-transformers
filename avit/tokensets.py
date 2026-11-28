@@ -68,7 +68,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .fovea import GRIDS, HALF, STRIDES, foveation_pattern
+from .fovea import GRIDS, HALF, STRIDES, foveation_pattern, on_device
 
 CASES = ("single", "separate", "dropped", "tile64", "tile128", "budget", "random")
 PROBS = (0.30, 0.15, 0.15, 0.10, 0.10, 0.05, 0.15)          # per glimpse, the case (Sampler)
@@ -642,7 +642,7 @@ def tokens(scenes, layouts):
         box[b, n:, :3] = L.boxes[:1, :3]                                             # padding repeats the first box
         box[b, :, 3] = level_of(box[b, :, 2])
         per[b] = (n, L.Sr, L.fr[0][0], L.fr[0][1])
-    up = torch.from_numpy(np.concatenate([box.reshape(-1), per.reshape(-1)])).pin_memory().to(dev, non_blocking=True)
+    up = on_device(torch.from_numpy(np.concatenate([box.reshape(-1), per.reshape(-1)])), dev)
     bt, pr = up[:B * M * 4].view(B, M, 4), up[B * M * 4:].view(B, 4)
     x0, y0, s, level = bt.unbind(-1)
     valid = torch.arange(M, device=dev)[None] < pr[:, :1]
@@ -654,7 +654,7 @@ def tokens(scenes, layouts):
     for Sr in sorted(set(srs)):                                                      # one zoom a glimpse: one group
         sel = [b for b in range(B) if srs[b] == Sr]
         whole = len(sel) == B
-        ix = None if whole else torch.tensor(sel).pin_memory().to(dev, non_blocking=True)
+        ix = None if whole else on_device(torch.tensor(sel), dev)
         img = scenes if whole else scenes.index_select(0, ix)
         if Sr != S:
             mode = dict(mode="area") if Sr < S else dict(mode="bicubic", align_corners=False)
