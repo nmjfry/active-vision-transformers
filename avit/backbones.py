@@ -1,59 +1,72 @@
-"""The backbones: the vision foundation models aViT can be built on (README, "Other backbones").
+"""The supported backbones: the pretrained ViTs that aViT can start from (README, "Other backbones").
 
-In aViT one model does two jobs. As the encoder, each foveated box becomes one patch token and the model's own layers,
-started from its weights, run on the glimpse's tokens. As the teacher, the same model, frozen, runs on the whole scene, and its
-patch features (one per 16 px patch) are the target. One switch, --backbone NAME (train_canvas.py, evaluate.py, fit_stats.py,
-export.py, make_bench_folder.py; avit.load(..., backbone=NAME)), sets both from one entry of REGISTRY below. The default,
-dinov3_vitb16, is DINOv3 ViT-B/16. A run records its backbone in its arguments ("backbone"; a run without one is
-dinov3_vitb16), and a checkpoint asked to run with another backbone is refused.
+A backbone is used twice. As the encoder, its layers start from the pretrained weights and are fine-tuned on the tokens of a
+glimpse, one token per box. As the teacher, the same model is frozen and run on the whole scene, and its patch features are
+the target. Use --backbone NAME to set both from one entry of REGISTRY. train_canvas.py, evaluate.py, fit_stats.py, export.py
+and make_bench_folder.py take this option, and so does avit.load(..., backbone=NAME). The default is dinov3_vitb16. A run
+saves its backbone in its arguments, and a checkpoint cannot be used with a different backbone.
 
-Each entry (Backbone) says:
-  name, label        the name for --backbone, and the model's name in text
-  family             the code that builds it: "dinov3" (avit/dinov3.py) or "pe", "siglip2", "radio", "dinov2",
-                     "ibot" (avit/vit.py)
-  repo, weights      the Hugging Face repository and the file in the weights folder that holds the weights (the folder is
-                     given to the trainer with --weights, also spelt --dinov3); url: where the file is, when it is not on
-                     Hugging Face
-  licence, gated     the licence of the weights, and whether Hugging Face asks the user to accept it before downloading
+    python -c "from avit import backbones; backbones.main()"      # list the backbones
+
+The weights. Use --weights to give the folder with the released weights of the backbone (--dinov3 is the same option). The
+folder must contain:
+    dinov3_*              config.json and model.safetensors
+    pe_spatial_b16        PE-Spatial-B16-512.pt
+    siglip2_b16           model.safetensors
+    cradio_v3_b           model.safetensors
+    dinov2_vitb14_reg     dinov2_vitb14_reg4_pretrain.pth
+    ibot_vitb16           checkpoint_teacher.pth
+    ibot_vitb16_in22k     checkpoint_student.pth
+    vggt_omega_enc        vggt_omega_1b_512.pt (--weights can also be that file, or an extract of it, see vggt_omega.py)
+The repo field of an entry says where the file is published. The url field is used when the file is not on Hugging Face.
+
+The fields of an entry (Backbone):
+  name, label         the name for --backbone, and the name of the model in text
+  family              the code that builds the model: "dinov3" (dinov3.py), or "pe", "siglip2", "radio", "dinov2", "ibot"
+                      (vit.py)
+  repo, weights, url  the Hugging Face repository, the name of the weights file, and the address of the file when it is not
+                      on Hugging Face
+  licence, gated      the licence of the weights, and whether you have to accept it on Hugging Face before the download
   width, depth, heads, mlp, act
-                     feature width D (the target's width), layers, attention heads, the MLP's hidden width and activation
-  prefix             tokens before the patch tokens (CLS, registers, summary tokens); prefix_kind says which
-  mean, std          the image normalisation, on RGB in [0, 1]
-  rope, rope_theta   the model's own rotary position encoding: "dinov3" (coordinates in [-1, 1] over the image, each head's
-                     dimensions paired by halves), "pe" (coordinates in patches, dimensions paired as neighbours), or ""
-  table, table_resize, table_cls
-                     the learned absolute position table: its side in patches (0: none), how the model resizes it to an
-                     image's grid ("bilinear", "bicubic", "bicubic_antialias", "bilinear_corners": align_corners=True, or
-                     "bicubic_offset": bicubic by the scale factor (side + 0.1) / table side, as DINO and iBOT resize it),
-                     and whether its first row belongs to the CLS token
-  ln_pre, final_norm a LayerNorm after the embedding, and one after the last layer
+                      the feature width D (also the width of the target), the number of layers and of attention heads, and
+                      the hidden width and activation of the MLP
+  prefix, prefix_kind the number of tokens before the patch tokens (CLS, registers, summary tokens), and what they are
+  mean, std           the pixel normalisation, for RGB values in [0, 1]
+  rope, rope_theta    the rotary position encoding of the model, and its base. "dinov3": coordinates in [-1, 1] over the
+                      image, with the dimensions of each head paired by halves. "pe": coordinates in patches, with
+                      neighbouring dimensions paired. "": none.
+  table               the side of the learned absolute position table, in patches (0: none)
+  table_resize        how the model resizes the table to the grid of an image: "bilinear", "bicubic", "bicubic_antialias",
+                      "bilinear_corners" (align_corners=True) or "bicubic_offset" (bicubic by the scale factor
+                      (side + 0.1) / table side, as in DINO and iBOT)
+  table_cls           whether the first row of the table belongs to the CLS token
+  ln_pre, final_norm  whether the model has a LayerNorm after the embedding, and one after the last layer
   layerscale, patch_bias, eps
-                     per-channel scales on each branch, a bias in the patch embedding, the LayerNorms' epsilon
-  target             which output of the model is the target
-  package            what the official implementation needs, for the check of the teacher against it (DOWNLOADS.md)
-  config             DINOv3 only: the Hugging Face config the weights folder's config.json must match
-  patch              px a patch at the model's input: 16, or 14 (DINOv2). A 14 px model sees everything at 14 px for 16: the
-                     teacher the scene at 14 px a cell (448 px for the 32 x 32 cells of the 512 px crop) and the encoder each
-                     16 px box resized to 14 px, both by area averaging (teacher.py, encoder.py), so the cells, the target's
-                     grid and the position field are those of the 16 px models
-The canvas follows the backbone: the cells are D wide with the LayerNorm-only read-out (train_canvas.py's defaults); the
-read and the write keep 8 heads (D / 8 wide, divisible by 4 for the axial RoPE: 48, 96, 128, 160 for D = 384, 768, 1024,
-1280), and the core's token block is D wide with the backbone's own head count (head width 64 for every entry here).
+                      per-channel scales on each branch, a bias in the patch embedding, and the epsilon of the LayerNorms
+  target              text: which output of the model is the target
+  package             text: what the official implementation needs, for checking the teacher against it
+  config              "dinov3" family only: the model configuration, which config.json in the weights folder must match
+  patch               the patch size in px at the input of the model: 16, or 14 for DINOv2
 
-Position routes (encoder.py, "Other backbones"): a glimpse's tokens get their places from a square field of FIELD = 1280 px (the
-glimpse's whole field) centred on the fixation, which the backbone sees as its whole image at 16 px a patch (80 x 80 patches).
-For DINOv3 the positions are then in units of 640 px. RoPE backbones give each box's centre the
-coordinate the model gives that point of such an image; backbones with a learned table add the table, resized to 80 x 80 by
-the model's own method, sampled (bilinearly) at the box's centre. In the paper's model the box's size is not given to the
-encoder: boxes of different sizes lie at different distances from the fixation, and the encoder infers the size from that. As
-an option the size reaches the model through the size rotation on every third pair of each head (RoPE backbones,
---enc-rope-size --enc-rope-size-pairs every3) or through the learned size term added before the first layer (--size-term
---size-in-encoder; for the backbones with a table only). With the field set to the
-scene and the fixation at the scene's centre, the encoder's coordinates are the teacher's (the route check).
+A model with 14 px patches gets 14 px for every 16 px. The teacher is run on the scene at 14 px per canvas cell (448 px for
+the 32 x 32 cells of a 512 px scene), and the encoder gets each 16 px box resized to 14 px, both by area averaging
+(teacher.py, encoder.py). The canvas cells, the target grid and the position field are then the same as for a 16 px model.
 
-    python -c "from avit import backbones; backbones.main()"                        # the list
-    python -c "from avit.backbones import backbone_options; print(backbone_options('NAME'))"   # train_canvas.py's
-                                                                                  # options for NAME (slurm/train.sbatch)
+The canvas follows the backbone. Its cells are D wide, with the LayerNorm read-out that train_canvas.py uses by default. The
+read and the write always have 8 heads of width D / 8, which must be divisible by 4 for the axial RoPE. The token block is D
+wide and has as many heads as the backbone.
+
+Positions (encoder.py). The tokens of a glimpse are placed in a square field of FIELD = 1280 px, centred on the fixation. This
+is the whole field of a glimpse. The backbone treats the field as a whole image at 16 px per patch (80 x 80 patches). With a
+RoPE backbone, the centre of each box gets the coordinate that the model gives to that point of such an image. For DINOv3 the
+positions are then in units of 640 px. A backbone with a learned table resizes the table to 80 x 80 with its own method, and
+the table is sampled bilinearly at the centre of each box. If the field is set to the scene and the fixation is at the centre
+of the scene, the encoder coordinates are the same as the teacher's. Use this to check a new backbone.
+
+By default the encoder is not told the size of a box. Boxes of different sizes are at different distances from the fixation,
+and the encoder infers the size from that. Two options give the size to the encoder (size_route). For a RoPE backbone, use
+--enc-rope-size --enc-rope-size-pairs every3, which adds a size rotation on every third pair of each head. For a backbone
+without RoPE, use --size-term --size-in-encoder, which adds a learned size term before the first layer.
 """
 from __future__ import annotations
 
@@ -67,7 +80,7 @@ DEFAULT = "dinov3_vitb16"
 VGGT_OMEGA = "vggt_omega_enc"
 IMAGENET = ((0.485, 0.456, 0.406), (0.229, 0.224, 0.225))
 HALF = ((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
-CLIP = ((0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711))   # OpenAI CLIP's, as timm's constants
+CLIP = ((0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711))   # the OpenAI CLIP values, as in timm
 
 
 @dataclass(frozen=True)
@@ -126,9 +139,8 @@ def _dinov3(name, label, width, depth, heads, mlp, gated, size_mb):
 
 
 def _ibot(name, label, path, which, size_mb):
-    """iBOT ViT-B/16 (bytedance/ibot): a DINO-style ViT, CLS only, a 14 x 14 table (224 px) with the CLS's row, resized for
-    another grid by DINO's scale factor (side + 0.1) / 14; no layer scales, a final LayerNorm, eps 1e-6. path: the file in the
-    release (the weights folder holds it under its own name); which: the released model it is."""
+    """Make an entry for iBOT ViT-B/16 (bytedance/ibot), a ViT in the style of DINO. path: the path of the file in the
+    release. The weights folder must contain it under the same name. which: text saying which released model it is."""
     return Backbone(
         name=name, label=label, family="ibot", repo="bytedance/ibot (GitHub; not on Hugging Face)",
         weights=path.split("/")[-1], licence="Apache 2.0", gated=False, width=768, depth=12, heads=12, mlp=3072,
@@ -201,7 +213,7 @@ REGISTRY = {b.name: b for b in [
 
 
 def get(name=None):
-    """The entry of a backbone name (None: the default)."""
+    """Return the entry for a backbone name. None gives the default."""
     name = name or DEFAULT
     if name not in REGISTRY:
         raise SystemExit(f"backbone {name!r}: not one of {', '.join(REGISTRY)}")
@@ -209,15 +221,16 @@ def get(name=None):
 
 
 def of_args(args):
-    """A run's backbone from its arguments; older checkpoints have none and are DINOv3 ViT-B/16."""
+    """Return the entry for the backbone of a run, from its arguments. A run with no backbone saved is DINOv3 ViT-B/16."""
     return get((args or {}).get("backbone") or DEFAULT)
 
 
 def check_same(asked, args, what):
-    """Refuse to run a checkpoint (args: its arguments) with another backbone than its own. asked: a name, or None."""
+    """Refuse to run a checkpoint with a backbone other than its own, and return its entry. asked: the name asked for, or
+    None. args: the arguments saved in the checkpoint. what: the name of the checkpoint in the error message."""
     own = of_args(args).name
     if asked:
-        get(asked)                                       # an unknown name is refused as such
+        get(asked)                                       # an unknown name is refused first
     if asked and asked != own:
         raise SystemExit(f"{what} was trained with the backbone {own}; it cannot run with {asked} (its encoder, canvas width "
                          f"and statistics are {own}'s). Leave --backbone out, or give {own}.")
@@ -225,8 +238,8 @@ def check_same(asked, args, what):
 
 
 def check_stats(st, bb, what):
-    """Refuse statistics fitted for another backbone or of another width. Older files have no "backbone" and are DINOv3
-    ViT-B/16's."""
+    """Refuse statistics that were fitted for another backbone or have a different width. A file with no backbone saved is
+    treated as DINOv3 ViT-B/16."""
     have = st.get("backbone") or DEFAULT
     if have != bb.name:
         raise SystemExit(f"{what}: statistics of the backbone {have}, the run's is {bb.name}: fit them with "
@@ -236,7 +249,7 @@ def check_stats(st, bb, what):
 
 
 def check_dinov3_config(bb, c, folder):
-    """Refuse a DINOv3 weights folder whose config.json is another model than the entry's."""
+    """Refuse a DINOv3 weights folder if its config.json describes a different model from the entry."""
     keys = ("hidden_size", "intermediate_size", "num_attention_heads", "num_hidden_layers", "num_register_tokens",
             "patch_size", "use_gated_mlp")
     bad = {k: (c.get(k), bb.config.get(k)) for k in keys if c.get(k) != bb.config.get(k)}
@@ -246,9 +259,9 @@ def check_dinov3_config(bb, c, folder):
 
 
 def load_dinov3(bb, folder):
-    """A backbone of DINOv3's architecture from its weights, frozen and in eval mode: DINOv3's folder (config.json and
-    model.safetensors), or for VGGT-Omega's encoder its checkpoint or an extract of it (vggt_omega.py), given as the file or
-    as the folder that holds vggt_omega_1b_512.pt."""
+    """Load a backbone with the DINOv3 architecture, frozen and in eval mode. For DINOv3, folder must contain config.json and
+    model.safetensors. For the VGGT-Omega encoder, folder is the checkpoint, an extract of it (vggt_omega.py), or the folder
+    that contains vggt_omega_1b_512.pt."""
     if bb.name == VGGT_OMEGA:
         path = Path(folder)
         return vggt_omega.load(path if path.is_file() else path / bb.weights)
@@ -257,15 +270,15 @@ def load_dinov3(bb, folder):
 
 
 def size_route(bb):
-    """The options that give a glimpse's box sizes to the encoder (off by default: module docstring): the size rotation for
-    RoPE backbones, else the learned size term before the first layer."""
+    """Return the training options that give the box sizes of a glimpse to the encoder (off by default, see the module
+    docstring). A RoPE backbone uses the size rotation. Any other backbone uses the learned size term before the first layer."""
     return "--enc-rope-size --enc-rope-size-pairs every3" if bb.rope else "--no-enc-rope-size --size-term --size-in-encoder"
 
 
 def backbone_options(name):
-    """train_canvas.py's options for backbone NAME. The canvas follows the backbone's width by default (cells D wide, the
-    LayerNorm-only read-out), and the encoder is given each box's place from the fixation and no size of its own, whatever the
-    backbone, so the backbone's name is all there is to give (size_route: the options that add the size)."""
+    """Return the train_canvas.py options for a backbone. By default the canvas follows the backbone width, and the encoder
+    gets the position of each box but not its size, for every backbone. The name is therefore the only option. Use size_route
+    for the options that add the size."""
     return f"--backbone {get(name).name}"
 
 

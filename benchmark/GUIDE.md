@@ -1,6 +1,6 @@
 # A first look at the benchmark system
 
-This system scores active-vision models — models that see a scene through a sequence of looks — on seven tasks, and shows them beside published baselines in a table and a frame-by-frame viewer. It is not a server: each command runs and stops. Heavy work goes to the cluster (and, for SSv2, a second cluster) as batch jobs; only result files come back.
+This system scores active-vision models, which see a scene through a sequence of looks, on seven tasks, and shows them beside published baselines in a table and a frame-by-frame viewer. It is not a server: each command runs and stops. Heavy work goes to the cluster (and, for SSv2, a second cluster) as batch jobs; only result files come back.
 
 For operators, the full reference is `README.md`; for people submitting a model, `SUBMISSION.md`; a new deployment first sets `BENCH_ROOT` and the settings in `PATHS.md` (no machine's paths are in the code; `__SET_ME__` marks where one goes).
 

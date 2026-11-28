@@ -1,22 +1,26 @@
-"""Validation on held-out SA-V scenes and clips (the numbers in the README).
+"""Compute the held-out losses, for validation in the trainer and for evaluate.py.
 
-Still scenes: the first V held-out frames (centre crops), 8 glimpses each at fixed random places (generator seed 4242); the
-loss (mean squared error against the standardised DINOv3 features, over all cells and channels) after glimpses 1, 2, 4 and 8,
-and after 8 glimpses by the finest foveation level that has covered each cell (0 finest .. 4; 5: never covered).
-Clips: the first 12 held-out videos, 8 consecutive frames at 6 fps from a random start (seed 2200), one glimpse per frame at a
-fixed random place (seed 2201); the loss with the canvas carried from frame to frame, and with a fresh canvas each frame
-(the same glimpse on the start canvas). In the native frames (fovea.py, "Frames") the scenes and clips are those frames'
-(load_scene and load_clip with the frame), and the places are drawn over the frame's scene.
+The loss is the mean squared error against the standardised teacher features, over all cells and channels. The scenes and
+clips are made in the frame of the run (data.load_scene, data.load_clip). The glimpse places are drawn over the scene with
+fixed seeds, so every validation uses the same places.
+
+Still scenes (still_set, validate). The first V held-out frames, as centre crops, with 8 glimpses each at random places. The
+loss is reported after glimpses 1, 2, 4 and 8. After 8 glimpses it is also reported by the finest foveation level that has
+covered each cell: 0 is the finest, 4 the coarsest, and 5 means never covered.
+
+Clips (clip_set, validate_clips). The first 12 held-out videos, 8 consecutive frames each at 6 fps from a random start, with
+one glimpse per frame at a random place. The loss is reported with the canvas kept from frame to frame. It is also reported
+with a fresh canvas at every frame, which takes the same glimpse from the start canvas.
 
 Token sets (avit/tokensets.py):
-  token_set_losses  the loss after glimpses 1 and n_looks of token sets from the start canvas: for each configuration (case,
-                    fixations, zoom factor f) every glimpse of every scene has its own fixations (a generator seeded with seed,
-                    the same for every configuration) and layout (a numpy generator seeded with seed + the configuration's
-                    index). Validation with --tile: tokensets.VAL_TILE, 2 glimpses; evaluate.py --tiling: tokensets.TEST_CONFIGS,
-                    4 glimpses
-  level_set_losses  level sets at zoom 1: each scene has 4 places (seed); bands [(lo, hi)]: one glimpse of band [lo, hi] at place 0
-                    from the start canvas; seqs {name: [(level set, place)] x 4}: 4 glimpses. Validation with --tile-levels:
-                    tokensets.VAL_LEVEL_BANDS and VAL_LEVEL_SEQS; evaluate.py --levels: LEVEL_BANDS and LEVEL_SEQS
+    token_set_losses   The loss after glimpses 1 and n_looks of token sets, from the start canvas. A configuration is (case,
+                       fixations, zoom factor f). Every glimpse of every scene has its own fixations and its own layout. The
+                       fixations are the same for every configuration. Validation in the trainer with --tile uses
+                       tokensets.VAL_TILE with 2 glimpses. evaluate.py --tiling uses tokensets.TEST_CONFIGS with 4.
+    level_set_losses   Level sets at zoom 1. Each scene has 4 places. bands [(lo, hi)]: one glimpse of the band [lo, hi] at
+                       place 0, from the start canvas. seqs {name: [(level set, place)] x 4}: sequences of 4 glimpses.
+                       Validation in the trainer with --tile-levels uses tokensets.VAL_LEVEL_BANDS and VAL_LEVEL_SEQS.
+                       evaluate.py --levels uses LEVEL_BANDS and LEVEL_SEQS.
 """
 from __future__ import annotations
 
@@ -33,7 +37,7 @@ def mse(pred, tgt):
 
 
 def still_set(sav, teacher, std, n, frame=None):
-    """The validation scenes, their standardised targets and their fixed glimpse places."""
+    """Return the validation scenes, their standardised targets and their fixed glimpse places."""
     frame = frame or FRAMES["1280"]
     gv = torch.Generator().manual_seed(4242)
     vids = sav.val[:n]
@@ -52,9 +56,9 @@ def clip_set(sav, teacher, std, n=12, T=8, step=1, frame=None):
 
 @torch.no_grad()
 def add_cls_targets(val, clips, teacher, std_c, frame, boxes=True):
-    """The CLS read-out's targets (canvas.ClsReadout, train_canvas.py --cls-out) of the validation scenes and clips: the
-    teacher's CLS of each scene and of each clip frame, standardised with std_c; with boxes, one fixed 192 px square a scene
-    (on the cell grid, generator seed 4243) and the teacher's CLS of its crop."""
+    """Add the targets of the CLS read-out (canvas.ClsReadout, train_canvas.py --cls-out) to the validation scenes and
+    clips. The target is the teacher's CLS of each scene and of each clip frame, standardised with std_c. With boxes, each
+    scene also gets one fixed 192 px square on the cell grid, with the teacher's CLS of its crop as the target."""
     val["tc"], val["cls_std"] = std_c(teacher(val["scenes"], with_cls=True)[1]), std_c
     if boxes:
         x0 = torch.randint(0, (frame.scene - 192) // 16 + 1, (val["scenes"].shape[0], 2), generator=torch.Generator().manual_seed(4243)) * 16
@@ -66,7 +70,7 @@ def add_cls_targets(val, clips, teacher, std_c, frame, boxes=True):
 
 @torch.no_grad()
 def validate(m, glimpser, val, passes):
-    """Loss by glimpse count and by the finest level seen, on the still scenes."""
+    """Return the loss on the still scenes, by glimpse count and by the finest level that has covered each cell."""
     was_training = m.training
     m.eval()
     V = val["scenes"].shape[0]
@@ -79,7 +83,7 @@ def validate(m, glimpser, val, passes):
         B = sc.shape[0]
         with torch.autocast("cuda", dtype=torch.bfloat16):
             C = m.start(B)
-            mem = None                                             # the CLS read-out's memory (Cfg.cls_acc; else it stays None)
+            mem = None                                             # memory of the CLS read-out (stays None without Cfg.cls_acc)
             best = torch.full((B, m.c.grid * m.c.grid), 5, device="cuda")
             for k in range(8):
                 feats, g = glimpser(sc, fx[:, k], t)
@@ -110,16 +114,17 @@ def validate(m, glimpser, val, passes):
 
 @torch.no_grad()
 def validate_clips(m, glimpser, d, passes):
-    """The loss on the held-out clips: frame 1, and the mean over frames 2 .. T carried and fresh."""
+    """Return the loss on the held-out clips: at frame 1, and the mean over frames 2 to T with the canvas kept and with a
+    fresh canvas."""
     was_training = m.training
     m.eval()
     fr, tg, fx = d["frames"].cuda(), d["t"].cuda().float(), d["fix"]
     B, T = fr.shape[:2]
     out = {"carry": [], "fresh": [], "cls_carry": [], "cls_fresh": []}
-    tc = d["tc"].cuda().float() if "tc" in d else None                 # the CLS read-out's targets (add_cls_targets)
+    tc = d["tc"].cuda().float() if "tc" in d else None                 # targets of the CLS read-out (add_cls_targets)
     with torch.autocast("cuda", dtype=torch.bfloat16):
         C = m.start(B)
-        mem = None                                                     # the CLS read-out's memory, carried as the canvas is
+        mem = None                                                     # memory of the CLS read-out, kept like the canvas
         for t in range(T):
             feats, g = glimpser(fr[:, t], fx[:, t].cuda(), tg[:, t])
             C, _ = m.glimpse(C, feats, g, passes)
@@ -159,9 +164,16 @@ def log(step, r):
 
 @torch.no_grad()
 def token_set_losses(m, tg, scenes, target, passes, configs, n_looks=4, seed=4300, bs=16):
-    """The loss after glimpses 1 and n_looks of token sets (module docstring). m the canvas model, tg an
-    encoder.TokenSetGlimpser, scenes a list of (3, S, S) uint8, target(i0, sc) the standardised targets of scenes i0.. (sc on
-    the device). -> {name: {g1, g<n_looks>, tokens (mean), reads (mean reads per pixel)}}."""
+    """Return the loss after glimpses 1 and n_looks of token sets (module docstring).
+
+    m         The canvas model.
+    tg        An encoder.TokenSetGlimpser.
+    scenes    A list of (3, S, S) uint8.
+    target    target(i0, sc) returns the standardised targets of the scenes from index i0. sc holds those scenes on the
+              device.
+    configs   A list of (case, fixations, zoom factor f).
+
+    Returns {name: {g1, g<n_looks>, tokens, reads}}. tokens is the mean token count and reads the mean reads per pixel."""
     was = m.training
     m.eval()
     res = {}
@@ -191,8 +203,8 @@ def token_set_losses(m, tg, scenes, target, passes, configs, n_looks=4, seed=430
 
 @torch.no_grad()
 def level_set_losses(m, tg, scenes, target, passes, bands, seqs, seed=4400, bs=16):
-    """Level sets at zoom 1 (module docstring). -> {b<lo><hi>: {g1, tokens}, seq_<name>: {g1 .. g4, tokens (the mean count of
-    each glimpse)}}."""
+    """Return the loss of level sets at zoom 1 (module docstring): {b<lo><hi>: {g1, tokens}} for the bands and {seq_<name>:
+    {g1 .. g4, tokens}} for the sequences. tokens is the mean token count, one number per glimpse for a sequence."""
     was = m.training
     m.eval()
     S = scenes[0].shape[-1]
@@ -221,7 +233,7 @@ def level_set_losses(m, tg, scenes, target, passes, bands, seqs, seed=4400, bs=1
 
 
 def log_token_sets(step, r):
-    """The validation lines of the token sets."""
+    """Print the validation lines for the token sets."""
     if "token_sets" in r:
         print(f"[val {step}] token sets, loss after glimpses 1 and 2 (mean tokens): " + "  ".join(
             f"{k} {v['g1']:.4f} {v['g2']:.4f} ({v['tokens']:.0f})" for k, v in r["token_sets"].items()), flush=True)

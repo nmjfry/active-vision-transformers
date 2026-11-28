@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
-"""The held-out numbers of a checkpoint (avit.validate): the loss after 1, 2, 4 and 8 glimpses on held-out SA-V
-scenes, by the finest foveation level seen, and on 12 held-out SA-V clips with the canvas carried and fresh.
+"""Evaluate a checkpoint on held-out SA-V scenes and clips (avit/validate.py).
 
-Takes a training checkpoint or an export, in the frame the run was trained in (its own
-scenes, clips and targets); also the first model's checkpoints, with oracle tokens (DINOv3's own pooled features) or with its
-encoder. A run of another backbone (avit/backbones.py) is scored against that backbone's own teacher: --weights is
-then its weights folder (--dinov3 is the same option), and --backbone, when given, must be the run's.
+This prints the feature loss after 1, 2, 4 and 8 glimpses on held-out scenes, and the same loss split by the finest foveation
+level seen. It also prints the loss on 12 held-out clips, with the canvas kept between frames and with a fresh canvas for each
+frame.
 
-    python evaluate.py --ckpt runs/avit512_s0/best.pt --stats runs/stats_crop512.pt --data $SAV --weights $DV3 --json out.json
+Pass a training checkpoint or an exported file. The model is evaluated in the frame it was trained in, with its own backbone
+as the teacher. --weights is the weights folder of that backbone (same as --dinov3), and --backbone, if given, must match the
+run. A checkpoint without an encoder is evaluated with oracle tokens, the teacher features pooled over each box.
 
-Token sets (avit/tokensets.py; README, "Several fixations in one glimpse"), on the held-out scenes from the
-65th on (--tile-scenes of them, 256 by default):
-  --tiling   tokensets.TEST_CONFIGS: one fixation's pattern at zoom factor 0.5, 1 and 2, and each other case with 2 and 4
-             fixations at 0.5, 1 and 2 (39 sets); 4 glimpses from the start canvas, each with its own fixations and layout; the
-             loss after glimpses 1 and 4, the mean token count and the reads per pixel
-  --levels   every band [lo, hi] for one glimpse from the start canvas, and the sequences of 4 glimpses of tokensets.LEVEL_SEQS, at
-             zoom 1; the loss and the token count
-Not for the oracle tokens, STT's learned positions or the ramp (their positions are tied to the pattern's boxes).
+    python evaluate.py --ckpt runs/avit512_s0/best.pt --stats runs/stats_dinov3_vitb16_crop512.pt --data $SAV --weights $DV3 \
+        --json out.json
 
-    python evaluate.py --ckpt $BEST --stats $STATS --data $SAV --dinov3 $DV3 --tiling --levels --no-clips --json out.json
+Two options evaluate token sets, which are glimpses other than the default pattern at one fixation (avit/tokensets.py; README,
+"Running a model"). They use the held-out scenes from the 65th on (--tile-scenes of them, 256 by default).
+  --tiling   the configurations in tokensets.TEST_CONFIGS: the default pattern at one fixation at zoom factors 0.5, 1 and 2,
+             and each other case with 2 and 4 fixations at the same factors. Each one takes 4 glimpses from the start
+             canvas, and every glimpse has its own fixations and layout. It prints the loss after glimpses 1 and 4, the mean
+             token count and the reads per pixel.
+  --levels   level sets at zoom 1: every band [lo, hi] as one glimpse from the start canvas, and the sequences of 4 glimpses
+             in tokensets.LEVEL_SEQS. It prints the loss and the token count.
+Neither option works with oracle tokens, STT's learned positions or the ramp, because they are tied to the pattern boxes.
+
+    python evaluate.py --ckpt $BEST --stats $STATS --data $SAV --weights $DV3 --tiling --levels --no-clips --json out.json
 """
 from __future__ import annotations
 
@@ -39,31 +43,31 @@ from avit.teacher import Standardiser, Teacher
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--ckpt", required=True)
-    ap.add_argument("--data", required=True)
-    ap.add_argument("--weights", "--dinov3", dest="dinov3", required=True, help="the run's backbone's weights folder (DINOv3 "
-                    "ViT-B/16's by default), for the targets")
-    ap.add_argument("--backbone", default=None, help="the backbone the checkpoint must have (default: its own)")
-    ap.add_argument("--stats", default="", help="the stats.pt of the run (an export carries its own)")
-    ap.add_argument("--scenes", type=int, default=64)
-    ap.add_argument("--no-clips", action="store_true")
-    ap.add_argument("--tiling", action="store_true", help="the token sets (module docstring)")
-    ap.add_argument("--levels", action="store_true", help="the level sets (module docstring)")
-    ap.add_argument("--tile-scenes", type=int, default=256, help="--tiling and --levels: this many held-out scenes from the 65th on")
-    ap.add_argument("--json", default="")
+    ap.add_argument("--ckpt", required=True, help="training checkpoint, or a file written by export.py")
+    ap.add_argument("--data", required=True, help="prepared data folder, as for train_canvas.py")
+    ap.add_argument("--weights", "--dinov3", dest="dinov3", required=True, help="folder with the pretrained weights of the "
+                    "backbone (DINOv3 ViT-B/16 by default), used for the targets")
+    ap.add_argument("--backbone", default=None, help="backbone that the checkpoint must have (default: its own)")
+    ap.add_argument("--stats", default="", help="statistics file of the run (an exported file has its own)")
+    ap.add_argument("--scenes", type=int, default=64, help="number of held-out scenes (default: 64)")
+    ap.add_argument("--no-clips", action="store_true", help="skip the held-out clips")
+    ap.add_argument("--tiling", action="store_true", help="also evaluate the token sets (see the module docstring)")
+    ap.add_argument("--levels", action="store_true", help="also evaluate the level sets (see the module docstring)")
+    ap.add_argument("--tile-scenes", type=int, default=256, help="number of held-out scenes for --tiling and --levels, from the 65th on")
+    ap.add_argument("--json", default="", help="also write the results to this JSON file")
     a = ap.parse_args()
     dev = "cuda"
     ck = torch.load(a.ckpt, map_location="cpu", weights_only=False)
     args = ck.get("args") or {}
     check_args(args, a.ckpt)
     bb = check_same(a.backbone, args, a.ckpt)
-    m = FeatCanvas(cfg_from_args(args, ck["model"])).to(dev).eval()   # the weights: a run without position-only terms
+    m = FeatCanvas(cfg_from_args(args, ck["model"])).to(dev).eval()   # the weights say whether the run has position-only terms
     m.load_state_dict(ck["model"])
     passes = passes_of(ck)
     oracle = "encoder" not in ck
     frame = frame_of(args)
     enc = None if oracle else Encoder(dev, ckpt=ck, fill=fill_of(args), head=not args.get("tok768"), **enc_rope_of(args)).eval()
-    if enc is not None and args.get("enc_rope_size_ramp"):            # the ramp at the checkpoint's step
+    if enc is not None and args.get("enc_rope_size_ramp"):            # the ramp as it was at the step of the checkpoint
         enc.backbone.set_rope_ramp(ramp_of(args, ck.get("step")))
     glimpser = Glimpser(Fovea(dev, fill=fill_of(args), frame=frame), enc, model=m)
     sav = D.SAV(a.data)

@@ -1,15 +1,17 @@
-"""DINOv3 ViT-B/16 in plain PyTorch (no transformers package). The same code builds DINOv3 ViT-S/16, ViT-L/16 and ViT-H+/16
-from their configs (avit/backbones.py).
+"""DINOv3 in plain PyTorch, without the transformers package. The same code builds ViT-S/16, ViT-B/16, ViT-L/16 and ViT-H+/16
+from their configurations (avit/backbones.py).
 
-It follows Hugging Face transformers' DINOv3ViTModel (4.57) module by module and loads its model.safetensors and
-config.json strictly, so the two give the same features (checked against transformers). DINOv3's weights are under Meta's
-DINOv3 License: read them from a folder downloaded by someone who has accepted it (facebook/dinov3-vitb16-pretrain-lvd1689m
-on Hugging Face). Used twice: as the frozen teacher on the whole scene, and (avit.encoder) as the start of the
-foveated encoder.
+The model follows DINOv3ViTModel from Hugging Face transformers (4.57) module by module. It loads the config.json and
+model.safetensors of that model strictly, so both give the same features. It is used twice: frozen, as the teacher on the
+whole scene, and as the starting point of the foveated encoder (encoder.py).
 
-    net = load(folder)                  # folder with config.json and model.safetensors
+The DINOv3 weights are under Meta's DINOv3 License. Accept it on Hugging Face and download the repository of the model, for
+example facebook/dinov3-vitb16-pretrain-lvd1689m.
+
+    net = load(folder)                  # a folder with config.json and model.safetensors
     out = net(pixels)                   # pixels (B, 3, H, W), ImageNet-normalised, H and W multiples of 16
-    out["patch"] (B, H/16 * W/16, 768), out["cls"] (B, 768): after the final LayerNorm
+    out["patch"]                        # (B, H/16 * W/16, D) after the final LayerNorm; D is 768 for ViT-B/16
+    out["cls"]                          # (B, D) after the final LayerNorm
 """
 from __future__ import annotations
 
@@ -23,8 +25,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-# config.json of facebook/dinov3-vitb16-pretrain-lvd1689m (the fields this code reads), so that a trained encoder can be
-# built without the original folder
+# The fields this code reads from the config.json of facebook/dinov3-vitb16-pretrain-lvd1689m. With them a trained encoder
+# can be built without the weights folder.
 VITB16 = {"hidden_size": 768, "intermediate_size": 3072, "num_attention_heads": 12, "num_hidden_layers": 12,
           "num_register_tokens": 4, "patch_size": 16, "num_channels": 3, "rope_theta": 100.0, "layer_norm_eps": 1e-5,
           "hidden_act": "gelu", "use_gated_mlp": False, "mlp_bias": True, "query_bias": True, "key_bias": False,
@@ -32,7 +34,7 @@ VITB16 = {"hidden_size": 768, "intermediate_size": 3072, "num_attention_heads": 
 
 
 def read_safetensors(path):
-    """The safetensors format read directly (8-byte header length, JSON header, raw little-endian tensors)."""
+    """Read a safetensors file directly: an 8-byte header length, a JSON header, then raw little-endian tensors."""
     dt = {"F32": np.float32, "F16": np.float16, "I64": np.int64, "BOOL": np.bool_}
     with open(path, "rb") as f:
         n = struct.unpack("<Q", f.read(8))[0]
@@ -66,11 +68,13 @@ class Embeddings(nn.Module):
 
 
 def rope(c, h, w, device):
-    """cos, sin (h * w, head_dim): patch centres in [-1, 1], as DINOv3ViTRopePositionEmbedding (no augmentation at inference).
-    c["rope_normalize"] (DINOv3's normalize_coords): "separate" (the default, DINOv3's released models) divides each axis by its
-    own patch count; "max" (VGGT-Omega's encoder, vggt_omega.py) both by the longer one. A square image gets the same either way.
-    c["rope_periods"]: the periods as a checkpoint stores them (VGGT-Omega's encoder: DINOv3's, rounded to bfloat16), in place
-    of rope_theta's."""
+    """Return the RoPE rotation for an h x w grid: cos and sin, each (h * w, head_dim). The patch centres have coordinates in
+    [-1, 1], as in DINOv3ViTRopePositionEmbedding at inference, where there is no augmentation.
+    c["rope_normalize"] is normalize_coords in DINOv3. "separate", the default, divides each axis by its own patch count, as
+    in the released DINOv3 models. "max" divides both by the longer one, as in the VGGT-Omega encoder (vggt_omega.py). A
+    square image gets the same coordinates either way.
+    c["rope_periods"], if given, are used in place of the periods from rope_theta. The VGGT-Omega checkpoint stores its own,
+    which are the DINOv3 periods rounded to bfloat16."""
     hd = c["hidden_size"] // c["num_attention_heads"]
     inv = 1 / c.get("rope_theta", 100.0) ** torch.arange(0, 1, 4 / hd, dtype=torch.float32, device=device)
     if c.get("rope_periods") is not None:
@@ -167,8 +171,8 @@ class DINOv3(nn.Module):
 
 
 def load(folder, check=None):
-    """DINOv3 from a folder with config.json and model.safetensors, frozen and in eval mode. check: a function given the
-    folder's config (backbones.check_dinov3_config for the backbone asked for), which refuses another model."""
+    """Load DINOv3 from a folder with config.json and model.safetensors, frozen and in eval mode. check: an optional function
+    that gets the config from the folder and refuses a model other than the one asked for (backbones.check_dinov3_config)."""
     folder = Path(folder)
     c = json.load(open(folder / "config.json"))
     if check is not None:

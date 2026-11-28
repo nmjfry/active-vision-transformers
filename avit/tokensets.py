@@ -1,64 +1,67 @@
-"""Token sets: glimpses made of several fixations, level sets, tilings, splits and merges (README, "Several fixations and other
-token sets"). The scene's side is passed in (scene).
+"""Make token sets: glimpses that are not the pattern of one fixation (README, "Running a model").
 
-A glimpse has 1 to 4 fixations, a zoom factor f and a layout case. Its boxes (x0, y0, side) are laid out in the resized frame's
-pixels and scaled back by S / Sr to scene pixels for the canvas. The frame is resized by f before the boxes are laid out
-(f > 1 enlarges it; Sr = floor(S f + 1e-6), at least 16; area averages to reduce, a bicubic filter to enlarge, as
-fovea.resize_scene; a fixation x goes to floor(x Sr / S)). This f is Model.run's zoom (inference.py,
-"Zoom"), the paper's zoom factor. The cases:
-  single    one fixation's pattern (fovea.foveation_pattern), its boxes that overlap the frame, in pattern order: at f = 1
-            the ordinary glimpse
-  separate  every fixation's own pattern; boxes of different fixations overlap, and each is kept
-  dropped   as separate, but a box is removed when smaller boxes of the other fixations cover all of its part inside the
-            frame, and of two identical boxes one is kept (the first fixation's)
-  tile64    every pixel gets the smallest box side any fixation's pattern gives it (16 px within 32 px of a fixation, 32 px
-            within 64 px, 64 px within 192 px, 96 px within 384 px, 128 px further out), and the frame is covered by squares
-            that do not overlap, on a grid from the frame's top-left corner: each 128 px square split into four while any of
-            its pixels (inside the frame) needs a smaller side, down to 16 px. The 96 px ring takes 64 px boxes
-  tile128   the same, the 96 px ring taking 128 px boxes
-  budget    tile64, tile128, dropped or separate (a quarter each), with boxes split into four, larger boxes first and among
-            boxes of one side the nearest to a fixation first, until the next split would pass the budget: the separate
-            patterns' token count times r, r uniform in [1, 2]
-  random    single, separate, dropped, tile64 or tile128 (a fifth each), then random merges of four sibling boxes into their
-            parent and random splits of boxes into four: first m merges (m uniform from 0 to half the groups that can merge),
-            then splits or merges of boxes chosen uniformly until the count is within 3 of a target T, the start's count
-            times 2^u, u uniform in [-1, 1]
-Box rules. A box's side is a multiple of 16 px, so each pixel of its 16 x 16 token is the mean of a whole square of pixels
-(the integral-image rule of fovea.Fovea.tokens). A box is split only if its side is a multiple of 32 (a 96 px box gives 48 px
-boxes, which are not split again); four siblings merge only into a parent of at most MAX_SIDE px. Siblings are the four
-quarters of a square on the box's own grid: the frame's top-left corner for the tilings, the fixation's level grid for pattern
-boxes (at the edges, the quarters that overlap the frame). A box is kept if any part of it lies in the frame; the parts
-outside read black, as the pattern's boxes do. A glimpse has at most CAP tokens (4 x 172): beyond it, random merges, then the
-boxes farthest from every fixation are removed.
+The ordinary glimpse is the foveation pattern around one fixation (fovea.foveation_pattern). The model also works with other
+sets of square boxes. This module makes some: the patterns of several fixations, parts of a pattern, tilings of the scene,
+and random splits and merges of boxes. It also turns a set of boxes into the tokens and the geometry that the encoder and
+the canvas need (tokens).
 
-Level sets. The pattern's levels 0 to 4 have sides 16, 32, 64, 96, 128 px on grids of 4, 4, 6, 8, 10 boxes a side; level l's
-grid covers the square of half-side R[l] = 32, 64, 192, 384, 640 px around the fixation, and its ring is that grid without the
-square of half-side R[l - 1] (ring 0 is level 0's whole grid). A fixation's level set (fill, ring bits), made by:
-  band(lo, hi)  the whole grid of level lo in place of the finer levels (2 x 2 boxes of 32 px for lo = 1, 2 x 2 of 64 px for
-                lo = 2, 4 x 4 of 96 px for lo = 3, 6 x 6 of 128 px for lo = 4), then the rings lo + 1 to hi as in the pattern;
-                nothing outside R[hi]. band(0, 4) is the whole pattern (FULL), in pattern order
-  rings(ls)     the rings ls (a non-empty subset of 0..4) as in the pattern, nothing in place of the others
-Tokens before boxes outside the frame are dropped (spec_count): [0,0] 16, [0,1] 28, [0,2] 60, [0,3] 108, [0,4] 172; [1,1] 16,
-[1,2] 48, [1,3] 96, [1,4] 160; [2,2] 36, [2,3] 84, [2,4] 148; [3,3] 64, [3,4] 128; [4,4] 100. Level sets apply to the cases
-single, separate and dropped (dropped removes covered boxes after they are applied). The tilings, budget and random take whole
-patterns.
+A glimpse has 1 to 4 fixations, a zoom factor f and a case. f is the zoom of Model.run, the zoom factor from the paper. The
+scene, of side S px, is first resized to Sr = floor(S f + 1e-6) px, at least 16, so f > 1 enlarges it. It is resized as in
+fovea.resize_scene: area averaging to reduce and a bicubic filter to enlarge. A fixation x moves to floor(x Sr / S). The
+boxes (x0, y0, side) are laid out in pixels of the resized scene. They are scaled back by S / Sr to scene pixels for the
+canvas.
 
-Training (Sampler; train_canvas.py --tile): per glimpse, shared by the batch, a case (PROBS: single 0.30, separate 0.15, dropped
-0.15, tile64 0.10, tile128 0.10, budget 0.05, random 0.15), a count of fixations (NFIX_MULTI for separate and dropped,
-NFIX_ANY for the others, 1 for single) and a zoom (1 with probability zoom1, else 2^(k/4), k uniform in ZOOM_K: 0.25 to 2);
-per scene the extra fixations, uniform in the frame; the first fixation is the trainer's own place. With level sets (levels:
-LEVEL_PROBS for LEVEL_KINDS) each fixation of each scene draws its level set in the cases single, separate and dropped, and a
-glimpse is first made the ordinary glimpse (single, zoom 1, the whole pattern) with probability q, so that ordinary glimpses are a share
-plain (0.15) of all.
+The cases (CASES):
+    single     The pattern of one fixation, in pattern order. At f = 1 this is the ordinary glimpse.
+    separate   The pattern of every fixation. Boxes of different fixations overlap, and all are kept.
+    dropped    Like separate, but a box is removed when smaller boxes of the other fixations cover all of its part inside
+               the scene. Of two identical boxes, the one of the first fixation is kept.
+    tile64     Squares that cover the scene and do not overlap. Every pixel gets the smallest box side that any fixation
+               pattern gives it. The squares lie on a grid from the top-left corner of the scene. Each 128 px square is
+               split into four while any of its pixels inside the scene needs a smaller side, down to 16 px. The 96 px ring
+               of the pattern uses 64 px boxes.
+    tile128    The same, but the 96 px ring uses 128 px boxes.
+    budget     Start from tile64, tile128, dropped or separate (a quarter each). Then split boxes into four until the next
+               split would go over a budget of tokens (split_to_budget). The budget is the token count of the separate
+               patterns times r, with r uniform in [1, 2].
+    random     Start from single, separate, dropped, tile64 or tile128 (a fifth each). Then merge four sibling boxes into
+               their parent and split boxes into four, at random (random_resize).
 
-Geometry for the canvas (tokens()): valid, pos (row, col in [-1, 1] over the scene), ctr (x, y scene px), size (scene px),
-level (0 to 4 for 16, 32, 64, 96, 128 px; other sides the nearest in log2 of the side in the resized frame). For the encoder:
-each box's centre relative to the glimpse's first fixation in the resized frame's pixels (as the pattern's places are in the
-zoom path), and its side in scene px; at f = 1 a single pattern gives exactly the pattern's places and sides
-(encoder.py, "Token sets").
+Box rules. A box side is a multiple of 16 px, so each pixel of its 16 x 16 token is the mean of a whole square of pixels. A
+box is kept if any part of it is in the scene, and the part outside reads black. A box is split only if its side is a
+multiple of 32 px. A 96 px box gives 48 px boxes, which are not split again. Four siblings merge only into a parent of at
+most MAX_SIDE px. Siblings are the four quarters of a square on the grid of the box. For a tiling that grid starts at the
+top-left corner of the scene. For a pattern box it is the level grid of the fixation. At the scene edges, the siblings are
+the quarters that overlap the scene. A glimpse has at most CAP tokens. Beyond that, random groups of siblings are merged,
+and then the boxes farthest from every fixation are removed.
 
-TEST_CONFIGS (evaluate.py --tiling), LEVEL_BANDS and LEVEL_SEQS (evaluate.py --levels), VAL_TILE and VAL_LEVEL_* (the trainer's
-validation with --tile and --tile-levels): the test sets and the validation's token sets.
+Level sets. The pattern has five levels, 0 to 4, with box sides of 16, 32, 64, 96 and 128 px, on grids of 4, 4, 6, 8 and 10
+boxes a side. The grid of level l covers the square of half-side R[l] = 32, 64, 192, 384, 640 px around the fixation. Its
+ring is that grid without the square of half-side R[l - 1]. Ring 0 is the whole grid of level 0. A level set selects parts
+of the pattern of one fixation. It is a pair (fill, ring bits), made by:
+    band(lo, hi)   The whole grid of level lo in place of the finer levels, then the rings lo + 1 to hi as in the pattern.
+                   Nothing lies outside R[hi]. band(0, 4) is the whole pattern (FULL), in pattern order.
+    rings(ls)      The rings ls, a non-empty subset of 0..4, as in the pattern. Nothing replaces the other rings.
+spec_count returns the token count of a level set. Level sets work with the cases single, separate and dropped. In dropped,
+covered boxes are removed after the level sets are applied. The tilings, budget and random use whole patterns.
+
+Training (Sampler, train_canvas.py --tile). Each glimpse draws a case, a number of fixations and a zoom, shared by the
+batch. The case has the probabilities PROBS. The number of fixations is 1 for single. It is drawn from NFIX_MULTI for
+separate and dropped, and from NFIX_ANY for the other cases. The zoom is 1 with probability zoom1. Otherwise it is 2^(k/4)
+with k uniform in ZOOM_K, from 0.25 to 2. The first fixation is the place that the trainer chose. The others are drawn for
+each scene, uniformly over the scene. With level sets (levels: the probabilities of LEVEL_KINDS, for example LEVEL_PROBS),
+each fixation of each scene also draws a level set in the cases single, separate and dropped. Before these draws, a glimpse
+is made the ordinary glimpse (single, zoom 1, the whole pattern) with probability q. q is set so that ordinary glimpses are
+a share `plain` of all glimpses.
+
+Geometry (tokens). For the canvas: valid, pos ((row, col) in [-1, 1] over the scene), ctr ((x, y) in scene px), size (scene
+px) and level. The level is 0 to 4 for sides of 16, 32, 64, 96 and 128 px. Another side takes the level nearest to it in
+log2, by its side in the resized scene. For the encoder: the centre of each box relative to the first fixation of the
+glimpse, in pixels of the resized scene, and its side in scene px. At f = 1 a single pattern gives exactly the places and
+sides of the ordinary glimpse (encoder.TokenSetGlimpser).
+
+The test configurations are at the end of the file: TEST_CONFIGS (evaluate.py --tiling), LEVEL_BANDS and LEVEL_SEQS
+(evaluate.py --levels), and VAL_TILE and VAL_LEVEL_* (validation in the trainer with --tile and --tile-levels).
 """
 from __future__ import annotations
 
@@ -71,16 +74,16 @@ import torch.nn.functional as F
 from .fovea import GRIDS, HALF, STRIDES, foveation_pattern, on_device
 
 CASES = ("single", "separate", "dropped", "tile64", "tile128", "budget", "random")
-PROBS = (0.30, 0.15, 0.15, 0.10, 0.10, 0.05, 0.15)          # per glimpse, the case (Sampler)
+PROBS = (0.30, 0.15, 0.15, 0.10, 0.10, 0.05, 0.15)          # probability of each case per glimpse (Sampler)
 NFIX_MULTI = {2: 0.4, 3: 0.3, 4: 0.3}                         # separate, dropped: 2 to 4 fixations
 NFIX_ANY = {1: 0.25, 2: 0.3, 3: 0.25, 4: 0.2}                 # tilings, budget, random: 1 to 4
 ZOOM_K = tuple(k for k in range(-8, 5) if k != 0)             # f = 2^(k/4) when not 1: 0.25 .. 2 in quarters of a doubling
 CAP = 4 * 172
 MAX_SIDE = 256
 SIDES = np.array([16, 32, 64, 96, 128])
-UNION_H = np.array([32, 64, 192, 384, 640])                   # half-width of the square the pattern's levels 0..k cover
+UNION_H = np.array([32, 64, 192, 384, 640])                   # half-width of the square that the pattern levels 0..k cover
 
-# level sets: (fill, bits), fill the level whose whole grid is used (-1: none), bits the rings kept (bit l: ring l)
+# A level set is (fill, bits). fill is the level whose whole grid is used (-1: none). Bit l of bits keeps ring l.
 PATTERN_CASES = ("single", "separate", "dropped")
 LEVEL_KINDS = ("full", "outer", "fine", "both", "rings")
 LEVEL_PROBS = (0.4, 0.2, 0.2, 0.1, 0.1)
@@ -88,14 +91,15 @@ RING_COUNT = (16, 12, 32, 48, 64)
 
 
 def rings(ls):
-    """The rings ls as in the pattern, nothing in place of the others; rings 0..hi is band(0, hi)."""
+    """Return the level set of the rings ls, as in the pattern, with nothing in place of the others. The rings 0..hi give
+    band(0, hi)."""
     bits = sum(1 << int(l) for l in set(ls))
     assert 0 < bits < 32, ls
     return (0, bits & ~1) if bits & 1 else (-1, bits)
 
 
 def band(lo, hi):
-    """The whole grid of level lo, then the rings lo + 1 to hi."""
+    """Return the level set of the whole grid of level lo, then the rings lo + 1 to hi."""
     assert 0 <= lo <= hi <= 4, (lo, hi)
     return (int(lo), sum(1 << l for l in range(lo + 1, hi + 1)))
 
@@ -106,7 +110,7 @@ RING_SETS = [b for b in range(1, 32) if b not in (1, 3, 7, 15, 31)]            #
 
 
 def spec_name(spec):
-    """b<lo><hi> for a band, r<rings> for rings without replacement."""
+    """Return a level set name: b<lo><hi> for a band, r<rings> for rings without replacement."""
     fill, bits = spec
     ls = [l for l in range(fill + 1, 5) if bits >> l & 1]
     if fill >= 0 and ls == list(range(fill + 1, fill + 1 + len(ls))):
@@ -116,7 +120,7 @@ def spec_name(spec):
 
 
 def spec_count(spec):
-    """Tokens of a level set before boxes outside the frame are dropped."""
+    """Return the token count of a level set, before boxes outside the scene are dropped."""
     fill, bits = spec
     return (GRIDS[fill] ** 2 if fill >= 0 else 0) + sum(RING_COUNT[l] for l in range(fill + 1, 5) if bits >> l & 1)
 
@@ -125,10 +129,11 @@ _PAT = None
 
 
 def _pattern():
-    """The 5-level pattern relative to the fixation: dx, dy (box corners), side, level, the level grid's start (siblings)."""
+    """Return the pattern relative to the fixation: dx, dy (the box corners), side, level, and the start of the level grid
+    of each box, which its siblings lie on."""
     global _PAT
     if _PAT is None:
-        corner, stride = foveation_pattern()                                       # fovea.py: STT's pattern, 172 boxes
+        corner, stride = foveation_pattern()                                       # fovea.py: the foveation pattern
         co = corner.long().numpy().astype(np.int64)
         sd = stride.long().numpy().astype(np.int64)
         side = 16 * sd
@@ -140,13 +145,17 @@ def _pattern():
 
 
 def resized_side(f, scene):
-    """The resized frame's side for the factor f (f > 1 enlarges: zoom in) and the scene's side scene px."""
+    """Return the resized scene side in px, for the zoom factor f and a scene of side scene px. f > 1 enlarges."""
     return max(16, int(math.floor(scene * f + 1e-6)))
 
 
 class Boxes:
-    """Boxes in the resized frame's pixels: corner x0, y0, side s; ox, oy the origin of the grid their siblings lie on; gid
-    the fixation whose pattern they come from (-1: a tiling). numpy int64 arrays of one length."""
+    """Boxes in pixels of the resized scene, as numpy int64 arrays of one length.
+
+    x0, y0   The corner.
+    s        The side.
+    ox, oy   The origin of the grid that the siblings of the box lie on.
+    gid      The fixation whose pattern the box comes from (-1 for a tiling)."""
     __slots__ = ("x0", "y0", "s", "ox", "oy", "gid")
 
     def __init__(self, x0, y0, s, ox, oy, gid):
@@ -163,7 +172,7 @@ class Boxes:
         return Boxes(*(np.concatenate([getattr(b, k) for b in bs]) for k in Boxes.__slots__))
 
     def inside(self, Sr):
-        """Boxes with some part in the frame [0, Sr)^2."""
+        """Return which boxes have some part in the scene [0, Sr)^2."""
         return ((np.minimum(self.x0 + self.s, Sr) - np.maximum(self.x0, 0)) > 0) & \
                ((np.minimum(self.y0 + self.s, Sr) - np.maximum(self.y0, 0)) > 0)
 
@@ -172,9 +181,14 @@ class Boxes:
 
 
 class Layout:
-    """One glimpse's token set: boxes (n, 3) int64 x0, y0, side in the resized frame's pixels; fr (F, 2) the fixations there;
-    Sr the resized frame's side; f the zoom; case and base (the start layout of budget and random); levels the fixations'
-    level sets (None: whole patterns)."""
+    """The token set of one glimpse.
+
+    boxes    (n, 3) int64: x0, y0, side in pixels of the resized scene.
+    fr       (F, 2): the fixations in the resized scene.
+    Sr       The resized scene side.
+    f        The zoom factor.
+    case     The case. base is the start layout of the cases budget and random.
+    levels   The level sets of the fixations (None: whole patterns)."""
     __slots__ = ("boxes", "fr", "Sr", "f", "case", "base", "levels")
 
     def __init__(self, boxes, fr, Sr, f, case, base="", levels=None):
@@ -184,7 +198,7 @@ class Layout:
         return len(self.boxes)
 
     def reads_per_pixel(self):
-        """The area of the boxes inside the frame over the frame's area."""
+        """Return the area of the boxes inside the scene over the scene area."""
         b, S = self.boxes, self.Sr
         w = np.minimum(b[:, 0] + b[:, 2], S) - np.maximum(b[:, 0], 0)
         h = np.minimum(b[:, 1] + b[:, 2], S) - np.maximum(b[:, 1], 0)
@@ -193,7 +207,8 @@ class Layout:
 
 # ------------------------------------------------------------------------------------------------ layouts
 def pattern_boxes(fr, j, Sr):
-    """The pattern of the fixation fr (2,) (resized px), its boxes that overlap the frame, in pattern order; gid j."""
+    """Return the pattern of the fixation fr (2,), in resized px: the boxes that overlap the scene, in pattern order, with
+    gid j."""
     dx, dy, side, _, org = _pattern()
     n = len(side)
     b = Boxes(fr[0] + dx, fr[1] + dy, side.copy(), fr[0] + org, fr[1] + org, np.full(n, j, dtype=np.int64))
@@ -204,8 +219,9 @@ _GRID = {}
 
 
 def level_boxes(fr, j, Sr, spec):
-    """The level set spec of the fixation fr (2,) (resized px): the whole grid of level fill (row by row, as the
-    pattern orders level 0), then the kept rings in pattern order; the boxes that overlap the frame; gid j."""
+    """Return the level set spec of the fixation fr (2,), in resized px, with gid j. The whole grid of level fill comes
+    first, row by row as the pattern orders level 0. The kept rings follow in pattern order. Only boxes that overlap the
+    scene are returned."""
     dx, dy, side, lev, org = _pattern()
     fill, bits = spec
     keep = ((bits >> lev) & 1).astype(bool) & (lev > fill)
@@ -234,9 +250,10 @@ def separate(fr, Sr, specs=None):
 
 
 def _smaller_cover(spec, k):
-    """The region a fixation's boxes smaller than level k cover under the level set spec, as at most 2 squares
-    with a square hole, (outer, inner) half-widths (inner 0: no hole): ring region l is covered by the level fill when
-    l <= fill, else by ring l when kept; runs of covered regions below k join into one square with a hole."""
+    """Return the region covered by the boxes of one fixation smaller than level k, under the level set spec. It is at most
+    2 squares with a square hole, each given as (outer, inner) half-widths (inner 0: no hole). Ring region l is covered by
+    the level fill when l <= fill, else by ring l when that ring is kept. Runs of covered regions below k join into one
+    square with a hole."""
     fill, bits = spec
     cov = [(fill if 0 <= fill and l <= fill else (l if bits >> l & 1 else 99)) < k for l in range(5)]
     out, l = [], 0
@@ -252,9 +269,9 @@ def _smaller_cover(spec, k):
 
 
 def dropped_levels(fr, Sr, specs):
-    """dropped with level sets: separate(fr, Sr, specs), without the boxes whose part in the frame the other
-    fixations' smaller boxes cover (_smaller_cover; tested on the grid of the squares' and the part's edges), and with one of
-    two identical boxes (the first fixation's)."""
+    """Make the case dropped with level sets: separate(fr, Sr, specs) without the boxes whose part in the scene is covered
+    by smaller boxes of the other fixations (_smaller_cover). Of two identical boxes, the one of the first fixation is kept.
+    The cover is tested on the grid made by the edges of the squares and of the box part."""
     b = separate(fr, Sr, specs)
     Fn, n = len(fr), len(b)
     if Fn < 2 or n == 0:
@@ -292,11 +309,11 @@ def dropped_levels(fr, Sr, specs):
 
 
 def dropped(fr, Sr, specs=None):
-    """separate, without the boxes whose part inside the frame the smaller boxes of the other fixations cover, and with one
-    of two identical boxes. The boxes of a fixation smaller than a level-k box cover the square of half-width UNION_H[k - 1]
-    around it (its levels tile that square), so a box is covered when its part in the frame lies in the union of those
-    squares of the other fixations: tested on the grid of the squares' and the part's edges. With level sets:
-    dropped_levels."""
+    """Make the case dropped: separate without the boxes whose part inside the scene is covered by smaller boxes of the
+    other fixations. Of two identical boxes one is kept. The boxes of a fixation smaller than a level-k box tile the square
+    of half-width UNION_H[k - 1] around it. A box is therefore covered when its part in the scene lies in the union of those
+    squares of the other fixations. This is tested on the grid made by the edges of the squares and of the box part. With
+    level sets, dropped_levels is used."""
     if specs is not None:
         return dropped_levels(fr, Sr, specs)
     b = separate(fr, Sr)
@@ -329,7 +346,8 @@ def dropped(fr, Sr, specs=None):
 
 
 def tiling(fr, Sr, ring):
-    """The quadtree tiling of the frame for the fixations fr (F, 2), the 96 px ring taking ring (64 or 128) px boxes."""
+    """Make the quadtree tiling of the scene for the fixations fr (F, 2). The 96 px ring of the pattern uses boxes of ring
+    px (64 or 128)."""
     h = {128: 384 if ring == 64 else 192, 64: 64, 32: 32}
     n = -(-Sr // 128)
     g = np.arange(n, dtype=np.int64) * 128
@@ -353,7 +371,7 @@ def tiling(fr, Sr, ring):
 
 
 def nearest_dist(b, fr):
-    """Distance from each box's centre to the nearest fixation (resized px)."""
+    """Return the distance from each box centre to the nearest fixation, in resized px."""
     cx, cy = b.x0 + b.s / 2.0, b.y0 + b.s / 2.0
     return np.sqrt((cx[:, None] - fr[None, :, 0]) ** 2 + (cy[:, None] - fr[None, :, 1]) ** 2).min(1)
 
@@ -363,7 +381,7 @@ def splittable(b):
 
 
 def split(b, idx, Sr):
-    """b with the boxes idx split into their four quarters (those that overlap the frame)."""
+    """Return b with the boxes idx split into their four quarters. Only quarters that overlap the scene are kept."""
     if len(idx) == 0:
         return b
     p = b.take(idx)
@@ -378,7 +396,8 @@ def split(b, idx, Sr):
 
 
 def merge_groups(b, Sr):
-    """The groups of four siblings that can merge: (parents (g, 6) gid, ox, oy, px, py, side; member index lists)."""
+    """Find the groups of four siblings that can merge. Return the parents, (g, 6) with columns gid, ox, oy, px, py, side,
+    and a list of the member indices of each group."""
     s2 = 2 * b.s
     ok = s2 <= MAX_SIDE
     if not ok.any():
@@ -391,7 +410,7 @@ def merge_groups(b, Sr):
     inv = inv.reshape(-1)
     hs = uq[:, 5] // 2
     q = lambda a: (((a + hs > 0) & (a < Sr)).astype(np.int64) + ((a + 2 * hs > 0) & (a + hs < Sr)).astype(np.int64))
-    full = cnt == q(uq[:, 3]) * q(uq[:, 4])                                       # every quarter in the frame is there
+    full = cnt == q(uq[:, 3]) * q(uq[:, 4])                                       # every quarter in the scene is there
     if not full.any():
         return np.zeros((0, 6), dtype=np.int64), []
     order = np.argsort(inv, kind="stable")
@@ -401,7 +420,7 @@ def merge_groups(b, Sr):
 
 
 def merge(b, parents, members, pick):
-    """b with the groups pick (indices into parents) merged into their parents."""
+    """Return b with the groups pick (indices into parents) merged into their parents."""
     if len(pick) == 0:
         return b
     keep = np.ones(len(b), dtype=bool)
@@ -413,8 +432,8 @@ def merge(b, parents, members, pick):
 
 
 def split_to_budget(b, fr, Sr, budget):
-    """The page's rule: split the boxes, larger first and among one side the nearest to a fixation first, until the next
-    split would pass the budget (a split adds 3 tokens, fewer at the frame's edges)."""
+    """Split boxes into four until the next split would go over the budget. Larger boxes are split first, and among boxes of
+    one side the nearest to a fixation first. A split adds 3 tokens, or fewer at the scene edges."""
     for _ in range(64):
         k = (budget - len(b)) // 3
         cand = np.nonzero(splittable(b))[0]
@@ -426,7 +445,9 @@ def split_to_budget(b, fr, Sr, budget):
 
 
 def random_resize(b, Sr, rng, cap):
-    """Random merges of siblings and random splits towards a random target count (module docstring, case random)."""
+    """Make the case random: merge siblings and split boxes at random, towards a random target count T. T is the starting
+    count times 2^u, with u uniform in [-1, 1]. First m groups are merged, with m uniform from 0 to half the groups that can
+    merge. Then boxes chosen uniformly are split, or groups merged, until the count is within 3 of T."""
     n0 = len(b)
     T = int(np.clip(round(n0 * 2.0 ** rng.uniform(-1.0, 1.0)), 8, cap))
     par, mem = merge_groups(b, Sr)
@@ -463,10 +484,14 @@ def base_boxes(case, fr, Sr, specs=None):
 
 
 def make_layout(case, fix, f, rng, scene, cap=CAP, stats=None, levels=None):
-    """One glimpse's layout. fix (F, 2) int fixations in scene px (the first is the glimpse's own), f the zoom factor (f > 1
-    enlarges), rng a numpy Generator (budget and random draw from it), scene the scene's side in px. stats (a dict): counts
-    of glimpses over the cap. levels: a level set per fixation (band, rings), for the cases single, separate and dropped; None:
-    whole patterns."""
+    """Make the layout of one glimpse.
+
+    fix      (F, 2) int: the fixations in scene px. The first is the reference point of the glimpse.
+    f        The zoom factor. f > 1 enlarges.
+    rng      A numpy Generator. The cases budget and random draw from it.
+    scene    The scene side in px.
+    stats    A dict that counts the glimpses over the cap.
+    levels   A level set per fixation (band, rings), for the cases single, separate and dropped. None: whole patterns."""
     assert case in CASES, case
     assert levels is None or (case in PATTERN_CASES and len(levels) >= (1 if case == "single" else len(fix))), (case, levels)
     Sr = resized_side(f, scene)
@@ -484,7 +509,7 @@ def make_layout(case, fix, f, rng, scene, cap=CAP, stats=None, levels=None):
         b = random_resize(base_boxes(base, fr, Sr), Sr, rng, cap)
     else:
         b = base_boxes(case, fr, Sr)
-    if len(b) > cap:                                                                 # the cap: merges, then the farthest
+    if len(b) > cap:                                                                 # over the cap: merge, then drop the farthest
         if stats is not None:
             stats["capped"] = stats.get("capped", 0) + 1
         for _ in range(64):
@@ -498,12 +523,15 @@ def make_layout(case, fix, f, rng, scene, cap=CAP, stats=None, levels=None):
 
 
 class Sampler:
-    """Draws the token sets of training glimpses: per glimpse (shared by the batch, so the scenes' token counts are alike) a
-    case with probabilities probs, a count of fixations (NFIX_MULTI for separate and dropped, NFIX_ANY for the others, 1 for
-    single) and a zoom (1 with probability zoom1, else 2^(k/4) for k uniform in ZOOM_K); per scene the extra fixations,
-    uniform in the frame. The first fixation is the one the trainer's plan gives. levels: the probabilities of
-    LEVEL_KINDS, a level set per fixation and scene in the cases single, separate and dropped, and with probability q a
-    glimpse is the ordinary one, so that ordinary glimpses are a share plain of all (module docstring); None: whole patterns."""
+    """Draw the token sets of training glimpses (module docstring, "Training").
+
+    For each glimpse it draws a case with probabilities probs, a number of fixations and a zoom. The batch shares them, so
+    the scenes have similar token counts. For each scene it draws the extra fixations, uniformly over the scene. The first
+    fixation is the one from the plan of the trainer.
+
+    levels: the probabilities of LEVEL_KINDS, or None for whole patterns. Each fixation of each scene then draws a level set
+    in the cases single, separate and dropped. With probability q a glimpse is the ordinary one, so that ordinary glimpses
+    are a share plain of all."""
 
     def __init__(self, seed, scene, probs=PROBS, zoom1=0.5, cap=CAP, levels=None, plain=0.15):
         assert len(probs) == len(CASES) and abs(sum(probs) - 1) < 1e-6, probs
@@ -514,12 +542,12 @@ class Sampler:
         if levels is not None:
             assert len(levels) == len(LEVEL_KINDS) and abs(sum(levels) - 1) < 1e-6, levels
             self.levels = np.asarray(levels, dtype=float)
-            p0 = self.p[CASES.index("single")] * zoom1 * self.levels[0]               # ordinary glimpses without q
+            p0 = self.p[CASES.index("single")] * zoom1 * self.levels[0]               # the share of ordinary glimpses without q
             self.q = max(0.0, (plain - p0) / (1 - p0))
             self.stats["plain"] = 0
 
     def level_set(self, fr, Sr):
-        """One fixation's level set (fr: the fixation in the resized frame, Sr its side)."""
+        """Draw the level set of one fixation. fr is the fixation in the resized scene and Sr the side of that scene."""
         r = self.rng
         kind = LEVEL_KINDS[int(r.choice(len(LEVEL_KINDS), p=self.levels))]
         if kind == "full":
@@ -530,7 +558,7 @@ class Sampler:
             return band(int(r.integers(1, 5)), 4)
         if kind == "both":
             return band(*BOTH[int(r.integers(len(BOTH)))])
-        seen = 0                                                                     # rings with a box in the frame
+        seen = 0                                                                     # rings with a box in the scene
         for l in np.unique(np.searchsorted(SIDES, pattern_boxes(fr, 0, Sr).s)):
             seen |= 1 << int(l)
         ok = [b for b in RING_SETS if b & seen]
@@ -546,7 +574,7 @@ class Sampler:
         return case, F_, f
 
     def draw(self, fix):
-        """fix (B, 2) the scenes' first fixations, scene px (numpy or a tensor) -> B layouts."""
+        """Draw B layouts. fix (B, 2) holds the first fixation of each scene in scene px, as numpy or a tensor."""
         fix = np.asarray(fix.cpu() if torch.is_tensor(fix) else fix, dtype=np.int64)[:, :2]
         plain = self.levels is not None and self.rng.random() < self.q              # the ordinary glimpse
         case, F_, f = ("single", 1, 1.0) if plain else self.spec()
@@ -577,7 +605,7 @@ class Sampler:
 
 # ------------------------------------------------------------------------------------------------ tokens and geometry
 def resized(scene, Sr):
-    """(3, S, S) uint8 -> (3, Sr, Sr) uint8, as fovea.resize_scene resizes a zoomed scene."""
+    """Resize a scene, (3, S, S) uint8 -> (3, Sr, Sr) uint8, as fovea.resize_scene does."""
     S = scene.shape[-1]
     if Sr == S:
         return scene
@@ -589,8 +617,9 @@ _AR17 = {}
 
 
 def box_tokens(img, boxes):
-    """img (3, Sr, Sr) uint8 on the device, boxes (n, 3) int64 numpy -> (n, 3, 16, 16) uint8: each token pixel the floor of
-    the mean of its side/16 square of pixels, 0 outside the image (Fovea.tokens' integral-image rule)."""
+    """Make the tokens of the boxes of one scene. img (3, Sr, Sr) uint8 on the device, boxes (n, 3) int64 numpy -> (n, 3,
+    16, 16) uint8. Each token pixel is the floor of the mean of its square of side/16 pixels, read from an integral image as
+    in fovea.Fovea.tokens. Pixels outside the image count as 0."""
     dev = img.device
     Sr = img.shape[-1]
     x0, y0, s = boxes[:, 0], boxes[:, 1], boxes[:, 2]
@@ -620,14 +649,15 @@ def box_tokens(img, boxes):
 
 
 def level_of(side):
-    """The pattern level nearest in log2 to each side (resized px)."""
+    """Return the pattern level whose side is nearest in log2 to each side, in resized px."""
     return np.abs(np.log2(np.asarray(side, dtype=np.float64))[:, None] - np.log2(SIDES)[None]).argmin(1)
 
 
 def tokens(scenes, layouts):
-    """tokens_reference's outputs, bit for bit, made for the whole batch at once and without a wait for the device: the
-    layouts' numbers go up in one copy from pinned memory, and each token pixel is read from the integral image of the
-    (resized) scene with its square's edges clamped to the frame, which sums what the zero-filled window of box_tokens sums."""
+    """Make the same outputs as tokens_reference, bit for bit, for the whole batch at once and without waiting for the
+    device. The layout numbers go to the device in one copy from pinned memory. Each token pixel is read from the integral
+    image of the resized scene, with the edges of its square clamped to the scene. This gives the same sum as the
+    zero-filled window of box_tokens."""
     dev = scenes.device
     S = scenes.shape[-1]
     B = len(layouts)
@@ -651,7 +681,7 @@ def tokens(scenes, layouts):
         _AR17[dev] = torch.arange(17, device=dev)
     ar = _AR17[dev]
     srs = [L.Sr for L in layouts]
-    for Sr in sorted(set(srs)):                                                      # one zoom a glimpse: one group
+    for Sr in sorted(set(srs)):                                                      # a glimpse has one zoom, so one group
         sel = [b for b in range(B) if srs[b] == Sr]
         whole = len(sel) == B
         ix = None if whole else on_device(torch.tensor(sel), dev)
@@ -663,7 +693,7 @@ def tokens(scenes, layouts):
         ii = F.pad(img, (1, 0, 1, 0)).cumsum(-1, dtype=dt).cumsum(-2, dtype=dt).flatten(2)   # (b, 3, (Sr+1)^2)
         gx0, gy0, gs = (x0, y0, s) if whole else (x0[ix], y0[ix], s[ix])
         st = gs // 16
-        xs = (gx0[..., None] + st[..., None] * ar).clamp(0, Sr)                     # (b, M, 17) the squares' edges
+        xs = (gx0[..., None] + st[..., None] * ar).clamp(0, Sr)                     # (b, M, 17) the edges of the squares
         ys = (gy0[..., None] + st[..., None] * ar).clamp(0, Sr)
         W1 = Sr + 1
         nb = ii.shape[0]
@@ -693,11 +723,20 @@ def tokens(scenes, layouts):
 
 
 def tokens_reference(scenes, layouts):
-    """scenes (B, 3, S, S) uint8 on the device, one Layout per scene -> tok (B, M, 3, 16, 16) uint8 (M the batch's largest
-    count; the shorter glimpses padded with masked tokens), g (the canvas geometry: valid, pos, ctr, size, level), rel (B, M, 2)
-    float, each box's centre (x, y) relative to the glimpse's first fixation in the resized frame's px, for the encoder's
-    positions (encoder.py, "Token sets"), and size (B, M) the sides in scene px. Padding repeats a scene's first box (finite
-    values), masked."""
+    """Make the tokens and the geometry of a batch of layouts, one scene at a time. tokens() gives the same outputs faster.
+
+    scenes    (B, 3, S, S) uint8 on the device.
+    layouts   One Layout per scene.
+
+    Returns (tok, g, rel, size):
+    tok    (B, M, 3, 16, 16) uint8, with M the largest token count of the batch. Shorter glimpses are padded with masked
+           tokens.
+    g      The canvas geometry: valid, pos, ctr, size, level.
+    rel    (B, M, 2) float: each box centre (x, y) relative to the first fixation of the glimpse, in px of the resized
+           scene. The encoder positions use it (encoder.TokenSetGlimpser).
+    size   (B, M): the box sides in scene px.
+
+    Padding repeats the first box of a scene, so its values are finite, and is masked."""
     dev = scenes.device
     S = scenes.shape[-1]
     B = len(layouts)
@@ -740,8 +779,8 @@ def config_name(case, n, f):
     return f"{case}_n{n}_f{f:g}"
 
 
-# the test set 'levels': each scene has 4 places (a seeded generator); every
-# band at zoom 1 for one glimpse from the start canvas (at place 0), and sequences of 4 glimpses, (level set, place) each:
+# The test set of level sets (evaluate.py --levels), at zoom 1. Each scene has 4 places from a seeded generator. Every
+# band is tested with one glimpse at place 0, from the start canvas. Each sequence is 4 glimpses, each a (level set, place).
 LEVEL_BANDS = [(lo, hi) for lo in range(5) for hi in range(lo, 5)]
 LEVEL_SEQS = {
     "a": [(FULL, 0)] + [(band(0, 1), i) for i in (1, 2, 3)],     # the whole pattern, then band [0, 1] at new places
@@ -751,8 +790,8 @@ LEVEL_SEQS = {
     "e": [(FULL, 0), (rings((1, 2, 3, 4)), 0), (FULL, 2), (FULL, 3)],  # rings 1 to 4 only at place 0 again, then elsewhere
     "full": [(FULL, i) for i in range(4)],                        # for comparison: the whole pattern at the same places
 }
-# the token sets of validation with --tile: 2 glimpses, one configuration per case
+# Token sets used in validation with --tile: 2 glimpses, one configuration per case.
 VAL_TILE = [("single", 1, 2.0), ("separate", 2, 1.0), ("dropped", 4, 1.0), ("tile64", 2, 1.0), ("tile128", 4, 0.5),
             ("budget", 2, 1.0), ("random", 3, 2.0)]
-VAL_LEVEL_BANDS = [(0, 1), (0, 3), (1, 4), (2, 4), (4, 4)]          # the level sets of validation with --tile-levels
+VAL_LEVEL_BANDS = [(0, 1), (0, 3), (1, 4), (2, 4), (4, 4)]          # level sets used in validation with --tile-levels
 VAL_LEVEL_SEQS = {k: LEVEL_SEQS[k] for k in ("a", "d", "e", "full")}

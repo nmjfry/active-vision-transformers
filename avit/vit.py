@@ -1,33 +1,33 @@
-"""Perception Encoder (PE-Spatial), SigLIP 2, C-RADIO, DINOv2 and iBOT in plain PyTorch (no transformers, timm or einops), for
-the backbones other than DINOv3 (avit/backbones.py; DINOv3 has its own module, dinov3.py).
+"""Perception Encoder (PE-Spatial), SigLIP 2, C-RADIO, DINOv2 and iBOT in plain PyTorch, without transformers, timm or einops.
+These are the backbones other than DINOv3, which is in dinov3.py.
 
-The five are plain pre-norm ViTs (patch 16, DINOv2 patch 14) and differ only in the entry's fields: prefix tokens, a learned absolute
-position table and how it is resized, PE's 2D RoPE, a LayerNorm after the embedding (PE), a final LayerNorm (SigLIP 2),
-per-channel layer scales (C-RADIO, DINOv2), the activation and the LayerNorms' epsilon. ViT holds them under this module's own names;
-each family's loader (load) renames the official checkpoint's tensors and loads them strictly, so a tensor that is neither
-used nor named as unused stops the load. Written from the official code (perception_models core/vision_encoder/pe.py and
-rope.py; transformers' modeling_siglip.py; C-RADIOv3-B's vit_patch_generator.py, radio_model.py and enable_cpe_support.py;
-facebookresearch/dinov2's models/vision_transformer.py, layers and hub/backbones.py; bytedance/ibot's
-models/vision_transformer.py and utils.load_pretrained_weights);
-the comparison with the official implementations needs the downloaded weights (backbones/DOWNLOADS.md of the work notes).
+The five models are plain pre-norm ViTs, so one class, ViT, builds all of them. The entry in avit/backbones.py says what
+differs between them: the patch size, the prefix tokens, the learned position table and how it is resized, the 2D RoPE of PE,
+the LayerNorm after the embedding, the final LayerNorm, the layer scales, the activation and the epsilon of the LayerNorms.
 
-    net = load(folder, entry)            # the weights folder (entry.weights in it), frozen, in eval mode
+    net = load(folder, entry)            # folder must contain entry.weights. The model is frozen and in eval mode
     out = net(pixels)                    # (B, 3, H, W) normalised with entry.mean and entry.std, H and W multiples of the patch
-    out["patch"] (B, H/P * W/P, D)       # the target: after the final norm when the model has one, row-major (P: entry.patch)
+    out["patch"]                         # (B, H/P * W/P, D), row-major, P = entry.patch: the target, after the final norm
+                                         # when the model has one
 
-PE's RoPE (rope.py there, Rope2D with a CLS token): each head's 64 dimensions are 32 pairs of neighbours (2m, 2m + 1); pairs
-0 to 15 turn with the column, 16 to 31 with the row, pair m by the coordinate times theta^(-(m mod 16) / 16), theta = 10000,
-coordinates in patches counted from 1 (patch i of a row is at i + 1); the CLS token is at 0, so it is not turned. The table
-(32 x 32, with a first row for the CLS token) is resized to the image's grid bilinearly (align_corners=False). SigLIP 2's
-table (32 x 32 at 512 px) is resized bicubically (align_corners=False), as transformers' interpolate_pos_encoding. C-RADIO's
-table (128 x 128, for images up to 2048 px) is resized bilinearly with align_corners=True, as its patch generator does at
-inference; its 8 prefix tokens get no position. DINOv2 (the registers models, dinov2_vitb14_reg): patch 14, a 37 x 37 table
-(518 px) with a first row for the CLS token, resized to the image's grid bicubically with antialiasing in float32 (the
-registers models' interpolate_antialias=True and interpolate_offset=0, so the output size is given, not a scale factor); its CLS
-takes its row and its 4 registers none (they come in after the table is added), a final LayerNorm, eps 1e-6, layer scales.
-iBOT (DINO's ViT): a 14 x 14 table (224 px) with a first row for the CLS token, resized for another grid bicubically
-(align_corners=False) by the scale factor (side + 0.1) / 14 rather than to a size (interpolate_pos_encoding, DINO's offset
-against rounding), so the source coordinates follow that factor; no layer scales, a final LayerNorm, eps 1e-6.
+The weights. ViT uses its own tensor names. Each family has a function (from_pe, from_siglip2, from_radio, from_dinov2,
+from_ibot) that maps the names in the official checkpoint to them. Loading is strict, so it stops at any tensor that is
+neither used nor listed as unused. To add a plain ViT, write a function like these and add it to load.
+
+Each model follows its official code, including how the patches get their positions:
+  PE         perception_models, core/vision_encoder/pe.py and rope.py. A 2D RoPE (pe_pair_angles), with coordinates in
+             patches counted from 1. The CLS token is at 0, so it is not rotated. PE also has a table, with a first row for
+             the CLS token, which it resizes bilinearly.
+  SigLIP 2   transformers, modeling_siglip.py. A table, resized bicubically as interpolate_pos_encoding does.
+  C-RADIO    vit_patch_generator.py, radio_model.py and enable_cpe_support.py of C-RADIOv3-B. A table for images up to
+             2048 px, resized bilinearly with align_corners=True as the patch generator does at inference. The prefix tokens
+             get no position.
+  DINOv2     facebookresearch/dinov2, models/vision_transformer.py, layers and hub/backbones.py (the models with registers).
+             A table with a first row for the CLS token, resized bicubically with antialiasing, in float32, to a given size.
+             The registers get no position, because they are added after the table.
+  iBOT       bytedance/ibot, models/vision_transformer.py and utils.load_pretrained_weights. A table with a first row for
+             the CLS token, resized bicubically by the scale factor (side + 0.1) / 14 and not to a given size. DINO uses
+             this offset against rounding.
 """
 from __future__ import annotations
 
@@ -42,8 +42,8 @@ import torch.nn.functional as F
 
 
 class Block(nn.Module):
-    """One pre-norm layer: x + ls1 * attention(norm1(x)), then x + ls2 * MLP(norm2(x)). rot: cos, sin (B or 1, 1, N,
-    head_dim) for the last N tokens (PE's neighbour pairs), or None; keep: an attention mask (B, 1, 1, T), or None."""
+    """One pre-norm layer: x + ls1 * attention(norm1(x)), then x + ls2 * MLP(norm2(x)). rot: None, or the cos and sin of the
+    PE rotation for the last N tokens, each (B or 1, 1, N, head_dim). keep: None, or an attention mask (B, 1, 1, T)."""
 
     def __init__(s, bb):
         super().__init__()
@@ -68,8 +68,9 @@ class Block(nn.Module):
 
 
 def rotate_pairs(x, cos, sin):
-    """PE's rotation of the last cos.shape[-2] tokens of x (B, H, T, head_dim), dimensions paired as neighbours, in float32
-    and back to x's type (as PE's apply_rotary_emb with autocast off); the tokens before them (the CLS) are not turned."""
+    """Apply the PE rotation to the last cos.shape[-2] tokens of x (B, H, T, head_dim), with neighbouring dimensions paired.
+    The tokens before them (the CLS) are not rotated. The rotation is computed in float32 and cast back to the type of x, as
+    apply_rotary_emb in PE does with autocast off."""
     N = cos.shape[-2]
     R = x.shape[2] - N
     y = x[:, :, R:].float()
@@ -78,20 +79,20 @@ def rotate_pairs(x, cos, sin):
 
 
 def pe_pair_angles(col, row, head_dim, theta):
-    """(...) coordinates in patches -> (..., head_dim / 2) PE's angle of each pair (module docstring): pairs 0 .. n-1 the
-    column, n .. 2n-1 the row, n = head_dim / 4."""
+    """Return the PE angle of each pair: (...) coordinates in patches -> (..., head_dim / 2). With n = head_dim / 4, pairs 0
+    to n - 1 rotate with the column and n to 2n - 1 with the row. Pair m rotates by the coordinate times theta^(-(m mod n) / n)."""
     n = head_dim // 4
     f = 1.0 / theta ** (torch.arange(0, 2 * n, 2, device=col.device)[:n].float() / (2 * n))
     return torch.cat([col[..., None].float() * f, row[..., None].float() * f], -1)
 
 
 def pairs_to_dims(a):
-    """(..., n_pairs) angles -> (..., head_dim): each pair's angle on its two neighbouring dimensions."""
+    """Repeat the angle of each pair on its two neighbouring dimensions: (..., n_pairs) angles -> (..., head_dim)."""
     return a.repeat_interleave(2, -1)
 
 
 class ViT(nn.Module):
-    """The model of an entry (module docstring), random weights until loaded."""
+    """A ViT built from a registry entry (module docstring). The weights are random until they are loaded."""
 
     def __init__(s, bb):
         super().__init__()
@@ -100,14 +101,14 @@ class ViT(nn.Module):
         s.patch_embed = nn.Conv2d(3, D, bb.patch, bb.patch, bias=bb.patch_bias)
         s.prefix = nn.Parameter(torch.zeros(bb.prefix, D)) if bb.prefix else None
         s.table = nn.Parameter(torch.zeros(bb.table ** 2, D)) if bb.table else None
-        s.prefix_pos = nn.Parameter(torch.zeros(bb.prefix, D)) if bb.table_cls else None     # PE: the CLS's row of the table
+        s.prefix_pos = nn.Parameter(torch.zeros(bb.prefix, D)) if bb.table_cls else None     # the table row of the CLS
         s.ln_pre = nn.LayerNorm(D, eps=bb.eps) if bb.ln_pre else None
         s.layer = nn.ModuleList([Block(bb) for _ in range(bb.depth)])
         s.norm = nn.LayerNorm(D, eps=bb.eps) if bb.final_norm else nn.Identity()
 
     def table_grid(s, h, w):
-        """(h * w, D): the table resized to an h x w grid by the model's own method (module docstring), in the table's own
-        type (float32) as PE and SigLIP 2 resize it; C-RADIO resizes in float32 whatever the type, and so does this."""
+        """Return the table resized to an h x w grid with the method of the model (module docstring): (h * w, D). PE and
+        SigLIP 2 resize in the type of the table, float32. C-RADIO always resizes in float32, and so does this code."""
         bb, T = s.bb, s.bb.table
         if (h, w) == (T, T):
             return s.table
@@ -116,9 +117,9 @@ class ViT(nn.Module):
             t = F.interpolate(t, size=(h, w), mode="bilinear", align_corners=False)
         elif bb.table_resize == "bicubic":
             t = F.interpolate(t, size=(h, w), mode="bicubic", align_corners=False)
-        elif bb.table_resize == "bicubic_antialias":       # DINOv2's registers models, in float32 as DINOv2 resizes
+        elif bb.table_resize == "bicubic_antialias":       # DINOv2 with registers, in float32 as DINOv2 resizes
             t = F.interpolate(t.float(), size=(h, w), mode="bicubic", antialias=True).to(t.dtype)
-        elif bb.table_resize == "bicubic_offset":          # DINO and iBOT: by the scale factor, rows by h and columns by w
+        elif bb.table_resize == "bicubic_offset":          # DINO and iBOT: by a scale factor, rows by h and columns by w
             t = F.interpolate(t, scale_factor=((h + 0.1) / T, (w + 0.1) / T), mode="bicubic")
             assert t.shape[-2:] == (h, w), (t.shape, h, w)
         else:
@@ -128,8 +129,8 @@ class ViT(nn.Module):
         return t.permute(0, 2, 3, 1).reshape(h * w, -1)
 
     def start(s, p):
-        """The prefix tokens (with their own table row, PE) before the patch tokens p (B, N, D), and the LayerNorm after the
-        embedding (PE)."""
+        """Put the prefix tokens before the patch tokens p (B, N, D), with their row of the table if they have one. Then apply
+        the LayerNorm after the embedding if the model has one (PE)."""
         B = p.shape[0]
         if s.prefix is not None:
             pre = s.prefix + s.prefix_pos if s.prefix_pos is not None else s.prefix
@@ -137,7 +138,7 @@ class ViT(nn.Module):
         return s.ln_pre(p) if s.ln_pre is not None else p
 
     def rope_grid(s, h, w, device):
-        """cos, sin (1, 1, h * w, head_dim): PE's rotation of an h x w grid, coordinates counted from 1."""
+        """Return the PE rotation for an h x w grid, with coordinates from 1: cos and sin, each (1, 1, h * w, head_dim)."""
         r, c = torch.meshgrid(torch.arange(h, device=device) + 1, torch.arange(w, device=device) + 1, indexing="ij")
         a = pairs_to_dims(pe_pair_angles(c.flatten(), r.flatten(), s.bb.head_dim, s.bb.rope_theta))
         return torch.cos(a)[None, None], torch.sin(a)[None, None]
@@ -158,8 +159,8 @@ class ViT(nn.Module):
 
 # -------------------------------------------------------------------------------------------------------- the weights
 def read_safetensors(path, keep=lambda k: True):
-    """The tensors of a safetensors file whose names pass keep, read one by one (8-byte header length, JSON header, raw
-    little-endian data), so that the text model of SigLIP 2's file is not read."""
+    """Read the tensors of a safetensors file whose names pass keep. The file is an 8-byte header length, a JSON header, then
+    raw little-endian data. Tensors are read one at a time, so the text model in the SigLIP 2 file is never read."""
     dt = {"F32": np.float32, "F16": np.float16, "I64": np.int64, "BOOL": np.bool_}
     out = {}
     with open(path, "rb") as f:
@@ -180,8 +181,8 @@ def read_safetensors(path, keep=lambda k: True):
 
 
 def _blocks(bb, sd, used, names):
-    """The layers' tensors under this module's names; names(i) maps each to the official name (a tuple of names is
-    concatenated: SigLIP 2's separate q, k and v)."""
+    """Return the layer tensors under the names of this module. names(i) maps each name of layer i to the official one. A
+    tuple of official names is concatenated (the separate q, k and v of SigLIP 2). used collects the official names read."""
     out = {}
     for i in range(bb.depth):
         for mine, theirs in names(i).items():
@@ -197,7 +198,9 @@ def _blocks(bb, sd, used, names):
 
 
 def from_pe(sd, bb):
-    """PE's VisionTransformer state dict (perception_models; also inside "state_dict", "weights" or under "visual.")."""
+    """Map the VisionTransformer state dict of PE (perception_models). It can be inside "state_dict" or "weights", or under
+    "visual.". Like the other from_ functions, this returns the state dict for this module, the official one, the official
+    names that were used, and the prefixes of the names that are unused on purpose."""
     sd = sd.get("state_dict", sd.get("weights", sd))
     sd = {k.replace("module.", ""): v for k, v in sd.items()}
     if any(k.startswith("visual.") for k in sd):
@@ -219,8 +222,8 @@ def from_pe(sd, bb):
 
 
 def from_siglip2(sd, bb):
-    """transformers' SiglipModel state dict (vision_model.*; the text model, the pooling head and the logit scale and bias
-    are not used)."""
+    """Map the SiglipModel state dict from transformers. Only vision_model.* is used. The text model, the pooling head, the
+    logit scale and the logit bias are not used."""
     v = "vision_model."
     used = {v + "embeddings.patch_embedding.weight", v + "embeddings.patch_embedding.bias",
             v + "embeddings.position_embedding.weight", v + "post_layernorm.weight", v + "post_layernorm.bias"}
@@ -244,11 +247,11 @@ def from_siglip2(sd, bb):
 
 
 def from_radio(sd, bb):
-    """C-RADIOv3's Hugging Face state dict (radio_model.*): the patch generator's linear embedding (on patches flattened as
-    channel, row, column, so a convolution's weight), its 128 x 128 table, its 8 prefix tokens, and timm's blocks. The input
-    conditioner's mean and std are checked against the entry's; timm's unused register token is not used. The layer scales
-    are named ls1.grandma and ls2.grandma in the released file (C-RADIO's own LayerScale, dinov2_arch.py, renames timm's
-    gamma, which Hugging Face's loader would rename); like C-RADIO's loader, either name is read."""
+    """Map the Hugging Face state dict of C-RADIOv3 (radio_model.*). The embedding in the patch generator is a linear layer on
+    patches flattened as channel, row, column, so its weight can be reshaped into a convolution weight. The mean and std of the
+    input conditioner are checked against the entry. The register token from timm is not used.
+    The layer scales are named ls1.grandma and ls2.grandma in the released file. The LayerScale in C-RADIO (dinov2_arch.py)
+    renames gamma from timm, which the Hugging Face loader would otherwise rename. Both names are read, as in C-RADIO."""
     m = "radio_model.model."
     g = m + "patch_generator."
     D = bb.width
@@ -274,9 +277,9 @@ def from_radio(sd, bb):
 
 
 def from_dinov2(sd, bb):
-    """facebookresearch/dinov2's state dict (dinov2_vitb14_reg4_pretrain.pth; blocks not chunked): the CLS token and its row of
-    the table, the 4 registers (no row: prefix_pos 0 for them), the 37 x 37 table, the patch embedding, the layers with their
-    layer scales (ls1.gamma, ls2.gamma) and the final norm. The mask token (DINOv2's training only) is not used."""
+    """Map the state dict of facebookresearch/dinov2 (dinov2_vitb14_reg4_pretrain.pth, where the blocks are not chunked). The
+    CLS token has a row in the table. The 4 registers do not, so their prefix_pos is 0. The mask token is only for training
+    DINOv2 and is not used."""
     sd = sd.get("state_dict", sd.get("model", sd))
     sd = {k.replace("module.", ""): v for k, v in sd.items()}
     D = bb.width
@@ -301,10 +304,9 @@ def from_dinov2(sd, bb):
 
 
 def from_ibot(sd, bb):
-    """bytedance/ibot's released backbone (checkpoint_teacher.pth or checkpoint_student.pth: {"state_dict": ...}; "module." and
-    "backbone." stripped as ibot's load_pretrained_weights does): the CLS token and its row of the 14 x 14 table, the patch
-    embedding, the layers (no layer scales) and the final norm. The projection head (the teacher files' head.*) and the
-    masked-image token (masked_embed) are training only and not used."""
+    """Map the released backbone of bytedance/ibot (checkpoint_teacher.pth or checkpoint_student.pth: {"state_dict": ...}).
+    The prefixes "module." and "backbone." are stripped, as in load_pretrained_weights of ibot. The projection head (head.* in
+    the teacher files) and the masked-image token (masked_embed) are only for training and are not used."""
     sd = sd.get("state_dict", sd)
     sd = {k.replace("module.", "").replace("backbone.", ""): v for k, v in sd.items()}
     D = bb.width
@@ -325,7 +327,7 @@ def from_ibot(sd, bb):
 
 
 def load(folder, bb):
-    """The entry's model from its weights folder (bb.weights in it), frozen and in eval mode."""
+    """Load the model of an entry from its weights folder, which must contain bb.weights. It is frozen and in eval mode."""
     path = Path(folder) / bb.weights
     if not path.exists():
         raise SystemExit(f"{path}: not found. The weights folder of {bb.label} must hold {bb.weights} "
@@ -345,7 +347,7 @@ def load(folder, bb):
     m = ViT(bb)
     try:
         missing, unexpected = m.load_state_dict({k: v.float() for k, v in out.items()}, strict=False)
-    except RuntimeError as e:                              # a tensor of another shape: another size of the model
+    except RuntimeError as e:                              # a tensor with another shape means weights for another model size
         raise SystemExit(f"{path}: not {bb.label}'s weights ({str(e).splitlines()[-1].strip()}); give the folder of "
                          f"{bb.repo}") from None
     assert not missing and not unexpected, (missing[:5], unexpected[:5])

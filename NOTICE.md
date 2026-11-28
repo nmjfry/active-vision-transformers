@@ -31,36 +31,39 @@ The canvas read and write follow CanViT's canvas attention (CanvasAttentionRead 
 
 ## DINOv3 (weights not included)
 
-`avit/dinov3.py` is a PyTorch implementation of DINOv3's ViT that follows the module layout of Hugging Face
-transformers' `DINOv3ViTModel`, so that it loads the released `model.safetensors`. DINOv3's weights are under Meta's DINOv3
-License and are not in this repository: download `facebook/dinov3-vitb16-pretrain-lvd1689m` after accepting the licence.
-A model trained from DINOv3 starts from its weights (the teacher and the encoder), so the DINOv3 License applies to its
-checkpoints as well.
+`avit/dinov3.py` is a PyTorch implementation of the DINOv3 ViT. It follows the module layout of `DINOv3ViTModel` in Hugging
+Face transformers, so it can load the released `model.safetensors`. The DINOv3 weights are under Meta's DINOv3 License and
+are not included in this repository. Accept the licence and download `facebook/dinov3-vitb16-pretrain-lvd1689m`. A model
+trained from DINOv3 starts from its weights (the teacher and the encoder), so the DINOv3 License also applies to its
+checkpoints.
 
 ## Other backbones (weights not included)
 
-`avit/vit.py` implements Perception Encoder (PE-Spatial), SigLIP 2, C-RADIOv3, DINOv2 and iBOT in PyTorch, written
-from their official code (facebookresearch/perception_models, Apache 2.0; Hugging Face transformers' SigLIP, Apache 2.0; the code
-in the nvidia/C-RADIOv3-B repository; facebookresearch/dinov2, Apache 2.0; bytedance/ibot, Apache 2.0); no code is copied. Their
-weights are not in this repository: PE-Spatial-B16-512, SigLIP 2, DINOv2 ViT-B/14 with registers
-(`dinov2_vitb14_reg4_pretrain.pth`) and iBOT ViT-B/16 (bytedance/ibot's release) are under Apache 2.0, C-RADIOv3-B under the NVIDIA Open Model License, and DINOv3 ViT-S/16, ViT-L/16 and ViT-H+/16 under the
-DINOv3 License (each repository asks the user to accept it). A run on one of them starts from its weights, so their licence
-applies to its checkpoints. The list, with links: README, "Other backbones".
+`avit/vit.py` implements Perception Encoder (PE-Spatial), SigLIP 2, C-RADIOv3, DINOv2 and iBOT in PyTorch. It was written
+from the official code, and no code is copied: facebookresearch/perception_models (Apache 2.0), the SigLIP model in Hugging
+Face transformers (Apache 2.0), the code in the nvidia/C-RADIOv3-B repository, facebookresearch/dinov2 (Apache 2.0) and
+bytedance/ibot (Apache 2.0).
 
-`avit/vggt_omega.py` maps the weights of VGGT-Omega's encoder (facebook/VGGT-Omega on Hugging Face, gated) onto
-`avit/dinov3.py`'s model. They are under the FAIR Noncommercial Research License, and so is a model trained from them.
+The weights are not included in this repository. PE-Spatial-B16-512, SigLIP 2, DINOv2 ViT-B/14 with registers
+(`dinov2_vitb14_reg4_pretrain.pth`) and iBOT ViT-B/16 (the bytedance/ibot release) are under Apache 2.0. C-RADIOv3-B is
+under the NVIDIA Open Model License. DINOv3 ViT-S/16, ViT-L/16 and ViT-H+/16 are under the DINOv3 License, which each
+repository asks you to accept. A model trained from one of these backbones starts from its weights, so the licence of the
+weights also applies to its checkpoints. See README, "Other backbones", for the list.
+
+`avit/vggt_omega.py` maps the weights of the VGGT-Omega encoder (facebook/VGGT-Omega on Hugging Face, gated) onto the model
+in `avit/dinov3.py`. These weights are under the FAIR Noncommercial Research License, and so is any model trained from them.
 
 ## Segment This Thing's foveation pattern (no code included)
 
-`avit/fovea.py` writes out the foveation pattern of Segment This Thing (Schmidt and Newcombe, "Segment This
-Thing: Foveated Tokenization for Efficient Point-Prompted Segmentation", CVPR 2025): 172 tokens of 16 x 16 px at strides 1,
-2, 4, 6 and 8. STT's code is not used; the pattern was checked to give the same tokens as STT's `Foveator`.
+`avit/fovea.py` implements the foveation pattern of Segment This Thing (Schmidt and Newcombe, "Segment This Thing: Foveated
+Tokenization for Efficient Point-Prompted Segmentation", CVPR 2025): 172 tokens of 16 x 16 px at strides 1, 2, 4, 6 and 8.
+The STT code is not used. We checked that the pattern gives the same tokens as the `Foveator` in STT.
 
 ## SA-V (data not included)
 
-The models are trained on frames of SA-V's training videos (Meta, released with SAM 2 under CC BY 4.0). The frames are not in
-this repository; `prepare_sav.py` makes them from the downloaded tars.
+We train the models on frames from the SA-V training videos (Meta, released with SAM 2 under CC BY 4.0). The frames are not
+included in this repository. Use `prepare_sav.py` to extract them from the downloaded tars.
 
 ## The benchmark
 
-`benchmark/NOTICE.md` lists what the benchmark uses of others.
+See `benchmark/NOTICE.md` for the third-party material that the benchmark uses.

@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
-"""Prepare SA-V's training videos for train_canvas.py: the frames, and their index.
+"""Extract the frames of the SA-V training videos and write the index that train_canvas.py reads.
 
-SA-V (the video set of SAM 2; CC BY 4.0) ships its training split as tars, sav_NNN.tar, each holding sav_train/sav_NNN/<video>.mp4
-(24 fps) with <video>_manual.json, whose "masklet" has one entry per annotated frame: every 4th frame of the video, 6 fps.
-This script reads the tars in place (nothing is unpacked), keeps the annotated frames of every video that has manual
-annotations, and writes
+The SA-V training split (the video dataset of SAM 2, CC BY 4.0) comes as tars, sav_NNN.tar. Each tar contains
+sav_train/sav_NNN/<video>.mp4 (24 fps) and <video>_manual.json. The "masklet" entry of the JSON has one item per annotated
+frame, which is every 4th frame (6 fps). The script reads the tars without unpacking them. It keeps the annotated frames of
+every video that has manual annotations, and writes:
 
-    OUT/train/JPEGImages/<video>/<k:05d>.jpg    frame k of the kept ones, reduced with a box filter so that its long side is at
-                                                most 1,280 px (never enlarged), JPEG quality 90
+    OUT/train/JPEGImages/<video>/<k:05d>.jpg    kept frame k, as a JPEG with quality 90. A frame with a long side over
+                                                1,280 px is reduced to 1,280 px with a box filter. Frames are never enlarged.
     OUT/index_train.json                        {"split": "train", "frames_dir": "train", "videos": {<video>: {"W", "H",
                                                 "frames": ["00000", ...]}}}
 
-which is what avit/data.py reads (YouTube-VOS's layout). The masks are not written: training uses the frames only. Each
-video is written to a temporary folder and moved into place when complete, so running the script again skips the finished
-videos and redoes an interrupted one; the index is built from what is in OUT at the end.
+This is the layout that avit/data.py reads (as in YouTube-VOS). The masks are not saved, because training only uses frames.
 
-The paper's models were trained on the tars sav_000 to sav_007: 7,376 videos, 613,664 frames.
+Each video is written to a temporary folder and moved into place when it is complete. If you run the script again, it skips
+the finished videos and redoes any that were interrupted. The index is built at the end from what is in OUT.
+
+We trained the models in the paper on the tars sav_000 to sav_007 (7,376 videos, 613,664 frames):
 
     python prepare_sav.py --raw RAW --tars sav_000,sav_001,sav_002,sav_003,sav_004,sav_005,sav_006,sav_007 --out OUT --workers 32
 
-(RAW: the folder with the downloaded tars. Needs opencv-python besides the package's requirements.)
+RAW is the folder with the downloaded tars. The script reads the videos with OpenCV.
 """
 from __future__ import annotations
 
@@ -36,11 +37,11 @@ from pathlib import Path
 import cv2
 from PIL import Image
 
-MAX_SIDE, STEP = 1280, 4          # the long side's limit in px; every STEP-th frame of the video is kept
+MAX_SIDE, STEP = 1280, 4          # maximum long side in px, and the step between the frames that are kept
 
 
 def scan(tar_path):
-    """{video: {"mp4": (offset, size), "manual": (offset, size)}} for the videos with both, read from the tar's headers."""
+    """Read the headers of a tar: {video: {"mp4": (offset, size), "manual": (offset, size)}} for the videos with both files."""
     out = {}
     with tarfile.open(tar_path, "r:") as tf:
         for ti in tf:
@@ -61,7 +62,8 @@ def read(path, off_size):
 
 
 def process(job):
-    """One video: its annotated frames to OUT/train/JPEGImages/<video>/. -> (video, status, frames written, frames annotated)."""
+    """Write the annotated frames of one video to OUT/train/JPEGImages/<video>/. Returns (video, status, frames written,
+    frames annotated)."""
     tar_path, vid, rec, out = job
     fdir = out / "train" / "JPEGImages" / vid
     if fdir.exists():
@@ -93,7 +95,7 @@ def process(job):
         if k == 0:
             return vid, "no frames decoded", 0, n_ann
         fdir.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(tdir), str(fdir))                  # moved when complete: the folder marks a finished video
+        shutil.move(str(tdir), str(fdir))                  # moved when complete, so the folder marks a finished video
         return vid, "ok", k, n_ann
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -109,7 +111,8 @@ def index_entry(vdir):
 
 
 def build_index(out, workers):
-    """OUT/index_train.json from the videos in OUT/train/JPEGImages (module docstring)."""
+    """Write OUT/index_train.json from the videos in OUT/train/JPEGImages (module docstring). Returns the number of videos and
+    the number of frames."""
     vdirs = sorted(p for p in (out / "train" / "JPEGImages").iterdir() if p.is_dir())
     with Pool(workers) as p:
         videos = {v: e for v, e in p.imap_unordered(index_entry, vdirs, chunksize=64) if e is not None}
@@ -122,11 +125,11 @@ def build_index(out, workers):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--raw", required=True, help="the folder with SA-V's training tars (sav_NNN.tar)")
-    ap.add_argument("--tars", required=True, help="comma-separated, e.g. sav_000,sav_001")
-    ap.add_argument("--out", required=True, help="the folder to write; give it to train_canvas.py as --data")
-    ap.add_argument("--workers", type=int, default=32)
-    ap.add_argument("--limit", type=int, default=0, help="videos per tar (0: all), for a trial")
+    ap.add_argument("--raw", required=True, help="folder with the SA-V training tars (sav_NNN.tar)")
+    ap.add_argument("--tars", required=True, help="tars to read, comma-separated, e.g. sav_000,sav_001")
+    ap.add_argument("--out", required=True, help="folder to write, which you pass to train_canvas.py as --data")
+    ap.add_argument("--workers", type=int, default=32, help="number of processes that decode videos (default: 32)")
+    ap.add_argument("--limit", type=int, default=0, help="number of videos to prepare per tar, for a quick test (0: all)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)

@@ -1,18 +1,22 @@
-"""avit: aViT, a foveated vision transformer that builds a backbone's feature map of a scene (DINOv3 ViT-B/16's by
-default) in a canvas memory from a sequence of glimpses (README).
+"""aViT: Active Vision Transformers.
 
-    inference  load a model and run it (avit.load, Model.run, avit.scene_from_image)
-    fovea      the frames, the foveation pattern, the zoom and the canvas grid
-    encoder    the foveated encoder (the backbone's layers on a glimpse's tokens) and the glimpsers
-    canvas     the canvas model (read, token block, write, rescale, read-out) and the reading of a run's arguments
-    teacher    the backbone on the whole scene (the target) and the standardisation
-    backbones  the backbones aViT can be built on (the encoder and the teacher together)
-    dinov3     DINOv3 ViT in plain PyTorch
-    vit        Perception Encoder, SigLIP 2, C-RADIO, DINOv2 and iBOT in plain PyTorch
-    tokensets  glimpses made of several fixations, level sets, tilings, splits and merges
-    rope       CanViT's 2D RoPE
-    data       SA-V frames and clips, the held-out split
-    validate   the held-out numbers
+This package turns a pretrained ViT into an active one. The model looks at a scene through a sequence of foveated glimpses.
+The encoder is a pretrained ViT (DINOv3 ViT-B/16 by default), fine-tuned to work on the glimpses. A memory, the canvas,
+accumulates the feature map of that ViT for the whole scene. See the README for how to run and train a model.
+
+    inference   load a model and run it (avit.load, Model.run)
+    fovea       frames, the glimpse pattern, zoom and the canvas grid
+    tokensets   glimpses with several fixations, level sets, tilings, splits and merges
+    encoder     the foveated encoder, which runs the backbone layers on the tokens of a glimpse
+    canvas      the canvas model, and reading the arguments of a run
+    teacher     the backbone on the whole scene, which gives the target, and the standardisation
+    backbones   the backbones that aViT can start from
+    dinov3      DINOv3 in plain PyTorch
+    vit         Perception Encoder, SigLIP 2, C-RADIO, DINOv2 and iBOT in plain PyTorch
+    vggt_omega  the VGGT-Omega encoder
+    rope        the 2D RoPE from CanViT
+    data        SA-V frames and clips, and the held-out split (avit.scene_from_image)
+    validate    losses on held-out data
 """
 from .data import scene_from_image
 from .inference import Model, load

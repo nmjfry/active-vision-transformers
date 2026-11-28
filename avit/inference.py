@@ -1,62 +1,81 @@
-"""Run a trained model on scenes.
+"""Load a trained model and run it on scenes.
 
     import avit
-    model = avit.load("runs/avit512_s0/best.pt", stats="runs/stats_crop512.pt")   # a training checkpoint with its statistics,
-                                                                                  # or an export (export.py) alone
-    scene = avit.scene_from_image("photo.jpg", model.frame)    # (3, 512, 512) uint8: the scene of the run's frame
-    out = model.run(scene, fixations=[(256, 256), (100, 400)])
-    out["features"]   # (1, 2, 32, 32, 768) float32: DINOv3 ViT-B/16's patch features of the scene, predicted after 1 and after
-                      # 2 glimpses (the teacher's raw feature space; standardised=True for the standardised one the loss uses)
-    out["canvas"]     # (1, 2, 1040, 768) float32: the 16 register cells, then the 32 x 32 cells row-major
-    nxt = model.run(next_frame, fixations=[(300, 200)], canvas=out["last"])   # carry the canvas to the next frame of a video
+    model = avit.load("runs/avit512_s0/best.pt", stats="runs/stats_dinov3_vitb16_crop512.pt")
+    scene = avit.scene_from_image("photo.jpg", model.frame)       # (3, 512, 512) uint8
+    out = model.run(scene, fixations=[(256, 256), (100, 400)])    # two glimpses
+    out["features"]   # (1, 2, 32, 32, 768) float32: the predicted feature map after 1 and after 2 glimpses
+    out["canvas"]     # (1, 2, 1040, 768) float32: the canvas after each, 16 register cells then the 32 x 32 cells by rows
+    nxt = model.run(next_frame, fixations=[(300, 200)], canvas=out["last"])   # keep the canvas for the next video frame
 
-Fixations are (x, y) in px of the scene, x to the right and y down. Scenes (B, 3, S, S) and fixations (B, K, 2) can be batched.
-The canvas is carried from glimpse to glimpse; canvas= continues from an earlier one. model.passes (1 by default) sets the passes a
-glimpse. A run's frame (fovea.py, "Frames") decides its scenes: avit.scene_from_image(image, model.frame) makes one (the 512 px
-crop 96 px in from the left and top of the image's centre square at 720 px, or that 720 px square), and the features are
-(B, K, G, G, D) for the frame's G x G canvas (45 x 45 in the 720 px frame). Without a frame, scene_from_image gives the first
-model's 1280 px scene.
+The example uses a DINOv3 ViT-B/16 model trained in the 512 px frame. In general the features are (B, K, G, G, D): for each
+of B scenes and after each of K glimpses, the predicted backbone patch features on the G x G canvas of the frame. The canvas
+is the memory of the model.
 
-Another frame: load(..., frame="crop512") runs a model in a frame other than its own with the same cell size (16 px): a run of
-the 720 px frame on 512 px scenes with a 32 x 32 canvas. The canvas attention's RoPE positions are in units of half the scene,
-so they are scaled by the new scene over the training scene (512 / 720): a cell then keeps the RoPE spacing it was trained with
-(rope_rescale=False leaves them unscaled, for comparison). The encoder's positions are in 640 px units in every frame and need
-no change. The read-out's statistics are per position, so stats= must be the new frame's; an inference file made for another
-frame (make_bench_folder.py --frame) holds them and its frame ("run_frame").
+Loading. Use avit.load with a training checkpoint (best.pt or last.pt) and stats=, the statistics file from the same run. It
+also reads a file written by export.py, which contains its own statistics.
 
-Zoom (fovea.py, "Zoom"; the paper's zoom factor): model.run(..., zoom=z) runs every glimpse at zoom z, or zoom=[z1, ..., zK]
-each glimpse at its own. z = 2 gives boxes of half their native side over half the field (the glimpse sees the scene resized
-to floor(S z) px, 2 times enlarged), and z = 0.5 boxes twice as large over twice the field. Fixations stay in px of the scene.
-z = 1, or zoom=None with no zoom in the file, is the native glimpse. An inference file may hold one zoom for every glimpse
-("zoom"; make_bench_folder.py --zoom), used when run() is given none; a file written before the zoom had the paper's sense
-(its "format" is not FORMAT) holds the inverse, and load turns it over. Zooms from 1/4 to 4 are allowed; the models are trained
-at zooms 1/2 to 2.
+Scenes. A scene is (3, S, S) uint8, or (B, 3, S, S) for a batch. The frame of the run (fovea.Frame) sets the side S and the
+canvas grid G: 512 px and 32 x 32 for "crop512", 720 px and 45 x 45 for "720". avit.scene_from_image(image, model.frame)
+makes a scene from the centre square of an image (avit/data.py).
 
-Other backbones (avit/backbones.py): a run records its backbone, and load builds that encoder (its weights are in the
-checkpoint); the features are then (B, K, G, G, D) in that model's own feature space, and model.backbone is its entry.
-load(..., backbone=NAME) refuses a checkpoint of another backbone; stats= must be the run's backbone's.
+Fixations. A fixation is (x, y) in px of the scene, with x to the right and y down. Each fixation is one glimpse, so
+fixations are (K, 2), or (B, K, 2) for a batch. The canvas is kept from one glimpse to the next. Pass canvas= to continue
+from an earlier canvas, such as out["last"] of the previous video frame. model.passes (1 by default) sets the passes per
+glimpse.
 
-Token sets (avit/tokensets.py; README, "Several fixations in one glimpse"). model.run(..., case=CASE) makes each
-glimpse a token set in place of one fixation's pattern:
-    out = model.run(scenes, fixations, case="tile64")          # fixations (B, K, F, 2) or (K, F, 2): F fixations a glimpse
+Outputs. The features are in the feature space of the teacher. standardised=True returns the standardised features that the
+loss uses. counts=[...] returns the outputs after those numbers of glimpses only. See Model.run for the rest.
+
+Another frame. load(..., frame="crop512") runs a model in a frame other than the one it was trained in, if both have the
+same cell size (16 px). A model trained in the 720 px frame can then run on 512 px scenes with a 32 x 32 canvas. Three
+things follow. The RoPE positions of the canvas attention are in units of half the scene, so load scales them by the new
+scene side over the training scene side (512 / 720). A cell then keeps the RoPE spacing it was trained with.
+rope_rescale=False leaves them unscaled, for comparison. The encoder positions are in 640 px units in every frame and need
+no change. The read-out statistics are per position, so stats= must be for the new frame. An inference file made for another
+frame (make_bench_folder.py --frame) contains those statistics and the frame name ("run_frame").
+
+Zoom. model.run(..., zoom=z) runs every glimpse at zoom z, the zoom factor from the paper. zoom=[z1, ..., zK] sets one zoom
+per glimpse. At z = 2 every box has half its native side, so the glimpse is finer and covers half the field. At z = 0.5 the
+boxes are twice as large and cover twice the field. z = 1 is the native glimpse. Fixations stay in px of the scene. The
+glimpse is taken from the scene resized to floor(S z) px (fovea.zoom_side). Zooms from 1/4 to 4 are allowed. The models are
+trained at zooms from 1/2 to 2. An inference file can store one zoom for every glimpse ("zoom", written by
+make_bench_folder.py --zoom). run() uses it when no zoom is given. A file whose "format" is not FORMAT stores the inverse of
+the factor, and load inverts it.
+
+Other backbones (avit/backbones.py). The backbone is saved with a run, and load builds that encoder from the weights in the
+checkpoint. The features are then in the feature space of that backbone, and model.backbone is its registry entry. stats=
+must be the statistics for that backbone. load(..., backbone=NAME) refuses a checkpoint of another backbone.
+
+Token sets (avit/tokensets.py and README, "Running a model"). A glimpse can be a token set instead of the pattern of one
+fixation:
+
+    out = model.run(scenes, fixations, case="tile64")          # fixations (B, K, F, 2) or (K, F, 2): F fixations per glimpse
     out = model.run(scenes, fixations, case="dropped", zoom=[1, 2], levels=[tokensets.band(1, 4), tokensets.FULL])
-    out = model.run(scenes, fixations, boxes=[[np.array([[x0, y0, side], ...])] * B] * K)   # explicit boxes
-case is one of tokensets.CASES (single, separate, dropped, tile64, tile128, budget, random); the first fixation of each glimpse is
-its reference point (the encoder's positions are relative to it). zoom is Model.run's zoom (the token set is laid out in the
-scene resized by the zoom, tokensets.py's factor f, by its rule floor(S f + 1e-6)). levels: a level set per fixation (tokensets.band,
-tokensets.rings), for single, separate and dropped, the same for every glimpse, or one such list per glimpse. budget and random draw
-from a numpy generator seeded with seed. boxes: in place of case, explicit boxes for each glimpse and scene, (n, 3) x0, y0, side in
-px of the scene (at zoom 1; sides multiples of 16, each box with some part in the scene), with fixations (B, K, 2) the glimpses'
-reference points. return_boxes=True adds out["boxes"] (for each glimpse, a list of B (n, 3) float arrays: x0, y0, side in scene
-px), out["levels"] (each box's level 0 to 4) and out["tokens"] (B, K), the tokens of each glimpse. Not for runs with STT's learned
-positions or the ramp, whose positions belong to the pattern's boxes.
+    out = model.run(scenes, fixations, boxes=[[np.array([[x0, y0, side], ...])] * B] * K)   # your own boxes
 
-Runs with the CLS state also return out["cls"], (B, K, D) float32: the teacher's CLS token of the scene, predicted after
-each glimpse; their canvas has one more row, the CLS state first. Runs with the CLS read-out (train_canvas.py --cls-out;
-canvas.ClsReadout) return out["cls"] the same way, with the canvas as without it; Model.box_cls(canvas, boxes) gives the CLS of
-boxes of the scene from a canvas (--cls-out canvas or both, trained with --cls-boxes). With --cls-acc the read-out's memory
-of the glimpses so far travels with out["last"], as two more rows after the cells (split_state, join_state), so passing
-"last" back as canvas= continues the canvas and the CLS's memory together; out["canvas"] holds the canvases alone.
+    case           One of tokensets.CASES: single, separate, dropped, tile64, tile128, budget, random. The first fixation of
+                   each glimpse is its reference point, and the encoder positions are relative to it.
+    zoom           As above. The token set is laid out in the scene resized by the zoom.
+    levels         One level set per fixation (tokensets.band, tokensets.rings), for the cases single, separate and dropped.
+                   Give one list for every glimpse, or a list of such lists with one per glimpse.
+    seed           The seed of the numpy generator that the cases budget and random draw from.
+    boxes          Your own boxes, instead of case, zoom and levels. boxes[k][b] is an (n, 3) array of x0, y0, side in px of
+                   the scene, for glimpse k of scene b. Sides are multiples of 16 px and each box is partly inside the
+                   scene. fixations are then (B, K, 2), the reference points of the glimpses.
+    return_boxes   Adds three outputs. out["boxes"] has, for each glimpse, a list of B (n, 3) float arrays of x0, y0, side
+                   in scene px. out["levels"] has the level of each box, 0 to 4. out["tokens"] is (B, K), the token count of
+                   each glimpse.
+
+Token sets do not work with STT's learned positions or the ramp, because those positions belong to the pattern boxes.
+
+CLS outputs. A model trained with the CLS read-out (train_canvas.py --cls-out, canvas.ClsReadout) also returns out["cls"],
+(B, K, D) float32: the teacher's CLS token of the scene, predicted after each glimpse. The canvas is the same as without the
+read-out. Model.box_cls(canvas, boxes) returns the CLS of boxes of the scene from a canvas, for models trained with
+--cls-out canvas or both and --cls-boxes. With --cls-acc the read-out keeps its own memory of the glimpses so far. This
+memory is stored in out["last"], as two more rows after the cells (split_state, join_state). Passing "last" back as canvas=
+therefore continues the canvas and the memory together. out["canvas"] contains the canvases alone. A model with the CLS
+state returns out["cls"] in the same way. Its canvas has one more row, the CLS state, which comes first.
 """
 from __future__ import annotations
 
@@ -72,7 +91,7 @@ from .encoder import Encoder, Glimpser, TokenSetGlimpser
 from .fovea import FRAMES, Fovea, frame_of, zoom_side
 from .teacher import Standardiser
 
-FORMAT = "avit inference 2"            # an inference file's format (export.py); 2: its zoom has the paper's sense
+FORMAT = "avit inference 2"            # inference file format (export.py). In format 2 the zoom is the factor from the paper
 
 
 class Model:
@@ -85,7 +104,7 @@ class Model:
         self.trained_frame = frame_of(args)
         name = frame or ck.get("run_frame")
         self.frame = FRAMES[name] if name else self.trained_frame
-        cfg = cfg_from_args(args, ck["model"])                          # the weights: a run without position-only terms
+        cfg = cfg_from_args(args, ck["model"])                          # the weights show if it has position-only terms
         other = self.frame != self.trained_frame
         if other:                                                       # another frame (module docstring)
             t = self.trained_frame
@@ -95,12 +114,12 @@ class Model:
         self.m = FeatCanvas(cfg).to(device).eval()
         self.m.load_state_dict(ck["model"])
         self.enc = Encoder(device, ckpt=ck, fill=fill_of(args), head=not args.get("tok768"), **enc_rope_of(args)).eval()
-        if args.get("enc_rope_size_ramp"):                              # the ramp at the checkpoint's step
+        if args.get("enc_rope_size_ramp"):                              # the ramp at the step of the checkpoint
             self.enc.backbone.set_rope_ramp(ramp_of(args, ck.get("step")))
         self.glimpser = Glimpser(Fovea(device, fill=fill_of(args), frame=self.frame), self.enc, model=self.m)
         self.passes = passes_of(ck)
-        self.zoom = ck.get("zoom")                                      # the file's own zoom (module docstring, "Zoom"), or None
-        if self.zoom is not None and ck.get("format") != FORMAT:        # a file from before the zoom had the paper's sense
+        self.zoom = ck.get("zoom")                                      # zoom from the file (module docstring, "Zoom"), or None
+        if self.zoom is not None and ck.get("format") != FORMAT:        # an older format stores the inverse of the factor
             self.zoom = 1.0 / float(self.zoom)
         self.sides(self.zoom, 1)
         st = stats if (other and stats is not None) else (ck.get("stats") or stats)
@@ -110,15 +129,15 @@ class Model:
         assert self.std.mean.shape[0] == G2, (f"the statistics have {self.std.mean.shape[0]} positions, the {self.frame.name} "
                                               f"frame's canvas {G2}: give stats= of that frame")
         self.cls = self.m.c.cls
-        self.cls_out = self.m.c.cls_out                                 # the CLS read-out beside the model (canvas.ClsReadout)
-        if self.cls or self.cls_out:                                    # the CLS statistics: (768,) mean and std
+        self.cls_out = self.m.c.cls_out                                 # the CLS read-out next to the model (canvas.ClsReadout)
+        if self.cls or self.cls_out:                                    # the CLS statistics: mean and std per channel
             assert ck.get("cls_stats") is not None, "a run with a CLS output needs its cls_stats (in its checkpoints)"
             self.cls_std = Standardiser(ck["cls_stats"], device)
-        self.glimpser.cls = self.cls_out in ("glimpse", "both")         # the encoder also gives each glimpse's CLS
+        self.glimpser.cls = self.cls_out in ("glimpse", "both")         # the encoder also returns the CLS of each glimpse
 
     def sides(self, zoom, K):
-        """Each of K glimpses' resized scene side in px (fovea.py, "Zoom"), None for a native one: zoom None (the file's
-        own, else native), one number for every glimpse, or K numbers."""
+        """Return the side in px of the resized scene for each of K glimpses (fovea.zoom_side), with None for a native
+        glimpse. zoom is None for native glimpses, one number for every glimpse, or K numbers."""
         if zoom is None:
             return [None] * K
         z = torch.as_tensor(zoom, dtype=torch.float64).flatten().tolist()
@@ -133,8 +152,8 @@ class Model:
         return out
 
     def layouts(self, fixations, case=None, zoom=None, levels=None, boxes=None, seed=0):
-        """The token sets of K glimpses (module docstring, "Token sets"): a list of K lists of B tokensets.Layout. fixations
-        (B, K, F, 2) numpy or tensor with case, (B, K, 2) with boxes."""
+        """Make the token sets of K glimpses (module docstring, "Token sets"): a list of K lists of B tokensets.Layout.
+        fixations are (B, K, F, 2) with case and (B, K, 2) with boxes, as numpy or a tensor."""
         fx = np.asarray(fixations.cpu() if torch.is_tensor(fixations) else fixations, dtype=np.int64)
         S = self.frame.scene
         B, K = fx.shape[:2]
@@ -160,8 +179,8 @@ class Model:
         z = torch.as_tensor(1.0 if zoom is None else zoom, dtype=torch.float64).flatten().tolist()
         z = z * K if len(z) == 1 else z
         assert len(z) == K and all(0.25 <= v <= 4 for v in z), f"zoom: one number, or one per glimpse ({K}), from 0.25 to 4"
-        if levels is not None:                                       # a level set is (fill, bits): a list of them is for
-            levels = list(levels) if isinstance(levels[0][0], (list, tuple)) else [levels] * K   # every glimpse, else one per glimpse
+        if levels is not None:                                       # a level set is (fill, bits). levels is one list of
+            levels = list(levels) if isinstance(levels[0][0], (list, tuple)) else [levels] * K   # them, or one list per glimpse
         rng = np.random.default_rng(seed)
         return [[TS.make_layout(case, fx[b, k], z[k], rng, S, levels=None if levels is None else list(levels[k]))
                  for b in range(B)] for k in range(K)]
@@ -169,14 +188,27 @@ class Model:
     @torch.no_grad()
     def run(self, scenes, fixations, counts=None, canvas=None, return_canvas=True, standardised=False, to_cpu=True, zoom=None,
             case=None, levels=None, boxes=None, seed=0, return_boxes=False):
-        """scenes (3, S, S) or (B, 3, S, S) uint8; fixations (K, 2) or (B, K, 2) px (x, y) in the scene. Returns the
-        predicted features (B, len(counts), G, G, 768) after each count of glimpses in counts (default 1 .. K), the
-        canvas after each of them, and "last": the final canvas (on the device), to pass back as canvas=. A run with the CLS
-        state also returns "cls" (B, len(counts), 768): the predicted CLS token of DINOv3 after each count. to_cpu=False:
-        the outputs stay on the model's device (no copy to the CPU after each count; the benchmark's entry, avit_bench.py).
-        zoom: every glimpse at this zoom, or a list of K zooms, one per glimpse (module docstring, "Zoom"); None: the
-        inference file's own zoom if it has one, else native. case, levels, boxes, seed, return_boxes: glimpses made of token
-        sets (module docstring, "Token sets"); then fixations are (B, K, F, 2) with case, (B, K, 2) with boxes."""
+        """Take K glimpses of each scene and return the predictions.
+
+        scenes         (3, S, S) or (B, 3, S, S) uint8.
+        fixations      (K, 2) or (B, K, 2): (x, y) in px of the scene, one glimpse each.
+        counts         Return the outputs after these numbers of glimpses only. Default: 1 .. K.
+        canvas         A canvas to continue from: out["last"] of an earlier call. Default: the start canvas.
+        return_canvas  False leaves out["canvas"] out.
+        standardised   True returns the standardised features that the loss uses, not the teacher's own units.
+        to_cpu         False keeps the outputs on the model device, with no copy to the CPU after each count.
+        zoom           One zoom for every glimpse, or a list of K zooms (module docstring, "Zoom"). None uses the zoom
+                       stored in the inference file if there is one, otherwise the native glimpse.
+        case, levels, boxes, seed, return_boxes
+                       Use token sets as glimpses (module docstring, "Token sets"). fixations are then (B, K, F, 2) with
+                       case and (B, K, 2) with boxes.
+
+        Returns a dict:
+        "features"     (B, len(counts), G, G, D): the predicted features after each count of glimpses.
+        "canvas"       The canvas after each count.
+        "last"         The final canvas, on the device. Pass it back as canvas= to continue.
+        "counts"       The counts.
+        "cls"          (B, len(counts), D): the predicted CLS token after each count, for a model with a CLS output."""
         put = (lambda x: x.cpu()) if to_cpu else (lambda x: x)
         sc = torch.as_tensor(scenes)
         sc = sc[None] if sc.dim() == 3 else sc
@@ -209,7 +241,7 @@ class Model:
                 else:
                     f, g = self.glimpser(sc, fx[:, k], side=sides[k])
                 C, _ = self.m.glimpse(C, f, g, self.passes)
-                if self.cls_out:                                   # every glimpse: with cls_acc each goes into the memory
+                if self.cls_out:                                   # on every glimpse (with cls_acc each one goes into the memory)
                     q, mem = self.m.cls_step(C, g, mem)
                 if k + 1 in counts:
                     p = self.m.predict(C).float()
@@ -221,7 +253,7 @@ class Model:
                     if return_canvas:
                         canv_out.append(put(C.float()))
         out = {"features": torch.stack(feats_out, 1), "counts": counts, "last": self.join_state(C, mem)}
-        if sets and return_boxes:                                      # each glimpse's boxes in scene px, levels and counts
+        if sets and return_boxes:                                      # per glimpse: boxes in scene px, levels and token counts
             out["boxes"] = [[L.boxes.astype(np.float64) * (S / L.Sr) for L in glimpse] for glimpse in lay]
             out["levels"] = [[TS.level_of(L.boxes[:, 2]) for L in glimpse] for glimpse in lay]
             out["tokens"] = torch.tensor([[len(lay[k][b]) for k in range(K)] for b in range(B)])
@@ -232,8 +264,9 @@ class Model:
         return out
 
     def split_state(self, state):
-        """out["last"] of an earlier run() -> (the canvas, the CLS read-out's memory or None). With Cfg.cls_acc "last" has two
-        more rows after the cells, the memory (canvas.ClsReadout, "Accumulating"); a canvas without them starts an empty memory."""
+        """Split out["last"] of an earlier run() into (canvas, CLS read-out memory or None). With Cfg.cls_acc, "last" has
+        two more rows after the cells, which store the memory (canvas.ClsReadout). A canvas without them starts an empty
+        memory."""
         rows = self.m.npre + self.frame.grid ** 2
         if state.shape[1] == rows + 2:
             return state[:, :rows], state[:, rows:, :self.m.c.tdim].float()
@@ -241,18 +274,22 @@ class Model:
         return state, None
 
     def join_state(self, C, mem):
-        """The canvas to hand back as "last": with a memory of the CLS read-out, its two rows are put after the cells, so that
-        whatever carries the canvas to the next call carries the memory."""
+        """Return the canvas to give back as "last". A memory of the CLS read-out is added after the cells as two rows, so
+        that passing the canvas to the next call also passes the memory."""
         if mem is None:
             return C
         return torch.cat([C, torch.nn.functional.pad(mem.to(C.dtype), (0, C.shape[-1] - mem.shape[-1]))], 1)
 
     @torch.no_grad()
     def box_cls(self, canvas, boxes, standardised=False, to_cpu=True):
-        """The CLS of boxes of the scene, read from a canvas: for several objects in one canvas (a run with --cls-out canvas or
-        both, trained with --cls-boxes; canvas.ClsReadout.boxes). canvas (B, R + G*G, D): out["last"] of run(), or one count of
-        out["canvas"]; boxes (n, 4) or (B, n, 4), x0, y0, x1, y1 in scene px. Returns (B, n, D) float32: the teacher's CLS
-        of each box's crop as the read-out predicts it, in the teacher's own units unless standardised."""
+        """Predict the CLS of boxes of the scene from a canvas, for several objects in one canvas. This needs a model
+        trained with --cls-out canvas or both and with --cls-boxes (canvas.ClsReadout.boxes).
+
+        canvas   (B, R + G*G, D): out["last"] of run(), or one count of out["canvas"].
+        boxes    (n, 4) or (B, n, 4): x0, y0, x1, y1 in scene px.
+
+        Returns (B, n, D) float32: the predicted teacher CLS of the crop of each box, in the teacher's own units unless
+        standardised."""
         assert self.cls_out in ("canvas", "both"), "box_cls: a run with --cls-out canvas or both"
         C = self.split_state(torch.as_tensor(canvas).to(self.device))[0]
         bx = torch.as_tensor(boxes).to(self.device).float()
@@ -263,7 +300,12 @@ class Model:
 
 
 def load(path, device="cuda", stats=None, frame=None, rope_rescale=True, backbone=None):
-    """A model from an export (export.py) or from a training checkpoint (best.pt / last.pt; give stats=, the path
-    of the stats.pt its run used). frame: run it in another frame of the same cell size (module docstring). backbone: the
-    backbone the caller expects (module docstring, "Other backbones"); None: the checkpoint's own."""
+    """Load a model from a training checkpoint or from an export.
+
+    path           best.pt or last.pt of a run, or a file written by export.py.
+    stats          The statistics file from the same run. A training checkpoint needs it.
+    frame          The name of another frame with the same cell size to run the model in (module docstring, "Another
+                   frame").
+    rope_rescale   False leaves the canvas attention positions unscaled in another frame.
+    backbone       The backbone you expect (module docstring, "Other backbones"). None accepts the one in the checkpoint."""
     return Model(torch.load(path, map_location="cpu", weights_only=False), device, stats, frame, rope_rescale, backbone)
