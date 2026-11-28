@@ -1,0 +1,6 @@
+{
+ "thermal": {
+  "mask": "#ff987f"
+ },
+ "about": "Colours picked by hand, per colormap: slots (paperstyle.MODELS' slot: its colour; the light shade follows), sides (token box side: colour), mask, cross. They replace the rules' colours (paperstyle.palette_edits)."
+}

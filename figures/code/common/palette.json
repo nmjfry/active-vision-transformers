@@ -1,0 +1,30 @@
+{
+ "cmap": "thermal",
+ "layout": "analogous",
+ "root": null,
+ "spread": null,
+ "slots": [
+  [
+   "#32519b",
+   "#9dafd4"
+  ],
+  [
+   "#b1442b",
+   "#e1ac9e"
+  ],
+  [
+   "#cc5d43",
+   "#edb7a9"
+  ],
+  [
+   "#e8765b",
+   "#fac3b5"
+  ],
+  [
+   "#9d5988",
+   "#d4b2c8"
+  ]
+ ],
+ "edited": false,
+ "about": "The model colours in use: one [dark, light] pair per slot of paperstyle.MODELS. paperstyle.palette() reads it."
+}

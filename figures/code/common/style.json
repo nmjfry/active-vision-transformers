@@ -1,0 +1,15 @@
+{
+ "tokens": {
+  "better": "y label arrow",
+  "marker_size": 4,
+  "reference": "dashed",
+  "stamp": "chip",
+  "fixation": "theme cross",
+  "token_ramp": "theme",
+  "mask": "theme",
+  "depth_cmap": "theme",
+  "features": "OKLab",
+  "block_fill": "grey"
+ },
+ "about": "The style in use: a value per token of paperstyle.TOKENS; a token not listed keeps its default. paperstyle.py reads it."
+}

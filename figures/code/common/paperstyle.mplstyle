@@ -1,0 +1,101 @@
+# The paper's figure style as a matplotlib stylesheet. Written by `python paperstyle.py --mplstyle`
+# from paperstyle.py (and style.json, palette.json): edit those, not this file.
+#
+#     import matplotlib.pyplot as plt
+#     plt.style.use("paperstyle.mplstyle")     # the look alone: sizes, lines, axes, colours, output
+#
+# In a figure script, call ps.use() instead (import paperstyle as ps): it applies the same settings, registers
+# the font from fonts/, and draws legend swatches as rounded squares.
+
+# Font: TeX Gyre Termes, the Times of cvpr.sty, maths in STIX. Its files are in fonts/: ps.use() finds them; with
+# plt.style.use() alone, install them first.
+font.family:      serif
+font.serif:       TeX Gyre Termes, STIXGeneral, Times New Roman, Times, DejaVu Serif
+mathtext.fontset: stix
+
+# Text sizes, printed at these sizes since every figure is drawn at its LaTeX width (ps.paper_figure): titles 9 pt,
+# axis labels and legends 8 pt, tick labels 7 pt (never smaller).
+font.size:             8
+axes.titlesize:        9
+figure.titlesize:      9
+axes.labelsize:        8
+legend.fontsize:       8
+legend.title_fontsize: 8
+xtick.labelsize:       7
+ytick.labelsize:       7
+
+# Ink: text, labels and tick labels in near black.
+text.color:       262626
+axes.labelcolor:  262626
+axes.titlecolor:  262626
+xtick.labelcolor: 262626
+ytick.labelcolor: 262626
+
+# Lines: one width (1 pt) for every line, axes and ticks included. Markers have a thin ring in the background colour,
+# which keeps crossing markers apart.
+lines.linewidth:       1.0
+lines.markersize:      4.0
+lines.markeredgecolor: ffffff
+lines.markeredgewidth: 0.5
+lines.solid_capstyle:  round
+hatch.linewidth:       1.0
+patch.linewidth:       0.5
+patch.edgecolor:       ffffff
+
+# Axes: the x and y axes drawn in mid grey with short ticks, no top or right spine, no background grid. Which way is
+# better goes in the value axis's label (ps.value_axis).
+axes.facecolor:      ffffff
+axes.edgecolor:      808080
+axes.linewidth:      1.0
+axes.grid:           False
+axes.axisbelow:      True
+axes.spines.top:     False
+axes.spines.right:   False
+axes.spines.left:    True
+axes.spines.bottom:  True
+axes.titlepad:       3
+axes.labelpad:       1
+grid.color:          e6e6e6
+grid.linewidth:      1.0
+grid.linestyle:      -
+xtick.bottom:        True
+ytick.left:          True
+xtick.major.size:    2.5
+ytick.major.size:    2.5
+xtick.major.width:   1.0
+ytick.major.width:   1.0
+xtick.minor.width:   1.0
+ytick.minor.width:   1.0
+xtick.color:         808080
+ytick.color:         808080
+xtick.major.pad:     1.5
+ytick.major.pad:     1.5
+xtick.minor.visible: False
+ytick.minor.visible: False
+
+# Colours: a series drawn without a colour takes the model colours (palette.json) in the order of slots 0, 1, 4, 2, 3.
+# For a model, use ps.line(model): its colour is its slot's.
+axes.prop_cycle: cycler('color', ['32519b', 'b1442b', '9d5988', 'cc5d43', 'e8765b'])
+
+# Legends: no frame. ps.use() also draws every patch, bar and area handle as a rounded square swatch.
+legend.frameon:       False
+legend.handlelength:  1.8
+legend.labelspacing:  0.5
+legend.columnspacing: 1.2
+legend.borderaxespad: 0.3
+
+# Images: no smoothing (maps are cells).
+image.interpolation: nearest
+image.resample:      False
+
+# Output: white, PNG at 300 DPI, fonts embedded as TrueType in PDFs (no Type 3), tight. ps.save keeps a paper figure
+# (ps.paper_figure) at exactly its width.
+figure.facecolor:   ffffff
+figure.dpi:         150
+savefig.dpi:        300
+savefig.facecolor:  ffffff
+savefig.bbox:       tight
+savefig.pad_inches: 0.01
+pdf.fonttype:       42
+ps.fonttype:        42
+svg.fonttype:       none

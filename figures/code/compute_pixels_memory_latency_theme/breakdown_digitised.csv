@@ -1,0 +1,19 @@
+# Digitised from an earlier version of the paper's runtime figure: share_pct is a bar segment's width over its panel's,
+# which is DINOv3-B's time (100 %); ms is that share of DINOv3-B's printed time; printed_total_ms and printed_speedup are
+# the figure's labels.
+device,model,part,share_pct,ms,printed_total_ms,printed_speedup
+iPhone 13,DINOv3-B,tokens,1.0045,0.942,93.8,
+iPhone 13,DINOv3-B,encoder,98.9955,92.858,93.8,
+iPhone 13,aViT,tokens,1.2358,1.159,10.9,8.6
+iPhone 13,aViT,encoder,6.3095,5.918,10.9,8.6
+iPhone 13,aViT,update,4.0020,3.754,10.9,8.6
+Ryzen 9950X,DINOv3-B,tokens,0.5838,1.656,283.7,
+Ryzen 9950X,DINOv3-B,encoder,99.4162,282.044,283.7,
+Ryzen 9950X,aViT,tokens,0.5341,1.515,39.2,7.2
+Ryzen 9950X,aViT,encoder,9.8914,28.062,39.2,7.2
+Ryzen 9950X,aViT,update,3.3567,9.523,39.2,7.2
+Jetson Nano,DINOv3-B,tokens,0.5327,8.678,1629.1,
+Jetson Nano,DINOv3-B,encoder,99.4673,1620.422,1629.1,
+Jetson Nano,aViT,tokens,0.4374,7.126,166.0,9.8
+Jetson Nano,aViT,encoder,7.2858,118.693,166.0,9.8
+Jetson Nano,aViT,update,2.4682,40.209,166.0,9.8
