@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "active-vision-transformers"
+version = "0.1.0"
+description = "Active Vision Transformers (aViT): a pretrained vision transformer turned into a foveated one with a scene memory"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0",
+  "pillow>=11",
+  "torch>=2.9",
+]
+
+[project.optional-dependencies]
+data = ["opencv-python"]      # prepare_sav.py
+
+[project.urls]
+Repository = "https://github.com/nmjfry/active-vision-transformers"
+
+# The package is avit; the trainer and the other scripts are run from the repository (README). benchmark/ has its
+# own pyproject.toml.
+[tool.setuptools]
+packages = ["avit"]

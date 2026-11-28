@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+runs/
+*.pt
+*.safetensors
+hpc_logs/
+slurm_*.out
+build/
+dist/
+*.egg-info/
+.venv/
+.pytest_cache/
