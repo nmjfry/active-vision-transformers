@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self';">
+<title>Benchmark viewer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bench.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body class="viewer-page">
+<header id="bar">
+  <a href="./" id="home">Benchmark table</a>
+  <span class="view-pick" id="view-toggle" role="group" aria-label="View"></span>
+  <label>Task <select id="task"></select></label>
+  <label>Model <select id="model"></select></label>
+  <label>Setting <select id="setting"></select></label>
+  <label>Compare model <select id="compare-model"></select></label>
+  <label>Compare setting <select id="compare-setting"></select></label>
+  <label title="Sorted from the lowest score">Sample <select id="sample"></select></label>
+  <button id="prev" type="button">Previous</button>
+  <button id="next" type="button">Next</button>
+  <label id="time-box"><span id="timeline-name"></span> <input id="time" type="range" min="0" value="0"> <b id="time-value"></b></label>
+  <button id="panel-toggle" type="button" aria-pressed="true">Explanation</button>
+  <span id="message"></span>
+</header>
+<div id="stage">
+  <div id="canvas-box"><canvas id="the_canvas_id"></canvas></div>
+  <aside id="panel"></aside>
+</div>
+<script src="vendor/0.42.0/re_viewer.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

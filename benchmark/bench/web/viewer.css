@@ -1,0 +1,43 @@
+html, body.viewer-page { margin: 0; height: 100%; overflow: hidden; background: var(--page); color: var(--ink); }
+#bar { min-height: 44px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 12px; background: var(--surface); border-bottom: 1px solid var(--axis); font-size: 13px; box-sizing: border-box; }
+#bar label { display: inline-flex; gap: 5px; align-items: center; color: var(--ink-2); }
+#bar select { max-width: 210px; font-size: 13px; padding: 3px 6px; }
+#bar button { font-size: 13px; padding: 3px 9px; }
+#bar input[type="range"] { width: 130px; }
+#message { color: var(--ink-2); }
+#stage { position: absolute; left: 0; right: 0; bottom: 0; top: var(--bar-height, 44px); display: flex; }
+#canvas-box { position: relative; flex: 1; min-width: 0; }
+#the_canvas_id { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#panel { width: 390px; flex: none; overflow-y: auto; box-sizing: border-box; padding: 10px 14px 24px; border-left: 1px solid var(--axis); background: var(--surface); font-size: 13.5px; line-height: 1.55; }
+#panel.closed { display: none; }
+#panel h2 { font-size: 15px; margin: 2px 0 8px; }
+#panel details { border-top: 1px solid var(--grid); padding: 8px 0; }
+#panel summary { font-weight: 650; cursor: pointer; }
+#panel p { margin: 6px 0; color: var(--ink-2); }
+#panel .where { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+#panel code { font: 12px ui-monospace, monospace; background: var(--surface-2); padding: 0 3px; border-radius: 3px; }
+#panel table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0; }
+#panel th { text-align: left; font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--axis); padding: 3px 5px; }
+#panel td { border-bottom: 1px solid var(--grid); padding: 3px 5px; }
+#panel .num { text-align: right; font-variant-numeric: tabular-nums; }
+#panel .hint { color: var(--ink-2); background: var(--surface-2); border-radius: 6px; padding: 6px 8px; font-size: 12.5px; }
+#panel .tiles { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+#panel .tile { font-size: 11px; color: var(--ink-2); }
+#panel .tile canvas { display: block; border-radius: 3px; }
+#panel .bar-row { display: grid; grid-template-columns: 112px 1fr 38px; gap: 6px; align-items: center; font-size: 12.5px; margin: 3px 0; }
+#panel .bar-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#panel .bar-row .track { background: var(--surface-2); border-radius: 0 3px 3px 0; height: 11px; }
+#panel .bar-row .fill { height: 100%; border-radius: 0 3px 3px 0; }
+#panel .bar-row .value { text-align: right; font-variant-numeric: tabular-nums; }
+#panel .key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--ink-2); margin: 6px 0; }
+#panel .key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+#panel .switch { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+#panel .switch button { font-size: 12px; padding: 2px 8px; }
+#panel .class-chart { position: relative; }
+#panel .class-chart svg { display: block; width: 100%; height: auto; }
+#panel .class-chart .tip { position: absolute; top: 2px; display: none; pointer-events: none; background: var(--tip); color: var(--tip-ink); font-size: 12px; padding: 3px 6px; border-radius: 4px; white-space: nowrap; }
+#bar .view-pick { display: inline-flex; border: 1px solid var(--axis); border-radius: 6px; overflow: hidden; }
+#bar .view-pick button { border: 0; border-radius: 0; background: var(--surface); color: var(--ink); cursor: pointer; }
+#bar .view-pick button + button { border-left: 1px solid var(--axis); }
+#bar .view-pick button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+#bar .view-pick button:disabled { color: var(--muted); cursor: not-allowed; }

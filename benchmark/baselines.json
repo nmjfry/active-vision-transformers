@@ -1,0 +1,2705 @@
+{
+ "tasks": {
+  "davis": {
+   "title": "Video tracking",
+   "dataset": "DAVIS 2017 val",
+   "metric": "J&F",
+   "higher_better": true,
+   "digits": 1,
+   "rows": [
+    {
+     "label": "SAM 2.1-b+, centre square",
+     "value": 89.55,
+     "kind": "measured",
+     "conditions": "Trained tracker given each object's mask. Square frame resized to 1024² (aspect kept); each object is given at the first frame it occupies a cell of the 32 × 32 grid (SAM 2.1 through --track_object_appearing_later_in_video's path), same 61 objects and scoring rules as the model rows",
+     "source": "this system (job 8231726: SAM 2 official vos_inference, optimized, centre-square DAVIS)",
+     "flops": {
+      "one_pass_key": "SAM 2.1-b+ frame",
+      "note": "This system's measurement: one frame after the memory is full (from the 7th frame on) in a video with 2 objects. Grows with the number of objects"
+     }
+    },
+    {
+     "label": "SAM 2.1-t, centre square",
+     "value": 89.44,
+     "kind": "measured",
+     "conditions": "Trained tracker given each object's mask. Square frame resized to 1024² (aspect kept); each object is given at the first frame it occupies a cell of the 32 × 32 grid (SAM 2.1 through --track_object_appearing_later_in_video's path), same 61 objects and scoring rules as the model rows",
+     "source": "this system (job 8231726: SAM 2 official vos_inference, optimized, centre-square DAVIS)",
+     "flops": {
+      "one_pass_key": "SAM 2.1-t frame",
+      "note": "This system's measurement: one frame after the memory is full (from the 7th frame on) in a video with 2 objects. Grows with the number of objects"
+     }
+    },
+    {
+     "label": "Mask copy, centre square",
+     "value": 22.28,
+     "kind": "measured",
+     "conditions": "Keeps each object's given mask unchanged, without features; given at the first frame it occupies a cell of the 32 × 32 grid; same scene, 61 objects and scoring rules as the model rows",
+     "source": "this system (job 8231726)"
+    },
+    {
+     "label": "{teacher}, centre square 512²",
+     "kind": "measured",
+     "conditions": "Same scene as the model rows, same 30 videos, 32² output",
+     "source": "this system (the teacher of the DAVIS job)",
+     "policy": "whole frame",
+     "head": "label propagation: past 7, no neighbourhood limit, top-5, temperature 0.2",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-S, centre square 512²",
+     "value": 64.529,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Same scene as the model rows, same 30 videos, 32² output",
+     "source": "this system: DINOv3-S as the teacher of a job on the second cluster (one H200), the benchmark's job code; its heads kept in heads/dinov3_vits16",
+     "policy": "whole frame",
+     "head": "label propagation: past 7, no neighbourhood limit, top-5, temperature 0.2",
+     "flops": {
+      "one_pass": "DINOv3-S 512x512"
+     }
+    },
+    {
+     "label": "{teacher}, centre square 512², earlier evaluation setting",
+     "kind": "measured",
+     "conditions": "Same scene as the model rows, same 30 videos, 32² output",
+     "source": "this system (the teacher of the DAVIS job)",
+     "policy": "whole frame",
+     "head": "label propagation: past 15, circle radius 36, top-10, temperature 0.1",
+     "from_teacher": {
+      "own_setting": true
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    }
+   ],
+   "flops_basis": "one frame",
+   "variant": "our preferable: centre square",
+   "family": "davis",
+   "view": "our",
+   "reference_model": "canvit_b_released"
+  },
+  "davis_whole": {
+   "title": "Video tracking",
+   "dataset": "DAVIS 2017 val",
+   "metric": "J&F",
+   "higher_better": true,
+   "digits": 1,
+   "variant": "their preferable: whole image",
+   "note": "This table sees the whole image. A submitted model's scene is square, so it receives the whole image squashed, which may differ from how it was trained (a model that declares native scenes, scene_aspect native in SUBMISSION.md, receives it at its own aspect instead); the other methods' values were evaluated with the resizing each of them prefers. The teacher \"same input\" value uses the same squashed input as the submitted models.",
+   "rows": [
+    {
+     "label": "SAM 2.1-b+",
+     "value": 89.7,
+     "kind": "measured",
+     "conditions": "Trained tracker given the first-frame mask. SAM 2's own loader stretches the 854×480 frame to 1024×1024 (squash), scored at the original size",
+     "source": "this project's earlier measurement (foveated_canvit fair_latency, official vos_inference)",
+     "flops": {
+      "one_pass_key": "SAM 2.1-b+ frame",
+      "note": "This system's measurement: one frame after the memory is full (from the 7th frame on) in a video with 2 objects. Grows with the number of objects"
+     }
+    },
+    {
+     "label": "SAM 2.1-t",
+     "value": 89.0,
+     "kind": "measured",
+     "conditions": "Trained tracker given the first-frame mask. SAM 2's own loader stretches the 854×480 frame to 1024×1024 (squash), scored at the original size",
+     "source": "this project's earlier measurement (foveated_canvit fair_latency, official vos_inference)",
+     "flops": {
+      "one_pass_key": "SAM 2.1-t frame",
+      "note": "This system's measurement: one frame after the memory is full (from the 7th frame on) in a video with 2 objects. Grows with the number of objects"
+     }
+    },
+    {
+     "label": "DINOv3-B, short side 512, aspect kept",
+     "value": 72.1,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole frame (854×480 → 512×912, 32×57 output), scored at the original size. 62.7 with squash 512²",
+     "source": "this system (foveated_canvit eval/labelprop, official DAVIS evaluation, cluster job 8216017)",
+     "policy": "whole frame",
+     "head": "label propagation: past 7, no neighbourhood limit, top-5, temperature 0.2",
+     "flops": {
+      "one_pass": "DINOv3-B 512x912"
+     }
+    },
+    {
+     "label": "DINOv3-B, short side 512, aspect kept, earlier evaluation setting",
+     "value": 72.7,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole frame (854×480 → 512×912, 32×57 output), scored at the original size. 64.2 with squash 512²",
+     "source": "this system (foveated_canvit eval/labelprop, official DAVIS evaluation, cluster job 8216017)",
+     "policy": "whole frame",
+     "head": "label propagation: past 15, circle radius 36, top-10, temperature 0.1",
+     "flops": {
+      "one_pass": "DINOv3-B 512x912"
+     }
+    },
+    {
+     "label": "DINOv3 ViT-7B, short side 480 / 960 / 1440",
+     "value": 83.3,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "The paper's best value is at 1440. 480 gives 71.1, 960 gives 79.7. Larger model, whole frame with aspect kept (the long side fitted to a multiple of the patch size, stretched by 0.6% or less), scored at the original size",
+     "source": "DINOv3 (Siméoni et al., TMLR 2026) Table 5 (arXiv 2508.10104v1)",
+     "flops": {
+      "gflops": 329400,
+      "note": "1440 setting, estimate: the value for one frame computed with a formula that reproduces DINOv3 Fig. 16a (not in the paper)"
+     }
+    },
+    {
+     "label": "RTS (mask initialisation)",
+     "value": 80.2,
+     "kind": "paper",
+     "conditions": "One window per object, trained with labels, the window covers most of the frame. The window around the target is shrunk by a single scale (aspect kept), masks scored after being mapped back to the original frame size. Box-initialisation RTS in the same Table: 72.6",
+     "source": "RTS (Paul et al., ECCV 2022) Table 8"
+    },
+    {
+     "label": "DINOv3-B, short side 960",
+     "value": 77.2,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole frame with aspect kept (stretched by 0.2%), larger input, scored at the original size",
+     "source": "DINOv3 (Siméoni et al., TMLR 2026) Table 14 (arXiv 2508.10104v1)",
+     "flops": {
+      "one_pass": "DINOv3-B 960x1712"
+     }
+    },
+    {
+     "label": "DINOv3-B, short side 480",
+     "value": 70.4,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole frame, short side 480 with the long side rounded up to a multiple of 16 (854→864, width stretched by 1.2%), scored at the original size",
+     "source": "this project's earlier measurement (foveated_canvit validate v5_labelprop)",
+     "head": "label propagation: past 7, no neighbourhood limit, top-5, temperature 0.2",
+     "flops": {
+      "one_pass": "DINOv3-B 480x864"
+     }
+    },
+    {
+     "label": "SAT",
+     "value": 72.3,
+     "kind": "paper",
+     "conditions": "2 windows per object, trained with labels. The window around the target is shrunk by a single scale (aspect kept), masks scored after being mapped back to the original frame size",
+     "source": "SAT (Chen et al., CVPR 2020) Table 4",
+     "flops": {
+      "gflops": 26,
+      "note": "About 13 GMACs ×2 from SAT paper Table 5, one object/one frame"
+     }
+    },
+    {
+     "label": "D3S",
+     "value": 60.8,
+     "kind": "paper",
+     "conditions": "One window per object, trained with labels. The window around the target is shrunk by a single scale (aspect kept), masks scored after being mapped back to the original frame size. RTS Table 8 puts this row in the box-initialisation group (the D3S paper, Sec. 5.4, says it starts from the first-frame mask)",
+     "source": "D3S (Lukežič et al., CVPR 2020) Table 6: mean of J 57.8 and F 63.8. Cited from RTS (Paul et al., ECCV 2022) Table 8"
+    },
+    {
+     "label": "SiamMask",
+     "value": 56.4,
+     "kind": "paper",
+     "conditions": "Box initialisation, one window per object, trained with labels. The window around the target is shrunk by a single scale (aspect kept), masks scored after being mapped back to the original frame size. RTS Table 8 puts this row in the box-initialisation group",
+     "source": "SiamMask (Wang et al., CVPR 2019) Table 5: mean of J 54.3 and F 58.5. Cited from RTS (Paul et al., ECCV 2022) Table 8",
+     "flops": {
+      "gflops": 32,
+      "note": "About 16 GMACs ×2 as reported in SAT paper Table 5, one object/one frame"
+     }
+    },
+    {
+     "label": "First-frame mask copy",
+     "value": 22.9,
+     "kind": "measured",
+     "conditions": "Keeps the first mask unchanged, without features. Whole frame (480p) scored without resizing",
+     "source": "this project's earlier measurement"
+    },
+    {
+     "label": "DINOv3-B, 512² squash (CanViT's way)",
+     "value": 62.7,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "squashed": true,
+     "conditions": "squash: the whole image stretched to 512² (aspect changed), CanViT's way of evaluating. The row with DINOv3's own way (aspect kept) is 72.1. 32² output, scored at the original size",
+     "source": "this project's earlier measurement (foveated_canvit validate v5_labelprop)",
+     "policy": "whole frame",
+     "head": "label propagation: past 7, no neighbourhood limit, top-5, temperature 0.2",
+     "flops": {
+      "one_pass": "DINOv3-B 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-B, 512² squash (CanViT's way), earlier evaluation setting",
+     "value": 64.2,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "squashed": true,
+     "conditions": "squash: the whole image stretched to 512² (aspect changed), CanViT's way of evaluating. The row with DINOv3's own way (aspect kept) is 72.7. 32² output, scored at the original size",
+     "source": "this project's earlier measurement (canvas_slot_video matrix_20261106)",
+     "policy": "whole frame",
+     "head": "label propagation: past 15, circle radius 36, top-10, temperature 0.1",
+     "flops": {
+      "one_pass": "DINOv3-B 512x512"
+     }
+    }
+   ],
+   "flops_basis": "one frame",
+   "family": "davis",
+   "view": "their",
+   "reference_model": "canvit_b_released"
+  },
+  "ytvos": {
+   "title": "Video tracking",
+   "dataset": "YT-VOS",
+   "metric": "J&F",
+   "higher_better": true,
+   "digits": 1,
+   "rows": [
+    {
+     "label": "{teacher}, centre square 512²",
+     "kind": "measured",
+     "conditions": "Same scene as the model rows, same videos",
+     "source": "this system (the teacher of the tracking job)",
+     "policy": "whole frame",
+     "head": "label propagation: past 7, no neighbourhood limit, top-5, temperature 0.2",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-S, centre square 512²",
+     "value": 65.38,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Same scene as the model rows, same videos",
+     "source": "this system: DINOv3-S as the teacher of a job on the second cluster (one H200), the benchmark's job code; its heads kept in heads/dinov3_vits16",
+     "policy": "whole frame",
+     "head": "label propagation: past 7, no neighbourhood limit, top-5, temperature 0.2",
+     "flops": {
+      "one_pass": "DINOv3-S 512x512"
+     }
+    }
+   ],
+   "flops_basis": "one frame",
+   "variant": "our preferable: centre square",
+   "family": "ytvos",
+   "view": "our",
+   "reference_model": "canvit_b_released"
+  },
+  "ytvos_whole": {
+   "title": "Video tracking",
+   "dataset": "YT-VOS",
+   "metric": "J&F",
+   "higher_better": true,
+   "digits": 1,
+   "flops_basis": "one frame",
+   "variant": "their preferable: whole image",
+   "note": "This table sees the whole image. A submitted model's scene is square, so it receives the whole image squashed, which may differ from how it was trained (a model that declares native scenes, scene_aspect native in SUBMISSION.md, receives it at its own aspect instead); the other methods' values were evaluated with the resizing each of them prefers. The teacher \"same input\" value uses the same squashed input as the submitted models.",
+   "rows": [
+    {
+     "label": "DINOv3 ViT-7B, short side 480 / 960 / 1440",
+     "value": 80.7,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "The paper's own list (unreleased), so the samples differ. 480 gives 74.1, 960 gives 80.2. Larger model. Whole frame with aspect kept, scored at the original size",
+     "source": "DINOv3 (Siméoni et al., TMLR 2026) Table 5 (arXiv 2508.10104v1)",
+     "flops": {
+      "gflops": 329400,
+      "note": "1440 setting, estimate (not in the paper), one frame"
+     }
+    }
+   ],
+   "family": "ytvos",
+   "view": "their",
+   "reference_model": "canvit_b_released"
+  },
+  "mose": {
+   "title": "Video tracking",
+   "dataset": "MOSE",
+   "metric": "J&F",
+   "higher_better": true,
+   "digits": 1,
+   "rows": [
+    {
+     "label": "{teacher}, centre square 512²",
+     "kind": "measured",
+     "conditions": "Same scene as the model rows, same videos",
+     "source": "this system (the teacher of the tracking job)",
+     "policy": "whole frame",
+     "head": "label propagation: past 7, no neighbourhood limit, top-5, temperature 0.2",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-S, centre square 512²",
+     "value": 40.27,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Same scene as the model rows, same videos",
+     "source": "this system: DINOv3-S as the teacher of a job on the second cluster (one H200), the benchmark's job code; its heads kept in heads/dinov3_vits16",
+     "policy": "whole frame",
+     "head": "label propagation: past 7, no neighbourhood limit, top-5, temperature 0.2",
+     "flops": {
+      "one_pass": "DINOv3-S 512x512"
+     }
+    }
+   ],
+   "flops_basis": "one frame",
+   "variant": "our preferable: centre square",
+   "family": "mose",
+   "view": "our",
+   "reference_model": "canvit_b_released"
+  },
+  "mose_whole": {
+   "title": "Video tracking",
+   "dataset": "MOSE",
+   "metric": "J&F",
+   "higher_better": true,
+   "digits": 1,
+   "flops_basis": "one frame",
+   "variant": "their preferable: whole image",
+   "note": "This table sees the whole image. A submitted model's scene is square, so it receives the whole image squashed, which may differ from how it was trained (a model that declares native scenes, scene_aspect native in SUBMISSION.md, receives it at its own aspect instead); the other methods' values were evaluated with the resizing each of them prefers. The teacher \"same input\" value uses the same squashed input as the submitted models.",
+   "rows": [
+    {
+     "label": "DINOv3 ViT-7B, short side 480 / 960 / 1440",
+     "value": 55.6,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "The paper's own list (unreleased), so the samples differ. 480 gives 46.0, 960 gives 53.9. Larger model. Whole frame with aspect kept, scored at the original size",
+     "source": "DINOv3 (Siméoni et al., TMLR 2026) Table 5 (arXiv 2508.10104v1)",
+     "flops": {
+      "gflops": 329400,
+      "note": "1440 setting, estimate (not in the paper), one frame"
+     }
+    }
+   ],
+   "family": "mose",
+   "view": "their",
+   "reference_model": "canvit_b_released"
+  },
+  "ssv2": {
+   "title": "Action recognition",
+   "dataset": "Something-Something V2 val",
+   "metric": "top-1",
+   "higher_better": true,
+   "digits": 1,
+   "rows": [
+    {
+     "label": "DINOv3 ViT-7B",
+     "value": 70.1,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Larger model, per-model probe over 18 settings. Scored on the largest centre square, 256² (aspect kept, paper App. D.6). The aspect of the training crops is not in the paper, and the crops in Fig. 22 are not square",
+     "source": "DINOv3 (Siméoni et al., TMLR 2026) Table 6 (arXiv 2508.10104v1), one clip",
+     "flops": {
+      "gflops": 56800,
+      "note": "Estimate: 16 frames × 3.55 TFLOPs (DINOv3 Fig. 16a, 256²); the attentive probe (about 0.7 TFLOPs) is left out, as every row's head is"
+     }
+    },
+    {
+     "label": "{teacher}, centre square (this system)",
+     "kind": "measured",
+     "conditions": "Attentive probe trained on teacher features (square crop), same 24,777 videos, one clip; probe settings compared after 2 of 20 epochs (the paper trains all 18 for 20)",
+     "source": "this system (SSv2 teacher probe job)",
+     "head": "teacher attentive probe",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 256x256",
+      "times": 16
+     }
+    }
+   ],
+   "flops_basis": "one video (16 frames)",
+   "variant": "our preferable: centre square",
+   "family": "ssv2",
+   "view": "our"
+  },
+  "ssv2_whole": {
+   "title": "Action recognition",
+   "dataset": "Something-Something V2 val",
+   "metric": "top-1",
+   "higher_better": true,
+   "digits": 1,
+   "variant": "their preferable: whole image",
+   "note": "This table sees the whole image. A submitted model's scene is square, so it receives the whole image squashed, which may differ from how it was trained; the other methods' values were evaluated with the resizing each of them prefers. The teacher \"same input\" value uses the same squashed input as the submitted models.",
+   "rows": [
+    {
+     "label": "S2DNet",
+     "value": 66.4,
+     "kind": "paper",
+     "conditions": "Trained with labels, sees the whole frame first. Paper: frames resized to 256×256, then the centre 224² kept (squash), so about 77% of the frame is seen. The released code resizes the short side (aspect kept) but only has the Mini-Kinetics setting, so the paper is followed. The training crops also change the aspect",
+     "source": "S2DNet (Liang et al., ECCV 2022) Table 1",
+     "flops": {
+      "gflops": 70.0,
+      "note": "35 GMACs ×2 from the paper's Table 1, one clip"
+     },
+     "crop_subset": true
+    },
+    {
+     "label": "Uni-AdaFocus",
+     "value": 64.2,
+     "kind": "paper",
+     "conditions": "Trained with labels, sees the whole frame first. Scoring input: short side 256, then centre 224² (aspect kept). The training crops change the aspect (GroupMultiScaleCrop), and a glimpse stretches a rectangular region to 128². Because of the centre crop that method sets, it sees part of the image (for a 427×240 frame, 49% horizontally, 87.5% vertically). Sees 8 frames whole and 16 frames in part. The cost is the average with its sample-wise dynamic computation on (a video may stop early); without it the same 64.2 costs 24.2 (Table 4)",
+     "source": "Uni-AdaFocus (Wang et al., IEEE TPAMI 2025) Table 4",
+     "flops": {
+      "gflops": 37.6,
+      "note": "18.8 GMACs ×2 from the paper's Table 4, one video"
+     },
+     "crop_subset": true
+    },
+    {
+     "label": "AdaFocus V2",
+     "value": 59.6,
+     "kind": "paper",
+     "conditions": "Trained with labels, sees the whole frame first. Scoring input: short side 256, then centre 224² (aspect kept, App. A.1 and the code). The training crops change the aspect slightly (GroupMultiScaleCrop). Because of the centre crop that method sets, it sees part of the image (for a 427×240 frame, 49% horizontally, 87.5% vertically). Sees 8 frames whole and 12 frames in part",
+     "source": "AdaFocus V2 (Wang et al., CVPR 2022) Table 5",
+     "flops": {
+      "gflops": 37.0,
+      "note": "18.5 GMACs ×2 from the paper's Table 5, one video"
+     },
+     "crop_subset": true
+    },
+    {
+     "label": "GliTr, 128 px",
+     "value": 53.02,
+     "kind": "paper",
+     "conditions": "1 glimpse per frame, does not see the whole frame. Trained end to end with labels. Scoring input: short side 256, then centre 224² (per the code; the paper only says \"resize to 224×224\"). The training crops are stretched to an aspect of 3:4~4:3 (VideoMAE). Because of the centre crop that method sets, it sees part of the image (for a 427×240 frame, 49% horizontally, 87.5% vertically). An online classifier that does not see future frames (our probe reads the 16 frames at once)",
+     "source": "GliTr (Rangrej et al., WACV 2023) Table 1",
+     "budget": "K=1",
+     "crop_subset": true
+    },
+    {
+     "label": "GliTr, 96 px",
+     "value": 47.56,
+     "kind": "paper",
+     "conditions": "1 glimpse per frame, trained end to end with labels. Scoring input: short side 256, then centre 224² (per the code; the paper only says \"resize to 224×224\"). The training crops are stretched to an aspect of 3:4~4:3 (VideoMAE). Because of the centre crop that method sets, it sees part of the image (for a 427×240 frame, 49% horizontally, 87.5% vertically). An online classifier that does not see future frames (our probe reads the 16 frames at once)",
+     "source": "GliTr (Rangrej et al., WACV 2023) Table 1",
+     "budget": "K=1",
+     "crop_subset": true
+    }
+   ],
+   "flops_basis": "one video",
+   "family": "ssv2",
+   "view": "their"
+  },
+  "ade": {
+   "title": "Semantic segmentation",
+   "dataset": "ADE20K val",
+   "metric": "mIoU",
+   "higher_better": true,
+   "digits": 1,
+   "rows": [
+    {
+     "label": "released CanViT-B c64, C2F t=20",
+     "value": 45.89,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "canvas 64², with window size, trained with F-IID + R-IID",
+     "source": "CanViT (Berreby et al., NeurIPS 2026) arXiv v2 Table 5 (camera-ready Table 6). Value from the authors' data release (Figshare doi:10.6084/m9.figshare.32148076); the paper's Table gives one decimal place",
+     "policy": "C2F",
+     "budget": "21",
+     "head": "canvas probe"
+    },
+    {
+     "label": "released CanViT-B c32, C2F t=20",
+     "value": 44.18,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "With window size, trained with F-IID + R-IID",
+     "source": "CanViT (Berreby et al., NeurIPS 2026) arXiv v2 Table 4 (camera-ready Table 5). Value from the authors' data release (Figshare doi:10.6084/m9.figshare.32148076); the paper's Table gives one decimal place",
+     "policy": "C2F",
+     "budget": "21",
+     "head": "canvas probe"
+    },
+    {
+     "label": "AME (SETR)",
+     "value": 27.6,
+     "kind": "paper",
+     "conditions": "256×128 input, trained on the task, 8 glimpses",
+     "source": "AME (Pardyl et al., IJCAI 2023) Table 3. The same value is also in CanViT (NeurIPS 2026) Table 1",
+     "budget": "8",
+     "flops": {
+      "gflops": 311.5,
+      "note": "Value computed by the CanViT paper (not in the AME paper), 8 glimpses"
+     }
+    },
+    {
+     "label": "AdaGlimpse, 8 glimpses",
+     "value": 25.7,
+     "kind": "paper",
+     "conditions": "224×224 input, trained on the task",
+     "source": "AdaGlimpse (Pardyl et al., ECCV 2024) Table 3. The same value is also in CanViT (NeurIPS 2026) Table 1",
+     "budget": "8",
+     "flops": {
+      "gflops": 835.0,
+      "note": "Value computed by the CanViT paper (not in the AdaGlimpse paper)",
+      "series": "AdaGlimpse"
+     }
+    },
+    {
+     "label": "AME (MAE)",
+     "value": 24.4,
+     "kind": "paper",
+     "conditions": "256×128 input, trained on the task, 8 glimpses",
+     "source": "AME (Pardyl et al., IJCAI 2023) Table 3. The same value is also in CanViT (NeurIPS 2026) Table 1",
+     "budget": "8",
+     "flops": {
+      "gflops": 311.5,
+      "note": "Value computed by the CanViT paper (not in the AME paper), 8 glimpses"
+     }
+    },
+    {
+     "label": "FoAViS, 4 glimpses",
+     "value": 24.3,
+     "kind": "paper",
+     "conditions": "Paper after CanViT, different input and training",
+     "source": "FoAViS (Hassler et al., arXiv 2610.41987v1, not yet published) Table 2",
+     "budget": "4"
+    },
+    {
+     "label": "AdaGlimpse, 4 glimpses",
+     "value": 22.7,
+     "kind": "paper",
+     "conditions": "224×224 input, trained on the task",
+     "source": "AdaGlimpse (Pardyl et al., ECCV 2024) Table 3",
+     "budget": "4",
+     "flops": {
+      "gflops": 400.8,
+      "note": "Value computed by the CanViT paper",
+      "series": "AdaGlimpse"
+     }
+    },
+    {
+     "label": "DINOv3-B, 512 px, whole image, aspect kept",
+     "value": 47.759,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Short side 512, long side a multiple of 16, CanViT's released DINOv3-B probe for that resolution over the whole patch grid (not the DINOv3 paper's head), scored at the original size. 47.19 with the CanViT paper's squash 512²",
+     "source": "this system (tools/canvit_paper_ade.py --scene whole, CanViT's released probe, cluster job 8216027)",
+     "head": "DINOv3 probe",
+     "flops": {
+      "one_pass": "DINOv3-B ADE whole 512",
+      "note": "Mean over 2,000 images, a formula fitted to five measured sizes (error 0.02% or less)"
+     }
+    },
+    {
+     "label": "{teacher}, 512 px, 512² squash (this system)",
+     "kind": "measured",
+     "conditions": "Whole scene (512² squash), the same images as the model rows; probe trained on teacher features at 512 px by the canvas probe's recipe, selected on these images, kept for every model with this teacher",
+     "source": "this system (the teacher of the ADE20K job)",
+     "head": "teacher probe",
+     "from_teacher": {
+      "own_setting": false,
+      "except": [
+       "dinov3_vitb16"
+      ]
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-B, 256 px, whole image, aspect kept",
+     "value": 41.235,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Short side 256, long side a multiple of 16, CanViT's released DINOv3-B probe for that resolution over the whole patch grid (not the DINOv3 paper's head), scored at the original size. 40.6 with the CanViT paper's squash 512²",
+     "source": "this system (tools/canvit_paper_ade.py --scene whole, CanViT's released probe, cluster job 8216027)",
+     "head": "DINOv3 probe",
+     "flops": {
+      "one_pass": "DINOv3-B ADE whole 256",
+      "note": "Mean over 2,000 images, a formula fitted to five measured sizes (error 0.02% or less)"
+     }
+    },
+    {
+     "label": "DINOv3-B, 128 px, whole image, aspect kept",
+     "value": 31.16,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Short side 128, long side a multiple of 16, CanViT's released DINOv3-B probe for that resolution over the whole patch grid (not the DINOv3 paper's head), scored at the original size. 28.82 with the CanViT paper's squash 512²",
+     "source": "this system (tools/canvit_paper_ade.py --scene whole, CanViT's released probe, cluster job 8216027)",
+     "head": "DINOv3 probe",
+     "flops": {
+      "one_pass": "DINOv3-B ADE whole 128",
+      "note": "Mean over 2,000 images, a formula fitted to five measured sizes (error 0.02% or less)"
+     }
+    },
+    {
+     "label": "DINOv3-B, 512 px, 512² squash (CanViT's way)",
+     "value": 47.19,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "squashed": true,
+     "conditions": "squash: the whole image stretched to 512² (aspect changed), CanViT's way of evaluating. The row with DINOv3's input (aspect kept, same probe) is 47.76. Released probe",
+     "source": "CanViT (Berreby et al., NeurIPS 2026) passive comparison Table (App. D.3). Reproduced by this system with the CanViT evaluation code on the squash scene: 47.19 / 40.62 / 28.83",
+     "head": "DINOv3 probe",
+     "flops": {
+      "one_pass": "DINOv3-B 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-B, 256 px, 512² squash (CanViT's way)",
+     "value": 40.6,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "squashed": true,
+     "conditions": "squash: the whole image stretched to 512² then shrunk to 256² (aspect changed), CanViT's way of evaluating. The row with DINOv3's input (aspect kept, same probe) is 41.24. Released probe",
+     "source": "CanViT (Berreby et al., NeurIPS 2026) passive comparison Table (App. D.3). Reproduced by this system with the CanViT evaluation code on the squash scene: 47.19 / 40.62 / 28.83",
+     "flops": {
+      "one_pass": "DINOv3-B 256x256"
+     }
+    },
+    {
+     "label": "DINOv3-B, 128 px, 512² squash (CanViT's way)",
+     "value": 28.82,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "squashed": true,
+     "conditions": "squash: the whole image stretched to 512² then shrunk to 128² (aspect changed), CanViT's way of evaluating. The row with DINOv3's input (aspect kept, same probe) is 31.16. Released probe",
+     "source": "CanViT (Berreby et al., NeurIPS 2026) passive comparison Table (App. D.3). Reproduced by this system with the CanViT evaluation code on the squash scene: 47.19 / 40.62 / 28.83",
+     "flops": {
+      "one_pass": "DINOv3-B 128x128"
+     }
+    }
+   ],
+   "variant": "their preferable: whole image",
+   "flops_basis": "one image",
+   "flops_curves": {
+    "CanViT-B c32": {
+     "per_look": 15.8,
+     "read": 0,
+     "note": "The CanViT paper's 15.8 GFLOPs per glimpse (probe included)"
+    },
+    "CanViT-B c64": {
+     "per_look": 22.1,
+     "read": 0,
+     "note": "The CanViT paper's 22.1 GFLOPs per glimpse"
+    }
+   },
+   "family": "ade",
+   "view": "their",
+   "reference_model": "canvit_b_released"
+  },
+  "ade_square": {
+   "title": "Semantic segmentation",
+   "dataset": "ADE20K val",
+   "metric": "mIoU",
+   "higher_better": true,
+   "digits": 1,
+   "rows": [
+    {
+     "label": "DINOv3-B, 512 px, centre square",
+     "value": 48.635,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole scene, released probe (dv3b-512px). 47.19 with squash (paper)",
+     "source": "this system (job 8213324: CanViT evaluation code and released probe, images and labels cropped to the centre square). Running the same code on the squash scene reproduces the paper values",
+     "head": "DINOv3 probe",
+     "flops": {
+      "one_pass": "DINOv3-B 512x512"
+     }
+    },
+    {
+     "label": "{teacher}, 512 px, centre square (this system)",
+     "kind": "measured",
+     "conditions": "Whole scene (centre square), the same images as the model rows; probe trained on teacher features at 512 px by the canvas probe's recipe, selected on these images, kept for every model with this teacher",
+     "source": "this system (the teacher of the ADE20K job)",
+     "head": "teacher probe",
+     "from_teacher": {
+      "own_setting": false,
+      "except": [
+       "dinov3_vitb16"
+      ]
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-S, 512 px, centre square (this system)",
+     "value": 44.947,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole scene (centre square), the same images as the model rows; probe trained on DINOv3-S features at 512 px by the canvas probe's recipe, selected on these images",
+     "source": "this system: DINOv3-S as the teacher of a job on the second cluster (one H200), the benchmark's job code; its heads kept in heads/dinov3_vits16",
+     "head": "teacher probe",
+     "flops": {
+      "one_pass": "DINOv3-S 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-B, 256 px, centre square",
+     "value": 42.469,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole scene, smaller input, released probe. 40.6 with squash (paper)",
+     "source": "this system (job 8213324: CanViT evaluation code and released probe, images and labels cropped to the centre square). Running the same code on the squash scene reproduces the paper values",
+     "flops": {
+      "one_pass": "DINOv3-B 256x256"
+     }
+    },
+    {
+     "label": "DINOv3-B, 128 px, centre square",
+     "value": 31.134,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole scene, same input size as one glimpse, released probe. 28.82 with squash (paper)",
+     "source": "this system (job 8213324: CanViT evaluation code and released probe, images and labels cropped to the centre square). Running the same code on the squash scene reproduces the paper values",
+     "flops": {
+      "one_pass": "DINOv3-B 128x128"
+     }
+    }
+   ],
+   "variant": "our preferable: centre square",
+   "flops_basis": "one image",
+   "family": "ade",
+   "view": "our",
+   "reference_model": "canvit_b_released"
+  },
+  "imagenet": {
+   "title": "Image classification",
+   "dataset": "ImageNet-1k val",
+   "metric": "top-1",
+   "higher_better": true,
+   "digits": 1,
+   "rows": [
+    {
+     "label": "DINOv3-B, 512 px",
+     "value": 85.0,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole scene, teacher classifier. Short side 512, then centre 512² (aspect kept)",
+     "source": "CanViT (Berreby et al., NeurIPS 2026) arXiv v2 Table 10 (camera-ready Table 11)",
+     "flops": {
+      "one_pass": "DINOv3-B 512x512"
+     }
+    },
+    {
+     "label": "released CanViT-B, fine-tune",
+     "value": 84.5,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Fine-tuned on the classification task. Short side 512, then centre 512²",
+     "source": "CanViT (Berreby et al., NeurIPS 2026) Table 1"
+    },
+    {
+     "label": "released CanViT-B, C2F t=20",
+     "value": 81.13,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "With window size, trained with F-IID + R-IID, teacher classifier. Short side 512, then centre 512²",
+     "source": "CanViT (Berreby et al., NeurIPS 2026) arXiv v2 Table 6 (camera-ready Table 7). Value from the authors' data release (Figshare doi:10.6084/m9.figshare.32148076); the paper's Table gives one decimal place",
+     "policy": "C2F",
+     "budget": "21"
+    }
+   ],
+   "flops_basis": "one image",
+   "flops_curves": {
+    "CanViT-B c32": {
+     "glimpse_model": "canvit_b_released"
+    }
+   },
+   "variant": "our preferable: centre square",
+   "family": "imagenet",
+   "view": "our",
+   "reference_model": "canvit_b_released"
+  },
+  "imagenet_whole": {
+   "title": "Image classification",
+   "dataset": "ImageNet-1k val",
+   "metric": "top-1",
+   "higher_better": true,
+   "digits": 1,
+   "variant": "their preferable: whole image",
+   "note": "This table sees the whole image. A submitted model's scene is square, so it receives the whole image squashed, which may differ from how it was trained; the other methods' values were evaluated with the resizing each of them prefers. The teacher \"same input\" value uses the same squashed input as the submitted models.",
+   "rows": [
+    {
+     "label": "AdaGlimpse",
+     "value": 77.54,
+     "kind": "paper",
+     "conditions": "14 glimpses, trained on the task. Image stretched to 224×224 (squash)",
+     "source": "AdaGlimpse (Pardyl et al., ECCV 2024) Table 2. CanViT Table 1 reports it as 77.5",
+     "budget": "14"
+    },
+    {
+     "label": "AdaptiveNN",
+     "value": 82.2,
+     "kind": "paper",
+     "conditions": "Average 3.15 fixations, trained on the task. Short side 311, then centre 288² (per the code). Because of the centre crop that method sets, it sees part of the image (for a 4:3 image, 69% horizontally, 92.6% vertically). Before the fixations it skims the whole image once at low resolution (glance)",
+     "source": "AdaptiveNN (Wang et al., Nature Machine Intelligence 2025) Supplementary Data Table 2 (arXiv v1). The same value is also in CanViT Table 1",
+     "flops": {
+      "gflops": 9.7,
+      "note": "4.85 GMACs ×2 from the paper's Supplementary Tab. 2, average 3.15 fixations"
+     },
+     "crop_subset": true
+    },
+    {
+     "label": "Saccader (NASNet)",
+     "value": 75.03,
+     "kind": "paper",
+     "conditions": "6 glimpses, trained on the task. Square centre crop of 91% of the short side, then 331² (per the code). Because of the centre crop that method sets, it sees part of the image (for a 4:3 image, 68% horizontally, 91% vertically). Processes the whole image first to choose the locations",
+     "source": "Saccader (Elsayed et al., NeurIPS 2019) Sec. 4 body text. CanViT Table 1 reports it as 75.0",
+     "budget": "6",
+     "crop_subset": true
+    }
+   ],
+   "flops_basis": "one image",
+   "family": "imagenet",
+   "view": "their",
+   "reference_model": "canvit_b_released"
+  },
+  "nyu": {
+   "title": "Depth estimation",
+   "dataset": "NYUv2 test",
+   "metric": "RMSE",
+   "higher_better": false,
+   "digits": 3,
+   "rows": [
+    {
+     "label": "released CanViT-B c64, C2F t=20",
+     "value": 0.524,
+     "kind": "external",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Unverified third-party measurement. The scene is the same as in this table (centre 480² → 512², Eigen rows 45~470, 654 images). canvas 64², own probe (trained on random 480² squares). DINOv3-B in the same README gives 0.445 with this procedure (the DINOv3 paper: 0.373). The head procedure differs: trained 4,000 steps on 700 of the 795 labeled images and selected on 95, no horizontal-flip averaging (this table's model rows: 38,400 steps, selected on 654 images, flip averaging)",
+     "source": "GitHub tnadiedjoa/CanVIT-experiments README (no paper, commit 450b4dd)",
+     "budget": "21",
+     "head": "per-model",
+     "policy": "C2F",
+     "flops": {
+      "glimpse_model": "canvit_b_released_c64",
+      "looks": 21,
+      "series": "released CanViT-B c64 C2F"
+     }
+    },
+    {
+     "label": "{teacher}, centre square (this system)",
+     "kind": "measured",
+     "conditions": "Head trained on teacher features, centre 480² of the same 654 images, horizontal flip",
+     "source": "this system (NYU job)",
+     "head": "teacher head",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-S, centre square (this system)",
+     "value": 0.4433,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Head trained on DINOv3-S features, centre 480² of the same 654 images, horizontal flip",
+     "source": "this system: DINOv3-S as the teacher of a job on the second cluster (one H200), the benchmark's job code; its heads kept in heads/dinov3_vits16",
+     "head": "teacher head",
+     "flops": {
+      "one_pass": "DINOv3-S 512x512"
+     }
+    }
+   ],
+   "flops_basis": "one image",
+   "variant": "our preferable: centre square",
+   "family": "nyu",
+   "view": "our",
+   "reference_model": "canvit_b_released"
+  },
+  "nyu_whole": {
+   "title": "Depth estimation",
+   "dataset": "NYUv2 test",
+   "metric": "RMSE",
+   "higher_better": false,
+   "digits": 3,
+   "flops_basis": "one image",
+   "variant": "their preferable: whole image",
+   "note": "This table sees the whole image. A submitted model's scene is square, so it receives the whole image squashed, which may differ from how it was trained; the other methods' values were evaluated with the resizing each of them prefers. The teacher \"same input\" value uses the same squashed input as the submitted models.",
+   "rows": [
+    {
+     "label": "DINOv3-B",
+     "value": 0.373,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Whole frame 640×480 (aspect kept) and horizontal flip, per-model head, Eigen-crop scoring (released config-nyu.yaml)",
+     "source": "DINOv3 (Siméoni et al., TMLR 2026) Table 14 (arXiv 2508.10104v1)",
+     "head": "per-model",
+     "flops": {
+      "one_pass": "DINOv3-B 480x640"
+     }
+    },
+    {
+     "label": "DINOv3-S",
+     "value": 0.403,
+     "kind": "paper",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Smaller model, otherwise the same as DINOv3-B",
+     "source": "DINOv3 (Siméoni et al., TMLR 2026) Table 14 (arXiv 2508.10104v1)",
+     "head": "per-model",
+     "flops": {
+      "gflops": 78.6,
+      "note": "Estimate: the whole 480×640 frame once (not in the paper)"
+     }
+    }
+   ],
+   "family": "nyu",
+   "view": "their",
+   "reference_model": "canvit_b_released"
+  },
+  "tapvid": {
+   "title": "Point tracking",
+   "dataset": "TAP-Vid-DAVIS",
+   "metric": "<δ>avg",
+   "higher_better": true,
+   "digits": 1,
+   "flops_basis": "one frame",
+   "variant": "our preferable: centre square",
+   "family": "tapvid",
+   "view": "our",
+   "reference_model": "canvit_b_released",
+   "rows": [
+    {
+     "label": "{teacher}, centre square 512²",
+     "kind": "measured",
+     "conditions": "Same scene as the model rows (points outside the centre square count as occluded), same 30 videos and tracks, 32² output, the same nearest-neighbour tracker; queries at each track's first visible frame, scored at 256²",
+     "source": "this system (the teacher of the TAP-Vid-DAVIS job)",
+     "policy": "whole frame",
+     "head": "nearest neighbour to the query feature, cosine, parabolic sub-cell peak; occluded where the match leads back more than 8 px from the query",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-S, centre square 512²",
+     "value": 41.467,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Same scene as the model rows (points outside the centre square count as occluded), same 30 videos and tracks, 32² output, the same tracker",
+     "source": "this system: DINOv3-S as the teacher of a job on this machine's RTX 5090, the benchmark's job code",
+     "policy": "whole frame",
+     "head": "nearest neighbour to the query feature, cosine, parabolic sub-cell peak; occluded where the match leads back more than 8 px from the query",
+     "flops": {
+      "one_pass": "DINOv3-S 512x512"
+     }
+    }
+   ]
+  },
+  "tapvid_whole": {
+   "title": "Point tracking",
+   "dataset": "TAP-Vid-DAVIS",
+   "metric": "<δ>avg",
+   "higher_better": true,
+   "digits": 1,
+   "flops_basis": "one frame",
+   "variant": "their preferable: whole image",
+   "note": "This table sees the whole frame squashed to the model's square scene, TAP-Vid's own scene (it resizes every frame to 256 x 256); a model that declares native scenes receives the whole frame at its own aspect and is scored at 256 x 256 all the same.",
+   "family": "tapvid",
+   "view": "their",
+   "reference_model": "canvit_b_released",
+   "rows": [
+    {
+     "label": "{teacher}, 512² squash",
+     "kind": "measured",
+     "conditions": "Same scene as the model rows, same 30 videos and tracks, 32² output, the same nearest-neighbour tracker; queries at each track's first visible frame, scored at 256²",
+     "source": "this system (the teacher of the TAP-Vid-DAVIS job)",
+     "policy": "whole frame",
+     "head": "nearest neighbour to the query feature, cosine, parabolic sub-cell peak; occluded where the match leads back more than 8 px from the query",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-S, 512² squash",
+     "value": 41.168,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "Same scene as the model rows, same 30 videos and tracks, 32² output, the same tracker",
+     "source": "this system: DINOv3-S as the teacher of a job on this machine's RTX 5090, the benchmark's job code",
+     "policy": "whole frame",
+     "head": "nearest neighbour to the query feature, cosine, parabolic sub-cell peak; occluded where the match leads back more than 8 px from the query",
+     "flops": {
+      "one_pass": "DINOv3-S 512x512"
+     }
+    }
+   ]
+  },
+  "navi": {
+   "title": "Geometric correspondence",
+   "dataset": "NAVI",
+   "metric": "recall (1, 2, 5 cm)",
+   "higher_better": true,
+   "digits": 1,
+   "flops_basis": "one image",
+   "variant": "their preferable: Probe3D's square around the object",
+   "family": "navi",
+   "view": "their",
+   "reference_model": "canvit_b_released",
+   "rows": [
+    {
+     "label": "{teacher}, 512 px (this system)",
+     "kind": "measured",
+     "conditions": "The same pairs as the model rows, each image at 512² (32² map); maps bicubic to 128², the 1,000 matches of the best ratio test, 3D error from the known depth and poses. The DINOv3 paper runs it at 512 px",
+     "source": "this system (the teacher of the job)",
+     "policy": "whole image",
+     "head": "nearest neighbour, cosine, ratio test, 1,000 matches",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-S, 512 px (this system)",
+     "value": 54.928,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "The same pairs as the model rows, each image at 512² (32² map), the same matching",
+     "source": "this system: DINOv3-S as the teacher of a job on this machine's RTX 5090, the benchmark's job code",
+     "policy": "whole image",
+     "head": "nearest neighbour, cosine, ratio test, 1,000 matches",
+     "flops": {
+      "one_pass": "DINOv3-S 512x512"
+     }
+    }
+   ]
+  },
+  "spair": {
+   "title": "Semantic correspondence",
+   "dataset": "SPair-71k",
+   "metric": "recall@0.1",
+   "higher_better": true,
+   "digits": 1,
+   "flops_basis": "one image",
+   "variant": "their preferable: the whole image padded to a square (Probe3D's)",
+   "family": "spair",
+   "view": "their",
+   "reference_model": "canvit_b_released",
+   "rows": [
+    {
+     "label": "{teacher}, 512 px (this system)",
+     "kind": "measured",
+     "conditions": "The same 3,600 pairs as the model rows (200 a category), each image at 512² (32² map), keypoints matched to the cell of the highest similarity, correct within 0.1 of the object box's larger side. The DINOv3 paper runs it at 1,024 px",
+     "source": "this system (the teacher of the job)",
+     "policy": "whole image",
+     "head": "nearest neighbour, cosine, matched cell's centre",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    },
+    {
+     "label": "DINOv3-S, 512 px (this system)",
+     "value": 47.346,
+     "kind": "measured",
+     "teacher": "dinov3_vitb16",
+     "conditions": "The same 3,600 pairs as the model rows, each image at 512² (32² map), the same matching",
+     "source": "this system: DINOv3-S as the teacher of a job on this machine's RTX 5090, the benchmark's job code",
+     "policy": "whole image",
+     "head": "nearest neighbour, cosine, matched cell's centre",
+     "flops": {
+      "one_pass": "DINOv3-S 512x512"
+     }
+    }
+   ]
+  },
+  "navi_square": {
+   "title": "Geometric correspondence",
+   "dataset": "NAVI",
+   "metric": "recall (1, 2, 5 cm)",
+   "higher_better": true,
+   "digits": 1,
+   "flops_basis": "one image",
+   "variant": "our preferable: centre square",
+   "family": "navi",
+   "view": "our",
+   "reference_model": "canvit_b_released",
+   "rows": [
+    {
+     "label": "{teacher}, 512 px, centre square (this system)",
+     "kind": "measured",
+     "conditions": "The same pairs as the model rows on each image's centre square (Probe3D's cut before its crop around the object), each at 512² (32² map); maps bicubic to 128², the 1,000 matches of the best ratio test (fewer where the object has fewer pixels), 3D error from the known depth and poses",
+     "source": "this system (the teacher of the job)",
+     "policy": "whole image",
+     "head": "nearest neighbour, cosine, ratio test, 1,000 matches",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    }
+   ]
+  },
+  "spair_square": {
+   "title": "Semantic correspondence",
+   "dataset": "SPair-71k",
+   "metric": "recall@0.1",
+   "higher_better": true,
+   "digits": 1,
+   "flops_basis": "one image",
+   "variant": "our preferable: centre square",
+   "family": "spair",
+   "view": "our",
+   "reference_model": "canvit_b_released",
+   "rows": [
+    {
+     "label": "{teacher}, 512 px, centre square (this system)",
+     "kind": "measured",
+     "conditions": "The same 3,600 pairs as the model rows on each image's centre square, each at 512² (32² map); keypoints outside either square not scored; matched to the cell of the highest similarity, correct within 0.1 of the object box's larger side",
+     "source": "this system (the teacher of the job)",
+     "policy": "whole image",
+     "head": "nearest neighbour, cosine, matched cell's centre",
+     "from_teacher": {
+      "own_setting": false
+     },
+     "flops": {
+      "one_pass": "{teacher} 512x512"
+     }
+    }
+   ]
+  }
+ },
+ "curves": {
+  "ade": {
+   "C2F": {
+    "CanViT-B c32": [
+     [
+      1,
+      38.54
+     ],
+     [
+      2,
+      40.25
+     ],
+     [
+      3,
+      41.38
+     ],
+     [
+      4,
+      42.32
+     ],
+     [
+      5,
+      43.22
+     ],
+     [
+      6,
+      43.3
+     ],
+     [
+      7,
+      43.4
+     ],
+     [
+      8,
+      43.45
+     ],
+     [
+      9,
+      43.52
+     ],
+     [
+      10,
+      43.58
+     ],
+     [
+      11,
+      43.62
+     ],
+     [
+      12,
+      43.69
+     ],
+     [
+      13,
+      43.74
+     ],
+     [
+      14,
+      43.8
+     ],
+     [
+      15,
+      43.88
+     ],
+     [
+      16,
+      43.94
+     ],
+     [
+      17,
+      43.99
+     ],
+     [
+      18,
+      44.05
+     ],
+     [
+      19,
+      44.1
+     ],
+     [
+      20,
+      44.14
+     ],
+     [
+      21,
+      44.18
+     ]
+    ],
+    "CanViT-B c64": [
+     [
+      1,
+      39.59
+     ],
+     [
+      2,
+      41.34
+     ],
+     [
+      3,
+      42.52
+     ],
+     [
+      4,
+      43.6
+     ],
+     [
+      5,
+      44.69
+     ],
+     [
+      6,
+      44.78
+     ],
+     [
+      7,
+      44.88
+     ],
+     [
+      8,
+      44.94
+     ],
+     [
+      9,
+      45.03
+     ],
+     [
+      10,
+      45.1
+     ],
+     [
+      11,
+      45.19
+     ],
+     [
+      12,
+      45.27
+     ],
+     [
+      13,
+      45.35
+     ],
+     [
+      14,
+      45.42
+     ],
+     [
+      15,
+      45.5
+     ],
+     [
+      16,
+      45.58
+     ],
+     [
+      17,
+      45.64
+     ],
+     [
+      18,
+      45.7
+     ],
+     [
+      19,
+      45.77
+     ],
+     [
+      20,
+      45.85
+     ],
+     [
+      21,
+      45.89
+     ]
+    ]
+   },
+   "EG-C2F": {
+    "CanViT-B c32": [
+     [
+      1,
+      38.54
+     ],
+     [
+      2,
+      41.06
+     ],
+     [
+      3,
+      42.03
+     ],
+     [
+      4,
+      42.69
+     ],
+     [
+      5,
+      43.17
+     ],
+     [
+      6,
+      43.51
+     ],
+     [
+      7,
+      43.71
+     ],
+     [
+      8,
+      43.82
+     ],
+     [
+      9,
+      43.89
+     ],
+     [
+      10,
+      43.92
+     ],
+     [
+      11,
+      43.99
+     ],
+     [
+      12,
+      44.02
+     ],
+     [
+      13,
+      44.09
+     ],
+     [
+      14,
+      44.15
+     ],
+     [
+      15,
+      44.19
+     ],
+     [
+      16,
+      44.2
+     ],
+     [
+      17,
+      44.2
+     ],
+     [
+      18,
+      44.18
+     ],
+     [
+      19,
+      44.15
+     ],
+     [
+      20,
+      44.11
+     ],
+     [
+      21,
+      44.07
+     ]
+    ],
+    "CanViT-B c64": [
+     [
+      1,
+      39.59
+     ],
+     [
+      2,
+      42.23
+     ],
+     [
+      3,
+      43.29
+     ],
+     [
+      4,
+      44.05
+     ],
+     [
+      5,
+      44.65
+     ],
+     [
+      6,
+      44.94
+     ],
+     [
+      7,
+      45.21
+     ],
+     [
+      8,
+      45.36
+     ],
+     [
+      9,
+      45.52
+     ],
+     [
+      10,
+      45.55
+     ],
+     [
+      11,
+      45.61
+     ],
+     [
+      12,
+      45.67
+     ],
+     [
+      13,
+      45.63
+     ],
+     [
+      14,
+      45.76
+     ],
+     [
+      15,
+      45.8
+     ],
+     [
+      16,
+      45.77
+     ],
+     [
+      17,
+      45.79
+     ],
+     [
+      18,
+      45.81
+     ],
+     [
+      19,
+      45.76
+     ],
+     [
+      20,
+      45.76
+     ],
+     [
+      21,
+      45.73
+     ]
+    ]
+   },
+   "F2C": {
+    "CanViT-B c32": [
+     [
+      1,
+      10.79
+     ],
+     [
+      2,
+      17.98
+     ],
+     [
+      3,
+      22.26
+     ],
+     [
+      4,
+      25.49
+     ],
+     [
+      5,
+      27.83
+     ],
+     [
+      6,
+      29.66
+     ],
+     [
+      7,
+      31.08
+     ],
+     [
+      8,
+      32.33
+     ],
+     [
+      9,
+      33.27
+     ],
+     [
+      10,
+      34.2
+     ],
+     [
+      11,
+      34.95
+     ],
+     [
+      12,
+      35.71
+     ],
+     [
+      13,
+      36.34
+     ],
+     [
+      14,
+      36.9
+     ],
+     [
+      15,
+      37.44
+     ],
+     [
+      16,
+      37.92
+     ],
+     [
+      17,
+      38.58
+     ],
+     [
+      18,
+      39.17
+     ],
+     [
+      19,
+      39.75
+     ],
+     [
+      20,
+      40.29
+     ],
+     [
+      21,
+      41.2
+     ]
+    ],
+    "CanViT-B c64": [
+     [
+      1,
+      10.96
+     ],
+     [
+      2,
+      18.09
+     ],
+     [
+      3,
+      22.63
+     ],
+     [
+      4,
+      25.93
+     ],
+     [
+      5,
+      28.33
+     ],
+     [
+      6,
+      30.39
+     ],
+     [
+      7,
+      31.96
+     ],
+     [
+      8,
+      33.22
+     ],
+     [
+      9,
+      34.35
+     ],
+     [
+      10,
+      35.36
+     ],
+     [
+      11,
+      36.23
+     ],
+     [
+      12,
+      37.0
+     ],
+     [
+      13,
+      37.69
+     ],
+     [
+      14,
+      38.35
+     ],
+     [
+      15,
+      38.92
+     ],
+     [
+      16,
+      39.46
+     ],
+     [
+      17,
+      40.1
+     ],
+     [
+      18,
+      40.75
+     ],
+     [
+      19,
+      41.39
+     ],
+     [
+      20,
+      41.98
+     ],
+     [
+      21,
+      42.94
+     ]
+    ]
+   },
+   "F-IID": {
+    "CanViT-B c32": [
+     [
+      1,
+      38.54
+     ],
+     [
+      2,
+      40.03
+     ],
+     [
+      3,
+      40.83
+     ],
+     [
+      4,
+      41.3
+     ],
+     [
+      5,
+      41.7
+     ],
+     [
+      6,
+      41.97
+     ],
+     [
+      7,
+      42.23
+     ],
+     [
+      8,
+      42.42
+     ],
+     [
+      9,
+      42.58
+     ],
+     [
+      10,
+      42.68
+     ],
+     [
+      11,
+      42.79
+     ],
+     [
+      12,
+      42.89
+     ],
+     [
+      13,
+      42.99
+     ],
+     [
+      14,
+      43.05
+     ],
+     [
+      15,
+      43.12
+     ],
+     [
+      16,
+      43.15
+     ],
+     [
+      17,
+      43.19
+     ],
+     [
+      18,
+      43.23
+     ],
+     [
+      19,
+      43.27
+     ],
+     [
+      20,
+      43.3
+     ],
+     [
+      21,
+      43.33
+     ]
+    ],
+    "CanViT-B c64": [
+     [
+      1,
+      39.59
+     ],
+     [
+      2,
+      41.22
+     ],
+     [
+      3,
+      42.02
+     ],
+     [
+      4,
+      42.53
+     ],
+     [
+      5,
+      42.95
+     ],
+     [
+      6,
+      43.29
+     ],
+     [
+      7,
+      43.59
+     ],
+     [
+      8,
+      43.82
+     ],
+     [
+      9,
+      44.0
+     ],
+     [
+      10,
+      44.14
+     ],
+     [
+      11,
+      44.26
+     ],
+     [
+      12,
+      44.37
+     ],
+     [
+      13,
+      44.45
+     ],
+     [
+      14,
+      44.53
+     ],
+     [
+      15,
+      44.59
+     ],
+     [
+      16,
+      44.65
+     ],
+     [
+      17,
+      44.74
+     ],
+     [
+      18,
+      44.78
+     ],
+     [
+      19,
+      44.83
+     ],
+     [
+      20,
+      44.89
+     ],
+     [
+      21,
+      44.93
+     ]
+    ]
+   },
+   "R-IID": {
+    "CanViT-B c32": [
+     [
+      1,
+      18.05
+     ],
+     [
+      2,
+      26.04
+     ],
+     [
+      3,
+      30.52
+     ],
+     [
+      4,
+      33.18
+     ],
+     [
+      5,
+      35.06
+     ],
+     [
+      6,
+      36.26
+     ],
+     [
+      7,
+      37.21
+     ],
+     [
+      8,
+      37.98
+     ],
+     [
+      9,
+      38.62
+     ],
+     [
+      10,
+      39.13
+     ],
+     [
+      11,
+      39.56
+     ],
+     [
+      12,
+      39.88
+     ],
+     [
+      13,
+      40.17
+     ],
+     [
+      14,
+      40.44
+     ],
+     [
+      15,
+      40.68
+     ],
+     [
+      16,
+      40.91
+     ],
+     [
+      17,
+      41.08
+     ],
+     [
+      18,
+      41.25
+     ],
+     [
+      19,
+      41.39
+     ],
+     [
+      20,
+      41.51
+     ],
+     [
+      21,
+      41.61
+     ]
+    ],
+    "CanViT-B c64": [
+     [
+      1,
+      18.31
+     ],
+     [
+      2,
+      27.07
+     ],
+     [
+      3,
+      31.56
+     ],
+     [
+      4,
+      34.34
+     ],
+     [
+      5,
+      36.26
+     ],
+     [
+      6,
+      37.58
+     ],
+     [
+      7,
+      38.6
+     ],
+     [
+      8,
+      39.36
+     ],
+     [
+      9,
+      40.02
+     ],
+     [
+      10,
+      40.54
+     ],
+     [
+      11,
+      40.96
+     ],
+     [
+      12,
+      41.32
+     ],
+     [
+      13,
+      41.6
+     ],
+     [
+      14,
+      41.89
+     ],
+     [
+      15,
+      42.14
+     ],
+     [
+      16,
+      42.37
+     ],
+     [
+      17,
+      42.57
+     ],
+     [
+      18,
+      42.73
+     ],
+     [
+      19,
+      42.88
+     ],
+     [
+      20,
+      43.02
+     ],
+     [
+      21,
+      43.14
+     ]
+    ]
+   },
+   "RFS": {
+    "CanViT-B c32": [
+     [
+      1,
+      38.54
+     ],
+     [
+      2,
+      40.01
+     ],
+     [
+      3,
+      40.02
+     ],
+     [
+      4,
+      39.9
+     ],
+     [
+      5,
+      39.77
+     ],
+     [
+      6,
+      39.63
+     ],
+     [
+      7,
+      39.49
+     ],
+     [
+      8,
+      39.37
+     ],
+     [
+      9,
+      39.26
+     ],
+     [
+      10,
+      39.15
+     ],
+     [
+      11,
+      39.04
+     ],
+     [
+      12,
+      38.93
+     ],
+     [
+      13,
+      38.84
+     ],
+     [
+      14,
+      38.74
+     ],
+     [
+      15,
+      38.66
+     ],
+     [
+      16,
+      38.58
+     ],
+     [
+      17,
+      38.5
+     ],
+     [
+      18,
+      38.42
+     ],
+     [
+      19,
+      38.35
+     ],
+     [
+      20,
+      38.29
+     ],
+     [
+      21,
+      38.23
+     ]
+    ],
+    "CanViT-B c64": [
+     [
+      1,
+      39.59
+     ],
+     [
+      2,
+      41.06
+     ],
+     [
+      3,
+      41.11
+     ],
+     [
+      4,
+      41.04
+     ],
+     [
+      5,
+      40.94
+     ],
+     [
+      6,
+      40.8
+     ],
+     [
+      7,
+      40.67
+     ],
+     [
+      8,
+      40.52
+     ],
+     [
+      9,
+      40.39
+     ],
+     [
+      10,
+      40.27
+     ],
+     [
+      11,
+      40.15
+     ],
+     [
+      12,
+      40.04
+     ],
+     [
+      13,
+      39.94
+     ],
+     [
+      14,
+      39.85
+     ],
+     [
+      15,
+      39.76
+     ],
+     [
+      16,
+      39.68
+     ],
+     [
+      17,
+      39.6
+     ],
+     [
+      18,
+      39.53
+     ],
+     [
+      19,
+      39.46
+     ],
+     [
+      20,
+      39.39
+     ],
+     [
+      21,
+      39.32
+     ]
+    ]
+   }
+  },
+  "imagenet": {
+   "C2F": {
+    "CanViT-B c32": [
+     [
+      1,
+      76.79
+     ],
+     [
+      2,
+      78.62
+     ],
+     [
+      3,
+      79.58
+     ],
+     [
+      4,
+      80.25
+     ],
+     [
+      5,
+      80.77
+     ],
+     [
+      6,
+      80.85
+     ],
+     [
+      7,
+      80.89
+     ],
+     [
+      8,
+      80.95
+     ],
+     [
+      9,
+      80.98
+     ],
+     [
+      10,
+      81.02
+     ],
+     [
+      11,
+      81.04
+     ],
+     [
+      12,
+      81.05
+     ],
+     [
+      13,
+      81.09
+     ],
+     [
+      14,
+      81.1
+     ],
+     [
+      15,
+      81.11
+     ],
+     [
+      16,
+      81.12
+     ],
+     [
+      17,
+      81.14
+     ],
+     [
+      18,
+      81.14
+     ],
+     [
+      19,
+      81.13
+     ],
+     [
+      20,
+      81.13
+     ],
+     [
+      21,
+      81.13
+     ]
+    ]
+   },
+   "F2C": {
+    "CanViT-B c32": [
+     [
+      1,
+      32.22
+     ],
+     [
+      2,
+      49.04
+     ],
+     [
+      3,
+      58.57
+     ],
+     [
+      4,
+      64.4
+     ],
+     [
+      5,
+      68.23
+     ],
+     [
+      6,
+      70.81
+     ],
+     [
+      7,
+      72.68
+     ],
+     [
+      8,
+      74.04
+     ],
+     [
+      9,
+      75.11
+     ],
+     [
+      10,
+      75.93
+     ],
+     [
+      11,
+      76.58
+     ],
+     [
+      12,
+      77.11
+     ],
+     [
+      13,
+      77.55
+     ],
+     [
+      14,
+      77.92
+     ],
+     [
+      15,
+      78.23
+     ],
+     [
+      16,
+      78.52
+     ],
+     [
+      17,
+      78.8
+     ],
+     [
+      18,
+      79.08
+     ],
+     [
+      19,
+      79.31
+     ],
+     [
+      20,
+      79.52
+     ],
+     [
+      21,
+      79.78
+     ]
+    ]
+   },
+   "F-IID": {
+    "CanViT-B c32": [
+     [
+      1,
+      76.79
+     ],
+     [
+      2,
+      78.5
+     ],
+     [
+      3,
+      79.32
+     ],
+     [
+      4,
+      79.81
+     ],
+     [
+      5,
+      80.13
+     ],
+     [
+      6,
+      80.37
+     ],
+     [
+      7,
+      80.58
+     ],
+     [
+      8,
+      80.68
+     ],
+     [
+      9,
+      80.76
+     ],
+     [
+      10,
+      80.86
+     ],
+     [
+      11,
+      80.92
+     ],
+     [
+      12,
+      80.97
+     ],
+     [
+      13,
+      81.01
+     ],
+     [
+      14,
+      81.03
+     ],
+     [
+      15,
+      81.07
+     ],
+     [
+      16,
+      81.09
+     ],
+     [
+      17,
+      81.1
+     ],
+     [
+      18,
+      81.12
+     ],
+     [
+      19,
+      81.14
+     ],
+     [
+      20,
+      81.14
+     ],
+     [
+      21,
+      81.14
+     ]
+    ]
+   },
+   "R-IID": {
+    "CanViT-B c32": [
+     [
+      1,
+      47.73
+     ],
+     [
+      2,
+      65.23
+     ],
+     [
+      3,
+      72.23
+     ],
+     [
+      4,
+      75.5
+     ],
+     [
+      5,
+      77.24
+     ],
+     [
+      6,
+      78.22
+     ],
+     [
+      7,
+      78.81
+     ],
+     [
+      8,
+      79.21
+     ],
+     [
+      9,
+      79.49
+     ],
+     [
+      10,
+      79.71
+     ],
+     [
+      11,
+      79.88
+     ],
+     [
+      12,
+      80.02
+     ],
+     [
+      13,
+      80.13
+     ],
+     [
+      14,
+      80.22
+     ],
+     [
+      15,
+      80.29
+     ],
+     [
+      16,
+      80.37
+     ],
+     [
+      17,
+      80.42
+     ],
+     [
+      18,
+      80.47
+     ],
+     [
+      19,
+      80.51
+     ],
+     [
+      20,
+      80.53
+     ],
+     [
+      21,
+      80.56
+     ]
+    ]
+   },
+   "RFS": {
+    "CanViT-B c32": [
+     [
+      1,
+      76.79
+     ],
+     [
+      2,
+      77.85
+     ],
+     [
+      3,
+      77.99
+     ],
+     [
+      4,
+      78.01
+     ],
+     [
+      5,
+      78.01
+     ],
+     [
+      6,
+      77.99
+     ],
+     [
+      7,
+      77.96
+     ],
+     [
+      8,
+      77.88
+     ],
+     [
+      9,
+      77.81
+     ],
+     [
+      10,
+      77.73
+     ],
+     [
+      11,
+      77.67
+     ],
+     [
+      12,
+      77.59
+     ],
+     [
+      13,
+      77.53
+     ],
+     [
+      14,
+      77.49
+     ],
+     [
+      15,
+      77.45
+     ],
+     [
+      16,
+      77.4
+     ],
+     [
+      17,
+      77.34
+     ],
+     [
+      18,
+      77.3
+     ],
+     [
+      19,
+      77.22
+     ],
+     [
+      20,
+      77.19
+     ],
+     [
+      21,
+      77.16
+     ]
+    ]
+   }
+  },
+  "ade_square": {
+   "C2F": {},
+   "F-IID": {},
+   "R-IID": {},
+   "F2C": {},
+   "RFS": {}
+  }
+ },
+ "order": [
+  "davis",
+  "davis_whole",
+  "ytvos",
+  "ytvos_whole",
+  "mose",
+  "mose_whole",
+  "tapvid",
+  "tapvid_whole",
+  "ssv2",
+  "ssv2_whole",
+  "ade_square",
+  "ade",
+  "imagenet",
+  "imagenet_whole",
+  "nyu",
+  "nyu_whole",
+  "navi_square",
+  "navi",
+  "spair_square",
+  "spair"
+ ],
+ "views": {
+  "our": "our preferable: centre square",
+  "their": "their preferable: whole image"
+ }
+}

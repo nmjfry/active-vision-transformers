@@ -1,0 +1,84 @@
+.bench-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: var(--surface); }
+.bench-table th { text-align: left; color: var(--ink-2); font-weight: 600; border-bottom: 1px solid var(--axis); padding: 6px 10px; white-space: nowrap; }
+.bench-table td { border-bottom: 1px solid var(--grid); padding: 6px 10px; vertical-align: top; }
+.bench-table td.num, .bench-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.bench-table tr.model td { background: var(--surface-2); }
+.bench-table tr.model td:first-child, .bench-table tr.model td.num { font-weight: 600; }
+.bench-table td.conditions { color: var(--ink-2); max-width: 340px; font-weight: 400; }
+.bench-table td.source { color: var(--muted); font-size: 12px; font-weight: 400; }
+.bench-table.overview th { white-space: normal; vertical-align: bottom; }
+.bench-table.overview td:nth-child(2) { white-space: nowrap; }
+.bench-table.overview td:first-child { overflow-wrap: anywhere; min-width: 180px; }
+.bench-table tr.clear td { font-weight: 600; }
+.tabs { gap: 6px; }
+.tabs a.tab { border: 1px solid var(--axis); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 5px 12px; font-size: 13.5px; text-decoration: none; }
+.tabs a.tab:hover { background: var(--surface-2); }
+.tabs a.tab[aria-current="page"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.scroll { overflow-x: auto; margin: 10px 0 24px; }
+.kind { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.status-ok::before { content: "✓ "; color: var(--good); font-weight: 700; }
+.status-fail::before { content: "✕ "; color: var(--critical); font-weight: 700; }
+.status-warn::before { content: "! "; color: var(--ink-2); font-weight: 700; }
+.record { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 13.5px; background: var(--surface); padding: 14px; border-radius: 8px; }
+.record dt { color: var(--ink-2); }
+.record dd { margin: 0; overflow-wrap: anywhere; }
+.record .missing { color: var(--muted); }
+.pick { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 8px 0; font-size: 13.5px; }
+.pick button { border: 1px solid var(--axis); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.pick button[aria-pressed="true"] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.charts { display: flex; flex-wrap: wrap; gap: 16px; }
+.charts .chart { flex: 1 1 460px; max-width: 640px; position: relative; background: var(--surface); padding: 12px; border-radius: 8px; }
+.record-link { margin-left: 8px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.viewer-link { display: inline-block; margin: 8px 0 16px; font-weight: 600; }
+.empty { color: var(--ink-2); background: var(--surface); padding: 12px; border-radius: 8px; }
+.bench-table select.option { font: inherit; font-size: 13px; font-weight: 400; padding: 2px 4px; border: 1px solid var(--axis); border-radius: 4px; background: var(--surface); color: var(--ink); max-width: 230px; }
+.table-hint { color: var(--ink-2); font-size: 13px; margin: -14px 0 20px; }
+.chart.wide { max-width: 820px; position: relative; background: var(--surface); padding: 12px; border-radius: 8px; margin-bottom: 14px; }
+.view-pick { margin: 10px 0 0; color: var(--ink-2); }
+.view-pick[hidden] { display: none; }
+.view-pick select { margin-left: 4px; }      /* the Teacher dropdown; style.css draws it as a button */
+.bench-table td.check, .bench-table th.check { width: 1%; padding-right: 2px; text-align: center; }
+.legend.checks label { display: inline-flex; align-items: center; cursor: pointer; }
+.legend.checks input { margin: 0 5px 0 0; }
+/* a graph's legend: at most about seven lines, the rest by scrolling within it, so every graph keeps its height */
+.chart-cell .legend.checks { max-height: var(--legend-height, 150px); overflow-y: auto; overscroll-behavior: contain; padding: 6px 6px 2px 0; border-top: 1px solid var(--grid); scrollbar-width: thin; }
+.chart-cell .legend.checks label { overflow-wrap: anywhere; min-width: 0; }      /* a long model name wraps instead of running past the box */
+/* legendGrip: the bar under a graph's legend that sets every legend's height */
+.legend-grip { display: flex; align-items: center; justify-content: center; height: 12px; margin: 2px 0 4px; cursor: ns-resize; touch-action: none; border-radius: 4px; }
+.legend-grip::before { content: ""; width: 40px; height: 4px; border-radius: 2px; background: var(--axis); }
+.legend-grip:hover::before, .legend-grip:focus-visible::before { background: var(--ink-2); }
+.legend-grip:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 1px; }
+/* groupBar: named sets of graph items, above the graphs */
+.groups { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; font-size: 13px; color: var(--ink-2); }
+.groups-label { font-weight: 600; color: var(--ink); }
+.group-list { display: contents; }
+.group { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--axis); border-radius: 999px; padding: 2px 4px 2px 10px; background: var(--surface); color: var(--ink); }
+.group label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.group input { margin: 0; }
+.group-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.group button { border: 0; background: none; padding: 0 5px; font-size: 12px; color: var(--ink-2); }
+.group button:hover { background: var(--surface-2); border-radius: 999px; color: var(--ink); }
+.group-new { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.group-new input { font: inherit; padding: 4px 8px; border: 1px solid var(--axis); border-radius: 6px; background: var(--surface); color: var(--ink); width: 150px; }
+.group-new button:disabled { opacity: 0.45; cursor: default; }
+.group-note { color: var(--muted); }
+/* allBox: every item of a task's graphs at once */
+.all-items { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 600; color: var(--ink); }
+.groups .all-items { margin-right: 6px; padding-right: 12px; border-right: 1px solid var(--axis); }
+.all-items input { margin: 0; }
+.bench-table th.check .all-items { font-weight: 600; color: var(--ink-2); }
+/* the overview's sort and compute budget */
+.bench-table th.sortable button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: inherit; }
+.bench-table th.sortable button:hover { color: var(--ink); text-decoration: underline; }
+.bench-table th[aria-sort="ascending"] button, .bench-table th[aria-sort="descending"] button { color: var(--ink); }
+.sort-mark { margin-left: 4px; font-size: 10px; }
+.cell-note { display: block; min-width: 9em; max-width: 12em; margin-left: auto; font-size: 11px; line-height: 1.3; font-weight: 400; color: var(--muted); }
+.budget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 12px 0 0; font-size: 13.5px; color: var(--ink-2); }
+.budget-label { font-weight: 600; color: var(--ink); }
+.budget input[type="range"] { width: min(420px, 55vw); accent-color: var(--ink); }
+.budget-end, .budget-unit { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.budget-value { min-width: 12ch; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.budget-track { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.chart-grid .chart-cell { min-width: 0; background: var(--surface); padding: 12px; border-radius: 8px; }
+@media (max-width: 900px) { .chart-grid { grid-template-columns: minmax(0, 1fr); } }

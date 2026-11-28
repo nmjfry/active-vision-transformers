@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Active Vision benchmark</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bench.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Active Vision benchmark</h1>
+    <p class="lede">Models and baselines are placed in one table and one curve. Rows whose conditions differ are compared together too, and what differs is written under "condition differences".</p>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Screen selection"></nav>
+  <div class="pick view-pick" id="teacher-toggle" role="group" aria-label="Teacher" hidden></div>
+  <div class="pick view-pick" id="view-toggle" role="group" aria-label="View"></div>
+  <div class="pick view-pick" id="res-toggle" role="group" aria-label="Resolution" hidden></div>
+  <div class="pick view-pick" id="latency-toggle" role="group" aria-label="Latency" hidden></div>
+  <main id="main"></main>
+  <footer>This page opens only on this computer. The Something-Something V2 data is under terms of internal use for research, so it must not be made public.</footer>
+</div>
+<script src="bench.js"></script>
+</body>
+</html>

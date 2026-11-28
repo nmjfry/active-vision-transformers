@@ -1,0 +1,50 @@
+{
+ "unit": "GFLOPs, 2 x multiply-adds, as CanViT (App. D.2) and DINOv3 count; papers that report multiply-adds (MACs) are doubled",
+ "counter": "tools/measure_flops.py and tools/sam2_flops.py: torch.utils.flop_counter.FlopCounterMode on CPU, attention on the plain-math backend (cluster job 8214625)",
+ "excluded": "Heads (linear probes, attentive probes, label propagation) and left-right flip averaging: the same for every row of a task",
+ "glimpse_models": {
+  "canvit_b_released": {
+   "per_look": 15.48,
+   "read": 1.61,
+   "note": "canvas 32², glimpse 128 px; CanViT reports 15.8 per glimpse with its ADE probe"
+  },
+  "canvit_b_released_c64": {
+   "per_look": 20.84,
+   "read": 6.44,
+   "note": "canvas 64²; CanViT reports 22.1 per glimpse with its ADE probe"
+  }
+ },
+ "one_pass": {
+  "DINOv3-B 512x512": 215.04,
+  "DINOv3-B 256x256": 47.15,
+  "DINOv3-B 128x128": 11.97,
+  "DINOv3-B 480x864": 375.29,
+  "DINOv3-B 960x1712": 2620.75,
+  "DINOv3-B 480x640": 259.64,
+  "SAM 2.1-t frame": 1533.2,
+  "SAM 2.1-b+ frame": 1887.5,
+  "DINOv3-B 512x912": 436.2,
+  "DINOv3-B ADE whole 512": 301.1,
+  "DINOv3-B ADE whole 256": 62.3,
+  "DINOv3-B ADE whole 128": 15.8,
+  "DINOv3-S 512x512": 63.82,
+  "DINOv3-S 256x256": 12.49,
+  "PE-Spatial-B 512x512": 214.05,
+  "PE-Spatial-B 256x256": 46.39,
+  "DINOv2-B 512x512": 214.75,
+  "DINOv2-B 256x256": 47.08,
+  "iBOT-B 512x512": 214.05,
+  "iBOT-B 256x256": 46.39,
+  "C-RADIOv3-B 512x512": 215.77,
+  "C-RADIOv3-B 256x256": 47.72
+ },
+ "notes": {
+  "SAM 2.1": "tools/sam2_flops.py, DAVIS bike-packing (2 objects) on the centre square: a frame after the memory bank is full (frame 7 on); earlier frames cost less (t 695, b+ 1049 GFLOPs at frame 1), and the memory attention grows with the number of objects. cluster job 8214782",
+  "DINOv3-B whole images": "F = 0.17142 N + 3.6864e-5 N^2 + 0.85 GFLOPs for N patch tokens, fitted on the five measured sizes (largest error 0.02%); 512x912 is a DAVIS frame at short side 512; ADE whole is the mean over the 2,000 validation images at short side 128/256/512, long side rounded to 16",
+  "PE-Spatial-B": "tools/measure_flops.py --teacher pe_spatial_b16 512x512 256x256 with the released weights, on a workstation CPU (torch 2.15): the teacher as the jobs call it (bench/job/teacher.py); 4 fewer prefix tokens than DINOv3-B (no registers)",
+  "DINOv2-B": "tools/measure_flops.py --teacher dinov2_vitb14_reg 512x512 256x256 with the released weights (facebook/dinov2-with-registers-base), on a workstation CPU (torch 2.11): the teacher as the jobs call it (bench/job/teacher.py), at 14 px a cell (448 and 224 px, area-resized; the resize is not counted)",
+  "DINOv3-S": "tools/measure_flops.py --teacher dinov3_vits16 512x512 256x256 with the released weights, on a workstation CPU: the teacher as the jobs call it (bench/job/teacher.py, canvit_pytorch's DINOv3Teacher); the same tokens as DINOv3-B (CLS, 4 registers, patches) at width 384, 6 heads",
+  "iBOT-B": "tools/measure_flops.py --teacher ibot_vitb16 512x512 256x256 with the released weights (bytedance/ibot vitb_16/checkpoint_teacher.pth), on a workstation CPU (torch 2.4): the teacher as the jobs call it (bench/job/teacher.py); the CLS only before the patches, as PE-Spatial-B",
+  "C-RADIOv3-B": "tools/measure_flops.py --teacher cradio_v3_b 512x512 256x256 with the released weights (nvidia/C-RADIOv3-B), on a workstation CPU (torch 2.4): the teacher as the jobs call it (bench/job/teacher.py); 8 prefix tokens (4 summary tokens, 4 registers) before the patches"
+ }
+}
