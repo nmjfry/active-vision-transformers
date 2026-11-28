@@ -10,12 +10,10 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
   "numpy>=2.0",
+  "opencv-python-headless>=5.0",      # prepare_sav.py reads the videos with it
   "pillow>=11",
   "torch>=2.9",
 ]
-
-[project.optional-dependencies]
-data = ["opencv-python-headless"]      # prepare_sav.py
 
 [project.urls]
 Repository = "https://github.com/nmjfry/active-vision-transformers"
