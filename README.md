@@ -243,4 +243,6 @@ We thank the developers and contributors of the open-source projects that our co
 
 ## Licence
 
-To be decided. See `NOTICE.md` for the third-party code and weights that this repository uses, and their licences.
+The code in this repository is released under the MIT licence (see `LICENCE`), except for the third-party code, assets and
+data listed in `NOTICE.md`, which keep their own licences. Pretrained weights are subject to the licences of their starting
+backbones (see `NOTICE.md`).
