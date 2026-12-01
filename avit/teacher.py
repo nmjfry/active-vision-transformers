@@ -51,7 +51,7 @@ class Teacher:
         x = (x - self.mean) / self.std
         out, cls = [], []
         for i in range(0, x.shape[0], 16):
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
                 o = self.net(x[i:i + 16])
             out.append(o["patch"].float())
             if with_cls:
@@ -75,7 +75,7 @@ class Teacher:
         x = (x - self.mean.to(x.device)) / self.std.to(x.device)
         cls = []
         for i in range(0, x.shape[0], 32):
-            with torch.autocast("cuda", dtype=torch.bfloat16):
+            with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
                 cls.append(self.net(x[i:i + 32])["cls"].float())
         return torch.cat(cls)
 

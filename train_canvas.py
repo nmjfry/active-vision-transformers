@@ -57,6 +57,7 @@ import argparse
 import dataclasses
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -686,7 +687,12 @@ def main():
             cp = [q for q in m.clsr.parameters() if q.grad is not None]
             if logging:
                 gn["cls"] = gnorm([q.grad.norm() for q in cp])
-            if all(bool(torch.isfinite(q.grad).all()) for q in cp):
+            c_bad = 0
+            if cp:
+                c_found = torch.zeros(1, device=cp[0].device)
+                torch._amp_foreach_non_finite_check_and_unscale_([q.grad for q in cp], c_found, torch.ones(1, device=cp[0].device))
+                c_bad = int(c_found.item())
+            if c_bad == 0:
                 torch.nn.utils.clip_grad_norm_(cp, a.clip)
                 opt_c.step()
         step += 1
@@ -721,11 +727,16 @@ def main():
                   "encoder": enc.backbone.state_dict()}
             if a.cls_out:                                  # read-out optimiser and the CLS statistics (avit.load reads them)
                 ck["opt_cls"], ck["cls_stats"] = opt_c.state_dict(), {k: (v.cpu() if torch.is_tensor(v) else v) for k, v in cls_st.items()}
+            def _atomic_save(obj, dst):
+                tmp = dst.with_name(f".{dst.name}.tmp{os.getpid()}")
+                torch.save(obj, tmp)
+                os.replace(tmp, dst)
+
             score = r["cls_g8"] if a.cls_only else r["loss_g8"]   # with --cls-only, only the read-out changes
             if score < best:
                 best = score; ck["best"] = best
-                torch.save(ck, out / "best.pt")
-            torch.save(ck, out / "last.pt")
+                _atomic_save(ck, out / "best.pt")
+            _atomic_save(ck, out / "last.pt")
     (out / "DONE").write_text(f"{step} steps, {time.time() - t0:.0f} s\n")
 
 
