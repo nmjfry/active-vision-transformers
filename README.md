@@ -17,8 +17,7 @@
 </p>
 <p align="center">(* Equal contribution)</p>
 
-<!-- Placeholder link: add the arXiv address of the paper. -->
-<h3 align="center"><a href="#">Paper</a> | <a href="https://youtu.be/8SmHFj2sOOQ">Video</a> | <a href="https://www.shinjeongkim.com/avit/">Project Page</a></h3>
+<h3 align="center"><a href="https://arxiv.org/abs/2611.39952">Paper</a> | <a href="https://youtu.be/8SmHFj2sOOQ">Video</a> | <a href="https://www.shinjeongkim.com/avit/">Project Page</a> | <a href="https://huggingface.co/Small-ML/aViT">Models</a></h3>
 
 ![aViT with the VGGT-Ω encoder running on a phone at 37 fps while a 3D map of the room is built](assets/teaser.webp)
 
@@ -236,7 +235,7 @@ We thank the developers and contributors of the open-source projects that our co
 @article{fry2026active,
   title={Active Vision Transformers},
   author={Fry, Nicholas and Kim, Shinjeong and Lewandowski, Maciej and Taher, Marwan and Dudek, Piotr and Kelly, Paul H. J. and Davison, Andrew J.},
-  journal={arXiv preprint arXiv:XXXX.XXXXX},
+  journal={arXiv preprint arXiv:2611.39952},
   year={2026}
 }
 ```
