@@ -394,7 +394,7 @@ class Encoder(torch.nn.Module):
         elif size is not None and d.rope_size:             # a zoomed glimpse: the size rotation from its box sides
             assert not d.ramp, "zoom: not with the ramp, which has no zoom path"
             rot = d.rope_for(size, idx)
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=tok_u8.is_cuda):
             with torch.no_grad():
                 x = normalise_tokens(tok_u8).flatten(0, 1)
                 p = net.embeddings.patch_embeddings(x).view(B, N, -1)
@@ -432,7 +432,7 @@ class Encoder(torch.nn.Module):
             size = (d.side[:N][None].expand(B, -1) if idx is None else d.side[idx]) if own else \
                 torch.full((B, N), 16.0, device=valid.device)
         mean, std = d.pix_mean, d.pix_std                  # the normalisation, on the device (made once)
-        with torch.autocast("cuda", dtype=torch.bfloat16):
+        with torch.autocast("cuda", dtype=torch.bfloat16, enabled=tok_u8.is_cuda):
             with torch.no_grad():
                 x = tok_u8.float().flatten(0, 1)
                 if bb.patch != x.shape[-1]:                # a 14 px model (DINOv2): each 16 px box to 14 px, as the teacher's scene

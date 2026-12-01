@@ -199,7 +199,8 @@ class Fovea:
         # image of the field around the fixation would give the same sums. This way avoids cutting that field out per scene,
         # which reads each fixation back from the device, and avoids summing the whole field for every glimpse.
         H, W = scenes.shape[-2:]
-        ii = torch.nn.functional.pad(scenes, (1, 0, 1, 0)).cumsum(-1, dtype=torch.int32).cumsum(-2, dtype=torch.int32).flatten(2)
+        dt = torch.int32 if (H + 1) * (W + 1) * 255 < 2 ** 31 - 1 else torch.int64
+        ii = torch.nn.functional.pad(scenes, (1, 0, 1, 0)).cumsum(-1, dtype=dt).cumsum(-2, dtype=dt).flatten(2)
         off = (fix - HALF)[:, None, None, None, :]                         # the field's corner in scene px, (B, 1, 1, 1, 2)
         lo, hi = self.lo[None] + off, self.hi[None] + off                  # (B, N, 16, 16, 2)
         x0, x1 = lo[..., 0].clamp(0, W), hi[..., 0].clamp(0, W)
