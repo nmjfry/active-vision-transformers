@@ -58,23 +58,29 @@ environment active.
 If you do not use uv, run `pip install -e .` in your own environment. This installs the latest versions of the packages
 listed in `pyproject.toml`. The benchmark has a separate environment (see `benchmark/README.md`).
 
-You also need the pretrained weights of the ViT you start from. For the default, DINOv3 ViT-B/16, accept Meta's DINOv3
-License on Hugging Face and download `facebook/dinov3-vitb16-pretrain-lvd1689m`. The licence of the pretrained weights also
-applies to models trained from them.
+To train your own model, you also need the pretrained weights of the ViT you start from. For the default, DINOv3 ViT-B/16,
+accept Meta's DINOv3 License on Hugging Face and download `facebook/dinov3-vitb16-pretrain-lvd1689m`. The licence of the
+pretrained weights also applies to models trained from them.
 
 ## Running a model
 
+Pretrained checkpoints (DINOv3, DINOv2, C-RADIOv3, iBOT and VGGT-Ω) are on Hugging Face at
+[Small-ML/aViT](https://huggingface.co/Small-ML/aViT). Each file contains its own standardisation statistics:
+
 ```python
+from huggingface_hub import hf_hub_download
 import avit
 
-model = avit.load("runs/avit512_s0/best.pt", stats="runs/stats_dinov3_vitb16_crop512.pt")
+ckpt = hf_hub_download("Small-ML/aViT", "avit_dinov3_vitb16_512.pt")
+model = avit.load(ckpt)
 scene = avit.scene_from_image("photo.jpg", model.frame)       # (3, 512, 512) uint8
 out = model.run(scene, fixations=[(256, 256), (100, 400)])    # two glimpses, (x, y) in pixels
 out["features"]   # (1, 2, 32, 32, 768): the predicted feature map after each glimpse
 nxt = model.run(next_frame, fixations=[(300, 200)], canvas=out["last"])   # keep the memory for the next frame
 ```
 
-`avit.load` needs a checkpoint and the statistics file from the same training run. A scene is a square image, and
+For a local training checkpoint (before `export.py`), pass its statistics file as well:
+`avit.load("runs/avit512_s0/best.pt", stats="runs/stats_dinov3_vitb16_crop512.pt")`. A scene is a square image, and
 `scene_from_image` takes the centre square of any image. You can pass scenes and fixations in batches.
 
 Use `zoom` to change the scale of a glimpse. `zoom=2` halves the size of every token, which gives a finer glimpse over a
