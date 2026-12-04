@@ -158,6 +158,7 @@ class Cfg:
                                 # (mlp x cdim). The canvas is then rescaled as usual. There is no null slot
     write_mlp: bool = True      # with write_plain: the MLP after the attention. False: only the attention, its four maps and the
                                 # residual, then the rescaling. This is about the full model's compute
+    write_gate: bool = False    # with core: content-aware per-cell forget & write gate on [LN(C), LN(u), LN(C)*LN(u)]
     cls_out: str = ""           # with core: the CLS read-out beside the model (ClsReadout), "" none, "glimpse",
                                 # "canvas" or "both"
     cls_acc: bool = False       # with cls_out: the read-out keeps a memory of the glimpse evidence and reads the CLS from it
@@ -401,6 +402,16 @@ class FeatCanvas(nn.Module):
             assert c.core and not c.cls, "cls_out: with the core, not with the CLS state"   # the values it has without it
             self.clsr = ClsReadout(c.tdim, D, c.cls_out, c.cheads, acc=c.cls_acc)
         assert c.cls_out or not c.cls_acc, "cls_acc: with cls_out"
+        if c.write_gate:                                 # made last so all existing weights keep identical init
+            assert c.core and not c.write_plain, "write_gate: with the core and not write_plain"
+            self.wg_ln_c = nn.LayerNorm(D)
+            self.wg_ln_u = nn.LayerNorm(D)
+            self.wg_in = nn.Linear(3 * D, 64)
+            self.wg_out = nn.Linear(64, 2 * D)
+            nn.init.zeros_(self.wg_out.weight)
+            with torch.no_grad():
+                self.wg_out.bias[:D].fill_(-4.0)         # keep_g = 1 - sigmoid(-4) ~= 0.982 at step 0
+                self.wg_out.bias[D:].fill_(0.0)          # write_g = 2 * sigmoid(0) = 1.000 at step 0
 
     # -------------------------------------------------------------------------------------------- pieces
     def norm_cells(self, C):
@@ -555,7 +566,15 @@ class FeatCanvas(nn.Module):
             keep = torch.cat([torch.ones_like(keep[..., :1]), keep], -1)
         q, k = apply_2d_rope(q, geo["rope_c"]), apply_2d_rope(k, geo["rope_t"])
         o = F.scaled_dot_product_attention(q, k.to(q.dtype), v.to(q.dtype), attn_mask=keep)
-        return self.rescale(C_in + unheads(o))
+        u = unheads(o)
+        if c.write_gate:
+            cn, un = self.wg_ln_c(C_in), self.wg_ln_u(u)
+            hg = F.gelu(self.wg_in(torch.cat([cn, un, cn * un], -1)))
+            f_logit, w_logit = self.wg_out(hg).chunk(2, dim=-1)
+            keep_g = (1.0 - torch.sigmoid(f_logit.float())).to(C_in.dtype)
+            write_g = (2.0 * torch.sigmoid(w_logit.float())).to(u.dtype)
+            return self.rescale(keep_g * C_in + write_g * u)
+        return self.rescale(C_in + u)
 
     def _write_plain(self, C_in, h, geo, Cq):
         """Run the write of Cfg.write_plain. With x = C_in + W_o attn(W_q LN(Cq), W_k LN(h), W_v LN(h)), returns rescale(x +
@@ -712,7 +731,7 @@ def check_args(args, what):
             "oracle_tokens", "encoder_kind", "unf", "passes", "pass1", "test_passes", "tok_head", "backbone",
             "tb_rope", "rw_rope_size", "enc_rope_size_strength", "rw_rope_dv3", "no_rescale", "global_rescale",
             "enc_pos_scene", "enc_pos_corner", "tb_pos_glimpse", "block_depth", "block_qknorm", "block_gates",
-            "canvas_read", "write_plain", "write_plain_mlp", "cls_out", "cls_acc"}   # read or checked
+            "canvas_read", "write_plain", "write_plain_mlp", "write_gate", "cls_out", "cls_acc"}   # read or checked
     off = (None, False, 0, 0.0, "", "none", [])
     for k in sorted(set(args) - set(want) - read - TRAINING_ONLY):
         if args[k] not in off:
@@ -803,6 +822,7 @@ def cfg_from_args(args, state=None):
                 cell_px=float(frame_of(args).cell), no_rescale=bool(args.get("no_rescale")),
                 global_rescale=bool(args.get("global_rescale")), write_plain=bool(args.get("write_plain")),
                 write_mlp=args.get("write_plain_mlp", True) is not False,
+                write_gate=bool(args.get("write_gate")),
                 cls_out=args.get("cls_out") or "", cls_acc=bool(args.get("cls_acc"))) if args.get("core") else {}
     scale = float(args.get("rope_scale", 8.0))
     if args.get("rw_rope_dv3"):                          # DINOv3 units (module docstring). rope_scale is not used

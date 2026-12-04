@@ -131,8 +131,11 @@ def load_finetune(m, enc, path, a, frame, backbone):
     diff = [(k, ca.get(k), here[k]) for k in FT_KEYS if k in ca and k in here and ca.get(k) != here[k]]
     src = cfg_from_args(ca, ck["model"])
     add_cls = bool(a.cls_only and not src.cls_out)       # --cls-only on a run without a read-out, so the read-out is new
+    add_wg = bool(a.write_gate and not src.write_gate)   # --write-gate added on top of an ungated checkpoint
     if add_cls:
         src = dataclasses.replace(src, cls_out=a.cls_out, cls_acc=a.cls_acc)
+    if add_wg:
+        src = dataclasses.replace(src, write_gate=True)
     if src != cfg_from_args(here):
         diff.append(("canvas model", src, cfg_from_args(here)))
     if enc_rope_of(ca) != enc_rope_of(here):
@@ -140,9 +143,10 @@ def load_finetune(m, enc, path, a, frame, backbone):
     if diff:
         raise SystemExit(f"--finetune-from {path}: options differ from this run's (name, there, here): {diff}")
     assert "encoder" in ck and "ema" not in ck, f"--finetune-from {path}: a run with its trained encoder and no moving average"
-    if add_cls:
+    if add_cls or add_wg:
         missing, extra = m.load_state_dict(ck["model"], strict=False)
-        assert not extra and missing and all(k.startswith("clsr.") for k in missing), (missing, extra)
+        allowed = (tuple(["clsr."]) if add_cls else ()) + (tuple(["wg_"]) if add_wg else ())
+        assert not extra and missing and all(k.startswith(allowed) for k in missing), (missing, extra)
     else:
         m.load_state_dict(ck["model"])
     enc.backbone.load_state_dict(ck["encoder"])
@@ -273,6 +277,7 @@ def parse():
     g.add_argument("--p-stay", type=float, default=0.3, help="probability that a glimpse stays at the previous fixation")
     g.add_argument("--vid-frames", type=int, default=6, help="trained frames per clip, with one glimpse each")
     g.add_argument("--vid-warm", type=int, default=4, help="at most this many clip frames without gradients first")
+    g.add_argument("--vid-glimpses", default="1,1", help="min,max glimpses per clip frame (default: 1,1)")
     g.add_argument("--vid-steps", default="0,1,2", help="frame steps of the clips at 6 fps (0 repeats a still frame)")
     g.add_argument("--vid-p", default="0.2,0.4,0.4", help="probabilities of the frame steps in --vid-steps")
     g.add_argument("--zoom-in-out", action=BO, default=None, help="random zoom in training: each glimpse is at zoom 1 with "
@@ -351,6 +356,7 @@ def parse():
                     "rescaling. It has no null slot (canvas.Cfg.write_plain)")
     g.add_argument("--write-plain-mlp", action=BO, default=True, help="with --write-plain, keep the MLP after the attention "
                     "(off: only the attention, its residual and the rescaling)")
+    g.add_argument("--write-gate", action=BO, default=False, help="content-aware per-cell forget and write gate in FeatCanvas.write")
     g = ap.add_argument_group("several fixations in one glimpse, and fine-tunes")
     g.add_argument("--finetune-from", default="", help="last.pt of a finished run to start from. The canvas model and the "
                     "encoder are loaded from it, with a new optimiser and schedule. Also give the other "
@@ -466,7 +472,10 @@ def main():
     glimpser.model = m                                   # the size term before the backbone comes from the model
     is_gate = lambda n: n.endswith(".gate")              # gates of the token block: 10 x --lr-pre, no weight decay
     is_cls = lambda n: n.startswith("clsr.")             # --cls-out: the CLS read-out has its own optimiser (opt_c, below)
-    groups = [{"params": [q for n, q in m.named_parameters() if not is_gate(n) and not is_cls(n)], "base": a.lr, "name": "new"},
+    is_wg = lambda n: n.startswith("wg_")                # --write-gate: content-aware write gate (full unscaled lr if newly added)
+    wg_lr = (a.lr / a.ft_lr_scale) if (a.finetune_from and a.write_gate and not a.cls_only) else a.lr
+    groups = [{"params": [q for n, q in m.named_parameters() if not is_gate(n) and not is_cls(n) and not is_wg(n)], "base": a.lr, "name": "new"},
+              {"params": [q for n, q in m.named_parameters() if is_wg(n)], "base": wg_lr, "name": "wgate", "weight_decay": 0.0},
               {"params": [q for n, q in m.named_parameters() if is_gate(n)], "base": 10 * a.lr_pre, "name": "gates", "weight_decay": 0.0},
               {"params": enc.trainable(), "base": a.lr_enc, "name": "enc"}]
     groups = [gr for gr in groups if gr["params"]]       # --no-block-gates: no gates to train
@@ -552,6 +561,9 @@ def main():
             closses.append(mse(pred, tc))
             if box is not None:
                 blosses.append(mse(m.predict_box_cls(C, box[:, None], detach=not a.cls_grad)[:, 0], tb))
+    vg_lo, vg_hi = (int(x) for x in a.vid_glimpses.split(","))
+    assert 1 <= vg_lo <= vg_hi, f"--vid-glimpses {a.vid_glimpses}: need 1 <= lo <= hi"
+    multi_vg = vg_hi > 1
     m.train()
     t0, tl = time.time(), time.time()
     recent = []
@@ -571,10 +583,16 @@ def main():
             else:
                 tv = std(teacher(frames.flatten(0, 1))).view(B, frames.shape[1], -1, DW)
             t = tv[:, W]
-            fixv = torch.randint(0, a.scene, (B, frames.shape[1], 2), generator=g)
-            sidev = zoom_in_out_sides(g, fixv.shape[:-1], a.scene) if a.zoom_in_out else None   # the zoom of each frame
-            torch.randint(0, 1, (1,), generator=g)         # an unused draw, kept so that the random stream does not change
-            p = {"W": W, "cut": -1}
+            if multi_vg:
+                vg = [int(torch.randint(vg_lo, vg_hi + 1, (1,), generator=g)) for _ in range(frames.shape[1])]
+                fixv = torch.randint(0, a.scene, (B, sum(vg), 2), generator=g)
+                sidev = zoom_in_out_sides(g, fixv.shape[:-1], a.scene) if a.zoom_in_out else None
+            else:
+                vg = [1] * frames.shape[1]
+                fixv = torch.randint(0, a.scene, (B, frames.shape[1], 2), generator=g)
+                sidev = zoom_in_out_sides(g, fixv.shape[:-1], a.scene) if a.zoom_in_out else None   # the zoom of each frame
+                torch.randint(0, 1, (1,), generator=g)     # an unused draw, kept so that the random stream does not change
+            p = {"W": W, "cut": -1, "vg": vg}
         else:
             scenes = next(stills).to(dev, non_blocking=True)
             B = scenes.shape[0]
@@ -604,20 +622,25 @@ def main():
             C = m.start(B)
             losses = []
             if clip:
+                gi = 0
                 with torch.no_grad():
                     for f in range(p["W"]):
-                        feats, geo = train_gl(frames[:, f], fx(fixv[:, f]), tv[:, f], side=at(sidev, f))
-                        C, _ = m.glimpse(C, feats, geo, npass())
-                        cls_warm(C, geo)
+                        for _ in range(p["vg"][f]):
+                            feats, geo = train_gl(frames[:, f], fx(fixv[:, gi]), tv[:, f], side=at(sidev, gi))
+                            C, _ = m.glimpse(C, feats, geo, npass())
+                            cls_warm(C, geo)
+                            gi += 1
                 for f in range(p["W"], frames.shape[1]):
                     if dmg is not None and f - p["W"] == dmg["at"]:
                         C = damage(m, C, dmg)
-                    feats, geo = train_gl(frames[:, f], fx(fixv[:, f]), tv[:, f], side=at(sidev, f))
-                    po = [] if every else None
-                    C, _ = m.glimpse(C, feats, geo, npass(), pass_out=po)
-                    losses.append(look_loss(C, po, tv[:, f]))
-                    if a.cls_out:
-                        cls_loss(C, geo, tcv[:, f], box, None if box is None else tbox[:, f - p["W"]])
+                    for _ in range(p["vg"][f]):
+                        feats, geo = train_gl(frames[:, f], fx(fixv[:, gi]), tv[:, f], side=at(sidev, gi))
+                        po = [] if every else None
+                        C, _ = m.glimpse(C, feats, geo, npass(), pass_out=po)
+                        losses.append(look_loss(C, po, tv[:, f]))
+                        if a.cls_out:
+                            cls_loss(C, geo, tcv[:, f], box, None if box is None else tbox[:, f - p["W"]])
+                        gi += 1
             else:
                 with torch.no_grad():
                     for k in range(p["W"]):
